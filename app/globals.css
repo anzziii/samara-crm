@@ -980,6 +980,43 @@ textarea:focus-visible {
   background: #fff;
 }
 
+.fit-sheet-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
+
+.fit-sheet-button {
+  min-height: 38px;
+}
+
+.fit-sheet-viewport {
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+
+.fit-sheet-sizer {
+  position: relative;
+  min-width: 100%;
+}
+
+.fit-sheet-content {
+  min-width: 100%;
+}
+
+.fit-sheet-content > .data-table-wrap,
+.fit-sheet-content > .calendar-card {
+  overflow: visible;
+  border: 1px solid var(--samara-border);
+  border-radius: 13px;
+  background: #fff;
+}
+
+.bookings-table {
+  min-width: 880px;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -1534,10 +1571,6 @@ textarea:focus-visible {
   font-weight: 800;
 }
 
-.mobile-calendar-list {
-  display: none;
-}
-
 .type-tag {
   display: inline-flex;
   padding: 4px 7px;
@@ -1999,105 +2032,6 @@ textarea:focus-visible {
 
   .admin-users-table td:last-child::before {
     margin: 0;
-  }
-
-  .desktop-calendar {
-    display: none;
-  }
-
-  .mobile-calendar-list {
-    display: grid;
-    gap: 10px;
-  }
-
-  .mobile-calendar-day {
-    overflow: hidden;
-    border: 1px solid var(--samara-border);
-    border-radius: 13px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .mobile-calendar-day.today {
-    border-color: #78a989;
-    box-shadow: 0 0 0 2px rgba(45, 90, 61, 0.09);
-  }
-
-  .mobile-calendar-day > header {
-    min-height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 13px;
-    border-bottom: 1px solid var(--samara-border);
-    background: var(--samara-surface-2);
-  }
-
-  .mobile-calendar-day time {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .mobile-calendar-day time > strong {
-    min-width: 32px;
-    font-family: var(--font-fraunces), Fraunces, Georgia, serif;
-    font-size: 1.55rem;
-    line-height: 1;
-  }
-
-  .mobile-calendar-day time > span {
-    display: grid;
-    gap: 2px;
-  }
-
-  .mobile-calendar-day time b {
-    font-size: 0.68rem;
-    text-transform: uppercase;
-  }
-
-  .mobile-calendar-day time small {
-    color: var(--samara-text-secondary);
-    font-size: 0.65rem;
-  }
-
-  .mobile-calendar-units {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    padding: 10px;
-  }
-
-  .mobile-unit-status {
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 10px;
-    border-radius: 9px;
-    background: #edf7f0;
-    color: #235438;
-  }
-
-  .mobile-unit-status b {
-    font-size: 0.74rem;
-  }
-
-  .mobile-unit-status span {
-    font-size: 0.61rem;
-    font-weight: 700;
-  }
-
-  .mobile-unit-status.sold {
-    background: #faecea;
-    color: #87332d;
-  }
-
-  .mobile-unit-status.blocked {
-    background: #fff3df;
-    color: #7d4b13;
   }
 
   .calendar-legend {

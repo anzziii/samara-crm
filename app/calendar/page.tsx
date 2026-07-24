@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { FitSheet } from "@/components/FitSheet";
 import { requireProfile } from "@/lib/auth";
 import { dailyCategoryTag, toISODate, type BookingCategory } from "@/lib/domain";
 
@@ -79,65 +80,31 @@ export default async function CalendarPage({
         <Link href="/calendar/check" className="button button-secondary"><Search size={17} /> Quick check</Link>
       </div>
 
-      <div className="calendar-card desktop-calendar" style={{ overflowX: "auto" }}>
-        <div className="calendar-grid">
-          <div className="calendar-cell header">Date</div>
-          {units.map((unit) => <div className="calendar-cell header" key={unit.id}>{unit.code}</div>)}
-          <div className="calendar-cell header">Type</div>
-          {rows.flatMap((row) => [
-            <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} key={`${row.date}-date`}>
-              <time className="calendar-date" dateTime={row.date} title={row.fullDate}>
-                <strong>{row.day}</strong>
-                <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
-              </time>
-            </div>,
-            ...row.units.map(({ unit, booking }) => (
-              <div className={`calendar-cell ${booking ? (booking.status === "blocked" ? "blocked" : "sold") : "available"}`} key={`${row.date}-${unit.id}`}>
-                {booking ? <Link href={`/bookings/${booking.id}`} title={`${booking.reference} · ${booking.guest_name}`}>{booking.status === "blocked" ? "Blocked" : "Sold"}</Link> : "Available"}
-              </div>
-            )),
-            <div className="calendar-cell" key={`${row.date}-type`}>
-              {row.type && <span className={`type-tag type-${row.type.toLowerCase()}`}>{row.type}</span>}
-            </div>,
-          ])}
+      <FitSheet label={`${monthName} availability sheet`}>
+        <div className="calendar-card">
+          <div className="calendar-grid">
+            <div className="calendar-cell header">Date</div>
+            {units.map((unit) => <div className="calendar-cell header" key={unit.id}>{unit.code}</div>)}
+            <div className="calendar-cell header">Type</div>
+            {rows.flatMap((row) => [
+              <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} key={`${row.date}-date`}>
+                <time className="calendar-date" dateTime={row.date} title={row.fullDate}>
+                  <strong>{row.day}</strong>
+                  <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
+                </time>
+              </div>,
+              ...row.units.map(({ unit, booking }) => (
+                <div className={`calendar-cell ${booking ? (booking.status === "blocked" ? "blocked" : "sold") : "available"}`} key={`${row.date}-${unit.id}`}>
+                  {booking ? <Link href={`/bookings/${booking.id}`} title={`${booking.reference} · ${booking.guest_name}`}>{booking.status === "blocked" ? "Blocked" : "Sold"}</Link> : "Available"}
+                </div>
+              )),
+              <div className="calendar-cell" key={`${row.date}-type`}>
+                {row.type && <span className={`type-tag type-${row.type.toLowerCase()}`}>{row.type}</span>}
+              </div>,
+            ])}
+          </div>
         </div>
-      </div>
-      <div className="mobile-calendar-list" aria-label={`${monthName} availability`}>
-        {rows.map((row) => (
-          <article className={row.date === today ? "mobile-calendar-day today" : "mobile-calendar-day"} key={`${row.date}-mobile`}>
-            <header>
-              <time dateTime={row.date} title={row.fullDate}>
-                <strong>{row.day}</strong>
-                <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
-              </time>
-              {row.type && <span className={`type-tag type-${row.type.toLowerCase()}`}>{row.type}</span>}
-            </header>
-            <div className="mobile-calendar-units">
-              {row.units.map(({ unit, booking }) => {
-                const state = booking ? (booking.status === "blocked" ? "blocked" : "sold") : "available";
-                const content = (
-                  <>
-                    <b>{unit.code}</b>
-                    <span>{booking ? (booking.status === "blocked" ? "Blocked" : "Sold") : "Available"}</span>
-                  </>
-                );
-                return booking ? (
-                  <Link
-                    className={`mobile-unit-status ${state}`}
-                    href={`/bookings/${booking.id}`}
-                    title={`${booking.reference} · ${booking.guest_name}`}
-                    key={unit.id}
-                  >
-                    {content}
-                  </Link>
-                ) : (
-                  <div className={`mobile-unit-status ${state}`} key={unit.id}>{content}</div>
-                );
-              })}
-            </div>
-          </article>
-        ))}
-      </div>
+      </FitSheet>
       <div className="calendar-legend">
         <span><i className="legend-dot available" /> Available</span>
         <span><i className="legend-dot sold" /> Sold</span>
