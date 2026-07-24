@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { LoaderCircle, Save } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 
-export function AgentForm() {
+type AgentFormProps = {
+  onCancel?: () => void;
+  onSaved?: (agentId: string) => void;
+};
+
+export function AgentForm({ onCancel, onSaved }: AgentFormProps = {}) {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", phone: "", email: "", notes: "" });
   const [busy, setBusy] = useState(false);
@@ -32,7 +37,8 @@ export function AgentForm() {
       setError(insertError.code === "23505" ? "An agent with this name already exists." : insertError.message);
       return;
     }
-    router.push(`/agents/${data.id}`);
+    if (onSaved) onSaved(data.id);
+    else router.push(`/agents/${data.id}`);
   }
 
   return (
@@ -45,7 +51,7 @@ export function AgentForm() {
       </div>
       {error && <div className="notice notice-error">{error}</div>}
       <div className="form-actions">
-        <button type="button" className="button button-secondary" onClick={() => router.back()}>Cancel</button>
+        <button type="button" className="button button-secondary" onClick={() => onCancel ? onCancel() : router.back()}>Cancel</button>
         <button className="button button-primary" disabled={busy}>{busy ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />} Save agent</button>
       </div>
     </form>

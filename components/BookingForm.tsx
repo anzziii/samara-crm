@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, Check, ChevronLeft, Plus, RotateCcw, Save } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, FileDown, Plus, RotateCcw, Save } from "lucide-react";
 import {
   addDays,
   calculatePrice,
@@ -13,6 +13,7 @@ import {
   reverseRate,
 } from "@/lib/domain";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { BookingConfirmationDialog } from "@/components/BookingConfirmationDialog";
 
 type Unit = { id: string; code: string; capacity: number; unit_type: string };
 type Agent = { id: string; name: string };
@@ -62,6 +63,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
   const [showRateBreakdown, setShowRateBreakdown] = useState(false);
   const [showPaymentDetails, setShowPaymentDetails] = useState(false);
   const [savedBooking, setSavedBooking] = useState<{ id: string; reference: string } | null>(null);
+  const [confirmationPromptOpen, setConfirmationPromptOpen] = useState(false);
 
   const guests = form.adults + form.children;
   const multiplier = form.pricingType === "per_room" ? selectedUnits.length : guests;
@@ -258,6 +260,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
     const created = Array.isArray(data) ? data[0] : data;
     resetForm();
     setSavedBooking({ id: created.id, reference: created.reference });
+    setConfirmationPromptOpen(true);
     router.prefetch(`/bookings/${created.id}`);
     router.refresh();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -279,7 +282,10 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           <Check size={19} />
           <div>
             <strong>{savedBooking.reference} saved. The form is ready for the next booking.</strong>
-            <Link href={`/bookings/${savedBooking.id}`}>Open saved booking</Link>
+            <span className="booking-saved-actions">
+              <button type="button" onClick={() => setConfirmationPromptOpen(true)}><FileDown size={16} /> Get confirmation</button>
+              <Link href={`/bookings/${savedBooking.id}`}>Open saved booking</Link>
+            </span>
           </div>
         </div>
       )}
@@ -447,6 +453,13 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           </div>
         </aside>
       </div>
+
+      {savedBooking && confirmationPromptOpen && (
+        <BookingConfirmationDialog
+          booking={savedBooking}
+          onClose={() => setConfirmationPromptOpen(false)}
+        />
+      )}
     </div>
   );
 }

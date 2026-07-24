@@ -1,0 +1,97 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, ExternalLink, FileDown, LoaderCircle, X } from "lucide-react";
+import {
+  openPreparingConfirmationWindow,
+  requestBookingConfirmation,
+  type ConfirmationResult,
+} from "@/lib/confirmation-client";
+
+type BookingConfirmationDialogProps = {
+  booking: { id: string; reference: string };
+  onClose: () => void;
+};
+
+export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmationDialogProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !busy) onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [busy, onClose]);
+
+  async function generate() {
+    const popup = openPreparingConfirmationWindow();
+    setBusy(true);
+    setError("");
+    try {
+      const result = await requestBookingConfirmation(booking.id);
+      setConfirmation(result);
+      if (popup && !popup.closed) popup.location.replace(result.url);
+    } catch (caught) {
+      popup?.close();
+      setError(caught instanceof Error ? caught.message : "Confirmation generation failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={() => { if (!busy) onClose(); }}>
+      <section
+        className="modal-card confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmation-dialog-title"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <button className="modal-close" type="button" onClick={onClose} disabled={busy} aria-label="Close">
+          <X size={20} />
+        </button>
+        <div className="modal-icon modal-icon-success"><CheckCircle2 size={25} /></div>
+        <p className="eyebrow">Booking saved</p>
+        <h2 id="confirmation-dialog-title">{booking.reference} is confirmed</h2>
+        <p className="muted">
+          The entry form is clear and ready for the next booking. Generate the official guest PDF now,
+          or reopen this booking at any time to issue it later.
+        </p>
+
+        {error && <div className="notice notice-error" role="alert">{error}</div>}
+        {confirmation && (
+          <div className="notice notice-success" role="status">
+            <CheckCircle2 size={18} />
+            <div>
+              <strong>Confirmation version {confirmation.version} is ready.</strong>
+              <a href={confirmation.url} target="_blank" rel="noreferrer">Open PDF again</a>
+            </div>
+          </div>
+        )}
+
+        <div className="modal-actions">
+          <button className="button button-primary" type="button" onClick={generate} disabled={busy}>
+            {busy ? <LoaderCircle className="spin" size={18} /> : <FileDown size={18} />}
+            {busy ? "Preparing PDF…" : confirmation ? "Generate a new version" : "Generate & open confirmation"}
+          </button>
+          <Link className="button button-secondary" href={`/bookings/${booking.id}`}>
+            <ExternalLink size={17} /> Open saved booking
+          </Link>
+          <button className="button button-quiet" type="button" onClick={onClose} disabled={busy}>
+            Continue with next booking
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

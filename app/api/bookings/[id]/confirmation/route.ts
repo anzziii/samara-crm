@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import QRCode from "qrcode";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { formatPdfMoney } from "@/lib/pdf";
 
 export const runtime = "nodejs";
 
@@ -65,76 +66,84 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const auth = await authenticatedUser();
-  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (auth.profile.role === "owner_viewer") return NextResponse.json({ error: "Read-only accounts cannot issue confirmations" }, { status: 403 });
-  const admin = getAdminSupabase();
-  if (!admin) return NextResponse.json({ error: "Confirmation service is not configured" }, { status: 503 });
+  try {
+    const { id } = await params;
+    const auth = await authenticatedUser();
+    if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (auth.profile.role === "owner_viewer") return NextResponse.json({ error: "Read-only accounts cannot issue confirmations" }, { status: 403 });
+    const admin = getAdminSupabase();
+    if (!admin) return NextResponse.json({ error: "Confirmation service is not configured" }, { status: 503 });
 
-  const [bookingResult, paymentsResult, settingsResult, amenitiesResult, versionsResult] = await Promise.all([
-    admin.from("bookings").select("*, agents(name, phone), booking_units(units(code, unit_type))").eq("id", id).maybeSingle(),
-    admin.from("guest_payment_transactions").select("amount, direction, payment_mode, paid_at").eq("booking_id", id).order("paid_at"),
-    admin.from("resort_settings").select("*").eq("id", true).single(),
-    admin.from("amenities").select("name, is_extra_charge, charge_amount").eq("is_active", true).order("sort_order"),
-    admin.from("confirmation_versions").select("version_number").eq("booking_id", id).order("version_number", { ascending: false }).limit(1),
-  ]);
-  if (!bookingResult.data || !settingsResult.data) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
-  const booking = bookingResult.data as ConfirmationBooking;
-  const settings = settingsResult.data as ConfirmationSettings;
-  const version = Number(versionsResult.data?.[0]?.version_number ?? 0) + 1;
-  const pdf = await createConfirmationPdf({
-    booking,
-    settings,
-    amenities: (amenitiesResult.data ?? []) as ConfirmationAmenity[],
-    payments: (paymentsResult.data ?? []) as ConfirmationPayment[],
-    version,
-    origin: request.nextUrl.origin,
-  });
-  const storagePath = `${id}/confirmation-v${version}.pdf`;
-  const { error: uploadError } = await admin.storage
-    .from("confirmations")
-    .upload(storagePath, pdf, { contentType: "application/pdf", upsert: false });
-  if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    const [bookingResult, paymentsResult, settingsResult, amenitiesResult, versionsResult] = await Promise.all([
+      admin.from("bookings").select("*, agents(name, phone), booking_units(units(code, unit_type))").eq("id", id).maybeSingle(),
+      admin.from("guest_payment_transactions").select("amount, direction, payment_mode, paid_at").eq("booking_id", id).order("paid_at"),
+      admin.from("resort_settings").select("*").eq("id", true).single(),
+      admin.from("amenities").select("name, is_extra_charge, charge_amount").eq("is_active", true).order("sort_order"),
+      admin.from("confirmation_versions").select("version_number").eq("booking_id", id).order("version_number", { ascending: false }).limit(1),
+    ]);
+    if (!bookingResult.data || !settingsResult.data) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
+    const booking = bookingResult.data as ConfirmationBooking;
+    const settings = settingsResult.data as ConfirmationSettings;
+    const version = Number(versionsResult.data?.[0]?.version_number ?? 0) + 1;
+    const pdf = await createConfirmationPdf({
+      booking,
+      settings,
+      amenities: (amenitiesResult.data ?? []) as ConfirmationAmenity[],
+      payments: (paymentsResult.data ?? []) as ConfirmationPayment[],
+      version,
+      origin: request.nextUrl.origin,
+    });
+    const storagePath = `${id}/confirmation-v${version}.pdf`;
+    const { error: uploadError } = await admin.storage
+      .from("confirmations")
+      .upload(storagePath, pdf, { contentType: "application/pdf", upsert: false });
+    if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 });
 
-  const snapshot = {
-    reference: booking.reference,
-    guest_name: booking.guest_name,
-    phone_display: booking.phone_display,
-    city: booking.city,
-    category: booking.category,
-    checkin_date: booking.checkin_date,
-    checkout_date: booking.checkout_date,
-    nights: booking.nights,
-    adults: booking.adults,
-    children: booking.children,
-    units: unitCodes(booking),
-    total_amount: booking.total_amount,
-    pricing_type: booking.pricing_type,
-    breakfast: booking.breakfast,
-    source: booking.source,
-    agent_name: booking.agents?.name ?? null,
-    commission_fixed: booking.commission_fixed,
-    status: booking.status,
-    notes: booking.notes,
-    issued_at: new Date().toISOString(),
-  };
-  await admin.from("confirmation_versions").update({ state: "superseded" }).eq("booking_id", id).eq("state", "current");
-  const { error: insertError } = await admin.from("confirmation_versions").insert({
-    booking_id: id,
-    version_number: version,
-    booking_version: booking.version,
-    booking_snapshot: snapshot,
-    storage_path: storagePath,
-    state: "current",
-    generated_by: auth.user.id,
-  });
-  if (insertError) {
-    await admin.storage.from("confirmations").remove([storagePath]);
-    return NextResponse.json({ error: insertError.message }, { status: 500 });
+    const snapshot = {
+      reference: booking.reference,
+      guest_name: booking.guest_name,
+      phone_display: booking.phone_display,
+      city: booking.city,
+      category: booking.category,
+      checkin_date: booking.checkin_date,
+      checkout_date: booking.checkout_date,
+      nights: booking.nights,
+      adults: booking.adults,
+      children: booking.children,
+      units: unitCodes(booking),
+      total_amount: booking.total_amount,
+      pricing_type: booking.pricing_type,
+      breakfast: booking.breakfast,
+      source: booking.source,
+      agent_name: booking.agents?.name ?? null,
+      commission_fixed: booking.commission_fixed,
+      status: booking.status,
+      notes: booking.notes,
+      issued_at: new Date().toISOString(),
+    };
+    await admin.from("confirmation_versions").update({ state: "superseded" }).eq("booking_id", id).eq("state", "current");
+    const { error: insertError } = await admin.from("confirmation_versions").insert({
+      booking_id: id,
+      version_number: version,
+      booking_version: booking.version,
+      booking_snapshot: snapshot,
+      storage_path: storagePath,
+      state: "current",
+      generated_by: auth.user.id,
+    });
+    if (insertError) {
+      await admin.storage.from("confirmations").remove([storagePath]);
+      return NextResponse.json({ error: insertError.message }, { status: 500 });
+    }
+    const { data: signed } = await admin.storage.from("confirmations").createSignedUrl(storagePath, 300);
+    return NextResponse.json({ version, url: signed?.signedUrl ?? `/api/bookings/${id}/confirmation?version=${version}` });
+  } catch (error) {
+    console.error("Booking confirmation generation failed", error);
+    return NextResponse.json(
+      { error: "The confirmation could not be generated. Please try again." },
+      { status: 500 },
+    );
   }
-  const { data: signed } = await admin.storage.from("confirmations").createSignedUrl(storagePath, 300);
-  return NextResponse.json({ version, url: signed?.signedUrl ?? `/api/bookings/${id}/confirmation?version=${version}` });
 }
 
 async function authenticatedUser() {
@@ -173,7 +182,15 @@ async function createConfirmationPdf({
   page.drawRectangle({ x: 0, y: 0, width: 595.28, height: 841.89, color: cream });
   page.drawRectangle({ x: 0, y: 724, width: 595.28, height: 118, color: green });
   try {
-    const logoBytes = await fetch(`${origin}/brand/png/transparent/logo-full/white/logo-full-white-512w.png`).then((response) => response.arrayBuffer());
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const logoResponse = await fetch(
+      `${origin}/brand/png/transparent/logo-full/white/logo-full-white-512w.png`,
+      { signal: controller.signal },
+    );
+    clearTimeout(timeout);
+    if (!logoResponse.ok) throw new Error("Logo unavailable");
+    const logoBytes = await logoResponse.arrayBuffer();
     const logo = await document.embedPng(logoBytes);
     const size = logo.scaleToFit(148, 66);
     page.drawImage(logo, { x: 42, y: 753, width: size.width, height: size.height });
@@ -250,7 +267,7 @@ function formatDateTime(value: string) {
   return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(value));
 }
 function formatMoney(value: number) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value));
+  return formatPdfMoney(value);
 }
 function drawRule(page: PDFPage, y: number) {
   page.drawLine({ start: { x: 42, y }, end: { x: 553, y }, thickness: 0.7, color: line });

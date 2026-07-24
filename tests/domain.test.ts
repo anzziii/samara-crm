@@ -12,6 +12,7 @@ import {
   reverseRate,
   staysOverlap,
 } from "../lib/domain.ts";
+import { formatPdfMoney } from "../lib/pdf.ts";
 
 test("checkout is exclusive for overlap checks", () => {
   assert.equal(staysOverlap("2026-08-01", "2026-08-03", "2026-08-03", "2026-08-05"), false);
@@ -59,4 +60,10 @@ test("commission and reference labels are deterministic", () => {
   assert.equal(commissionStatus(3000, 1000), "Partial");
   assert.equal(commissionStatus(3000, 3000), "Paid");
   assert.equal(bookingReference(42), "SAM-000042");
+});
+
+test("PDF money labels stay compatible with the built-in PDF fonts", () => {
+  assert.equal(formatPdfMoney(12000), "INR 12,000");
+  assert.equal(formatPdfMoney(0), "INR 0");
+  assert.equal(formatPdfMoney(12000).includes("₹"), false);
 });

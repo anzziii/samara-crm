@@ -57,7 +57,13 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <BookingActions bookingId={id} status={booking.status} agentId={booking.agent_id} canEdit={canEdit} />
+      <BookingActions
+        bookingId={id}
+        status={booking.status}
+        agentId={booking.agent_id}
+        canEdit={canEdit}
+        hasConfirmation={(confirmationsResult.data ?? []).length > 0}
+      />
 
       <div className="detail-grid" style={{ marginTop: 18 }}>
         <div className="stack">

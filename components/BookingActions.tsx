@@ -4,20 +4,27 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Banknote, CheckCircle2, FileDown, LoaderCircle, Share2, XCircle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import {
+  openPreparingConfirmationWindow,
+  requestBookingConfirmation,
+  type ConfirmationResult,
+} from "@/lib/confirmation-client";
 
 type BookingActionsProps = {
   bookingId: string;
   status: string;
   agentId?: string | null;
   canEdit: boolean;
+  hasConfirmation?: boolean;
 };
 
-export function BookingActions({ bookingId, status, agentId, canEdit }: BookingActionsProps) {
+export function BookingActions({ bookingId, status, agentId, canEdit, hasConfirmation = false }: BookingActionsProps) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [commissionOpen, setCommissionOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [payment, setPayment] = useState({ amount: "", direction: "payment", mode: "upi", note: "" });
 
   async function changeStatus(nextStatus: string) {
@@ -82,18 +89,22 @@ export function BookingActions({ bookingId, status, agentId, canEdit }: BookingA
   }
 
   async function generateConfirmation() {
+    const popup = openPreparingConfirmationWindow();
     setBusy("confirmation");
     setMessage("");
-    const response = await fetch(`/api/bookings/${bookingId}/confirmation`, { method: "POST" });
-    const result = await response.json();
-    setBusy("");
-    if (!response.ok) {
-      setMessage(result.error || "Confirmation generation failed.");
-      return;
+    setConfirmation(null);
+    try {
+      const result = await requestBookingConfirmation(bookingId);
+      setConfirmation(result);
+      setMessage(`Confirmation version ${result.version} is ready.`);
+      if (popup && !popup.closed) popup.location.replace(result.url);
+      router.refresh();
+    } catch (caught) {
+      popup?.close();
+      setMessage(caught instanceof Error ? caught.message : "Confirmation generation failed. Please try again.");
+    } finally {
+      setBusy("");
     }
-    setMessage(`Confirmation v${result.version} generated.`);
-    window.open(result.url, "_blank", "noopener,noreferrer");
-    router.refresh();
   }
 
   async function shareBooking() {
@@ -125,7 +136,8 @@ export function BookingActions({ bookingId, status, agentId, canEdit }: BookingA
         <button className="button button-secondary" onClick={() => setPaymentOpen(!paymentOpen)}><Banknote size={17} /> Record guest payment</button>
         {agentId && <button className="button button-secondary" onClick={() => setCommissionOpen(!commissionOpen)}><Banknote size={17} /> Pay commission</button>}
         <button className="button button-primary" onClick={generateConfirmation} disabled={Boolean(busy)}>
-          {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />} Generate confirmation
+          {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
+          {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate confirmation" : "Generate confirmation"}
         </button>
         <button className="button button-secondary" onClick={shareBooking}><Share2 size={17} /> Share</button>
       </div>
@@ -145,7 +157,12 @@ export function BookingActions({ bookingId, status, agentId, canEdit }: BookingA
           </div>
         </div>
       )}
-      {message && <div className={message.toLowerCase().includes("failed") ? "notice notice-error" : "notice notice-warning"} style={{ marginTop: 12 }}>{message}</div>}
+      {message && (
+        <div className={message.toLowerCase().includes("failed") || message.toLowerCase().includes("too long") ? "notice notice-error" : "notice notice-success"} style={{ marginTop: 12 }}>
+          <span>{message}</span>
+          {confirmation && <a href={confirmation.url} target="_blank" rel="noreferrer">Open PDF</a>}
+        </div>
+      )}
     </div>
   );
 }
