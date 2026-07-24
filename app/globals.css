@@ -1387,6 +1387,11 @@ textarea:focus-visible {
   color: var(--samara-confirmed);
 }
 
+.modal-icon-danger {
+  background: #fce8e6;
+  color: var(--samara-danger);
+}
+
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1415,6 +1420,10 @@ textarea:focus-visible {
   padding: 0;
   border: 0;
   border-radius: 0;
+}
+
+.delete-booking-modal {
+  width: min(100%, 560px);
 }
 
 @keyframes modal-fade-in {

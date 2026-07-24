@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Banknote, CheckCircle2, FileDown, LoaderCircle, Share2, XCircle } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, FileDown, LoaderCircle, Share2, Trash2, X, XCircle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import {
   openPreparingConfirmationWindow,
@@ -12,18 +12,30 @@ import {
 
 type BookingActionsProps = {
   bookingId: string;
+  bookingReference: string;
   status: string;
   agentId?: string | null;
   canEdit: boolean;
+  canDelete: boolean;
   hasConfirmation?: boolean;
 };
 
-export function BookingActions({ bookingId, status, agentId, canEdit, hasConfirmation = false }: BookingActionsProps) {
+export function BookingActions({
+  bookingId,
+  bookingReference,
+  status,
+  agentId,
+  canEdit,
+  canDelete,
+  hasConfirmation = false,
+}: BookingActionsProps) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [commissionOpen, setCommissionOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [payment, setPayment] = useState({ amount: "", direction: "payment", mode: "upi", note: "" });
 
@@ -117,6 +129,23 @@ export function BookingActions({ bookingId, status, agentId, canEdit, hasConfirm
     }
   }
 
+  async function deleteBooking() {
+    if (!canDelete || deleteConfirmation.trim() !== bookingReference) return;
+    setBusy("delete");
+    setMessage("");
+    try {
+      const response = await fetch(`/api/bookings/${bookingId}`, { method: "DELETE" });
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(payload.error || "Booking deletion failed.");
+      router.push("/bookings");
+      router.refresh();
+    } catch (caught) {
+      setBusy("");
+      setMessage(caught instanceof Error ? caught.message : "Booking deletion failed.");
+      setDeleteOpen(false);
+    }
+  }
+
   if (!canEdit) {
     return (
       <div className="form-actions">
@@ -140,6 +169,16 @@ export function BookingActions({ bookingId, status, agentId, canEdit, hasConfirm
           {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate confirmation" : "Generate confirmation"}
         </button>
         <button className="button button-secondary" onClick={shareBooking}><Share2 size={17} /> Share</button>
+        {canDelete && (
+          <button
+            className="button button-danger"
+            type="button"
+            onClick={() => { setDeleteConfirmation(""); setDeleteOpen(true); }}
+            disabled={Boolean(busy)}
+          >
+            <Trash2 size={17} /> Delete booking
+          </button>
+        )}
       </div>
 
       {(paymentOpen || commissionOpen) && (
@@ -161,6 +200,55 @@ export function BookingActions({ bookingId, status, agentId, canEdit, hasConfirm
         <div className={message.toLowerCase().includes("failed") || message.toLowerCase().includes("too long") ? "notice notice-error" : "notice notice-success"} style={{ marginTop: 12 }}>
           <span>{message}</span>
           {confirmation && <a href={confirmation.url} target="_blank" rel="noreferrer">Open PDF</a>}
+        </div>
+      )}
+      {deleteOpen && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={() => { if (busy !== "delete") setDeleteOpen(false); }}>
+          <section
+            className="modal-card delete-booking-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-booking-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button className="modal-close" type="button" onClick={() => setDeleteOpen(false)} disabled={busy === "delete"} aria-label="Close">
+              <X size={20} />
+            </button>
+            <div className="modal-icon modal-icon-danger"><AlertTriangle size={25} /></div>
+            <p className="eyebrow">Permanent action</p>
+            <h2 id="delete-booking-title">Delete {bookingReference}?</h2>
+            <p className="muted">
+              This permanently removes the booking, its payments, history and confirmation PDFs.
+              The reserved dates will become available immediately. This cannot be undone.
+            </p>
+            <div className="field">
+              <label htmlFor="delete-booking-confirmation">
+                Type <strong>{bookingReference}</strong> to confirm
+              </label>
+              <input
+                id="delete-booking-confirmation"
+                value={deleteConfirmation}
+                onChange={(event) => setDeleteConfirmation(event.target.value)}
+                placeholder={bookingReference}
+                autoComplete="off"
+                autoFocus
+              />
+            </div>
+            <div className="modal-actions">
+              <button className="button button-secondary" type="button" onClick={() => setDeleteOpen(false)} disabled={busy === "delete"}>
+                Keep booking
+              </button>
+              <button
+                className="button button-danger"
+                type="button"
+                onClick={deleteBooking}
+                disabled={busy === "delete" || deleteConfirmation.trim() !== bookingReference}
+              >
+                {busy === "delete" ? <LoaderCircle className="spin" size={18} /> : <Trash2 size={18} />}
+                {busy === "delete" ? "Deleting…" : "Delete permanently"}
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>

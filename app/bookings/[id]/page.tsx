@@ -42,6 +42,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
   );
   const commissionPaid = (commissionResult.data ?? []).reduce((sum, payment) => sum + Number(payment.amount), 0);
   const canEdit = profile.role !== "owner_viewer";
+  const canDelete = profile.role === "owner_admin";
 
   return (
     <AppShell profile={profile}>
@@ -59,9 +60,11 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
 
       <BookingActions
         bookingId={id}
+        bookingReference={booking.reference}
         status={booking.status}
         agentId={booking.agent_id}
         canEdit={canEdit}
+        canDelete={canDelete}
         hasConfirmation={(confirmationsResult.data ?? []).length > 0}
       />
 
