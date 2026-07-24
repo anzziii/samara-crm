@@ -94,8 +94,8 @@ export default async function ReportsPage() {
       <section className="panel" style={{ marginTop: 20 }}>
         <div className="panel-heading"><div><p className="eyebrow">Monthly ledger</p><h3>Check-in month summary</h3></div></div>
         <div className="data-table-wrap" style={{ border: 0, borderRadius: 0 }}>
-          <table className="data-table"><thead><tr><th>Month</th><th>Bookings</th><th>Gross</th><th>Commission</th><th>Net booking income</th></tr></thead>
-            <tbody>{trend.map(([month, value]) => <tr key={month}><td><strong>{new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`))}</strong></td><td>{value.count}</td><td className="money">{formatINR(value.gross)}</td><td className="money">{formatINR(value.gross - value.net)}</td><td className="money money-strong table-primary">{formatINR(value.net)}</td></tr>)}</tbody>
+          <table className="data-table mobile-card-table report-table"><thead><tr><th>Month</th><th>Bookings</th><th>Gross</th><th>Commission</th><th>Net booking income</th></tr></thead>
+            <tbody>{trend.map(([month, value]) => <tr key={month}><td data-label="Month"><strong>{new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`))}</strong></td><td data-label="Bookings">{value.count}</td><td className="money" data-label="Gross">{formatINR(value.gross)}</td><td className="money" data-label="Commission">{formatINR(value.gross - value.net)}</td><td className="money money-strong table-primary" data-label="Net income">{formatINR(value.net)}</td></tr>)}</tbody>
           </table>
         </div>
       </section>

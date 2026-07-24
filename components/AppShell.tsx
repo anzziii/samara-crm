@@ -46,9 +46,14 @@ export function AppShell({ children, profile }: AppShellProps) {
   const isOwner = profile.role !== "booking_staff";
   const isNavigating = Boolean(pendingHref && pendingHref !== path);
 
-  const pageTitle =
-    navigation.find((item) => (item.href === "/" ? path === "/" : path.startsWith(item.href)))
-      ?.label ?? (path.includes("/new") ? "New booking" : "Samara CRM");
+  const pageTitle = path.startsWith("/bookings/new")
+    ? "New booking"
+    : path.startsWith("/settings")
+      ? "Settings"
+      : path.startsWith("/admin")
+        ? "Administration"
+        : navigation.find((item) => (item.href === "/" ? path === "/" : path.startsWith(item.href)))
+          ?.label ?? "Samara CRM";
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

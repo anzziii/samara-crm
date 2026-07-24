@@ -85,7 +85,7 @@ export default async function BookingsPage({
       </form>
 
       <div className="data-table-wrap">
-        <table className="data-table">
+        <table className="data-table mobile-card-table bookings-table">
           <thead>
             <tr>
               <th>Reference</th><th>Guest</th><th>Stay</th><th>Units</th><th>Status</th>
@@ -103,19 +103,19 @@ export default async function BookingsPage({
                 booking.booking_units?.map((item) => item.units?.code).filter((code): code is string => Boolean(code)) ?? [];
               return (
                 <tr key={booking.id}>
-                  <td><Link className="table-primary" href={`/bookings/${booking.id}`}>{booking.reference}</Link></td>
-                  <td><strong>{booking.guest_name}</strong><br /><span className="muted">{booking.phone_display}</span></td>
-                  <td>{formatDate(booking.checkin_date)}<br /><span className="muted">to {formatDate(booking.checkout_date)}</span></td>
-                  <td>{formatUnitSummary(unitCodes)}</td>
-                  <td><StatusBadge status={booking.status} /></td>
-                  <td className="money">{formatINR(booking.total_amount)}</td>
-                  <td className="money">{formatINR(collected)}</td>
-                  <td className="money money-strong">{formatINR(Number(booking.total_amount) - collected)}</td>
+                  <td data-label="Reference"><Link className="table-primary" href={`/bookings/${booking.id}`}>{booking.reference}</Link></td>
+                  <td data-label="Guest"><strong>{booking.guest_name}</strong><br /><span className="muted">{booking.phone_display}</span></td>
+                  <td data-label="Stay">{formatDate(booking.checkin_date)}<br /><span className="muted">to {formatDate(booking.checkout_date)}</span></td>
+                  <td data-label="Units">{formatUnitSummary(unitCodes)}</td>
+                  <td data-label="Status"><StatusBadge status={booking.status} /></td>
+                  <td className="money" data-label="Total">{formatINR(booking.total_amount)}</td>
+                  <td className="money" data-label="Collected">{formatINR(collected)}</td>
+                  <td className="money money-strong" data-label="Balance">{formatINR(Number(booking.total_amount) - collected)}</td>
                 </tr>
               );
             })}
             {!bookings.length && (
-              <tr><td colSpan={8}><div className="empty-state"><Search size={26} /><strong>No bookings found</strong><span>Try a broader search or create a new booking.</span></div></td></tr>
+              <tr><td className="mobile-card-empty" colSpan={8}><div className="empty-state"><Search size={26} /><strong>No bookings found</strong><span>Try a broader search or create a new booking.</span></div></td></tr>
             )}
           </tbody>
         </table>

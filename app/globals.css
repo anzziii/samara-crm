@@ -24,6 +24,8 @@
 }
 
 html {
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--samara-bg);
   color: var(--samara-text);
   -webkit-font-smoothing: antialiased;
@@ -31,7 +33,9 @@ html {
 
 body {
   margin: 0;
+  max-width: 100%;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--samara-bg);
   caret-color: transparent;
   color: var(--samara-text);
@@ -376,6 +380,7 @@ textarea:focus-visible {
 
 .app-main {
   min-height: 100vh;
+  min-width: 0;
   margin-left: var(--sidebar-width);
 }
 
@@ -520,6 +525,7 @@ textarea:focus-visible {
 
 .page-content {
   width: min(100%, 1560px);
+  min-width: 0;
   margin: 0 auto;
   padding: clamp(24px, 3vw, 42px);
 }
@@ -1528,6 +1534,10 @@ textarea:focus-visible {
   font-weight: 800;
 }
 
+.mobile-calendar-list {
+  display: none;
+}
+
 .type-tag {
   display: inline-flex;
   padding: 4px 7px;
@@ -1740,10 +1750,12 @@ textarea:focus-visible {
   }
 
   .page-content {
-    padding: 20px 14px;
+    width: 100%;
+    padding: 18px 14px 24px;
   }
 
   .topbar {
+    min-height: 64px;
     padding: 10px 14px;
   }
 
@@ -1796,10 +1808,44 @@ textarea:focus-visible {
 
   .page-heading {
     align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
   }
 
   .page-heading .button span {
-    display: none;
+    display: inline;
+  }
+
+  .page-heading .button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding-inline: 12px;
+    font-size: 0.78rem;
+  }
+
+  .page-heading h2 {
+    font-size: 1.75rem;
+  }
+
+  .page-heading .muted {
+    max-width: 27rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .toolbar {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .toolbar .search-field {
+    width: 100%;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .toolbar .filter-select {
+    min-width: 0;
   }
 
   .form-grid,
@@ -1815,6 +1861,11 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .content-card,
+  .form-card {
+    padding: 17px;
+  }
+
   .unit-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1823,10 +1874,234 @@ textarea:focus-visible {
     position: sticky;
     bottom: calc(66px + env(safe-area-inset-bottom));
     z-index: 10;
-    margin-inline: -18px;
-    padding: 12px 18px;
-    border-top: 1px solid var(--samara-border);
+    margin-inline: 0;
+    padding: 10px;
+    border: 1px solid var(--samara-border);
+    border-radius: 12px;
     background: #fff;
+    box-shadow: 0 -8px 24px rgba(31, 29, 26, 0.08);
+  }
+
+  .form-actions .button {
+    min-height: 44px;
+  }
+
+  .detail-item {
+    gap: 12px;
+  }
+
+  .detail-item dd {
+    max-width: 66%;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .mobile-card-table,
+  .mobile-card-table tbody,
+  .mobile-card-table tr,
+  .mobile-card-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .mobile-card-table {
+    border-collapse: separate;
+    font-size: 0.8rem;
+  }
+
+  .mobile-card-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .mobile-card-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .mobile-card-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--samara-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-card-table td {
+    min-width: 0;
+    padding: 12px 14px;
+    border-bottom: 1px solid #eee8df;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-card-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 5px;
+    color: var(--samara-text-secondary);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .mobile-card-table td:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .mobile-card-table .mobile-card-empty {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+  }
+
+  .mobile-card-table .mobile-card-empty::before {
+    display: none;
+  }
+
+  .mobile-card-table .empty-state {
+    min-height: 190px;
+    padding: 24px;
+  }
+
+  .bookings-table td:nth-child(2),
+  .agents-table td:first-child,
+  .admin-users-table td:first-child,
+  .audit-table td:nth-child(3),
+  .audit-table td:nth-child(5),
+  .report-table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .admin-users-table td:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .admin-users-table td:last-child::before {
+    margin: 0;
+  }
+
+  .desktop-calendar {
+    display: none;
+  }
+
+  .mobile-calendar-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .mobile-calendar-day {
+    overflow: hidden;
+    border: 1px solid var(--samara-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-calendar-day.today {
+    border-color: #78a989;
+    box-shadow: 0 0 0 2px rgba(45, 90, 61, 0.09);
+  }
+
+  .mobile-calendar-day > header {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--samara-border);
+    background: var(--samara-surface-2);
+  }
+
+  .mobile-calendar-day time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-calendar-day time > strong {
+    min-width: 32px;
+    font-family: var(--font-fraunces), Fraunces, Georgia, serif;
+    font-size: 1.55rem;
+    line-height: 1;
+  }
+
+  .mobile-calendar-day time > span {
+    display: grid;
+    gap: 2px;
+  }
+
+  .mobile-calendar-day time b {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+  }
+
+  .mobile-calendar-day time small {
+    color: var(--samara-text-secondary);
+    font-size: 0.65rem;
+  }
+
+  .mobile-calendar-units {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .mobile-unit-status {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: #edf7f0;
+    color: #235438;
+  }
+
+  .mobile-unit-status b {
+    font-size: 0.74rem;
+  }
+
+  .mobile-unit-status span {
+    font-size: 0.61rem;
+    font-weight: 700;
+  }
+
+  .mobile-unit-status.sold {
+    background: #faecea;
+    color: #87332d;
+  }
+
+  .mobile-unit-status.blocked {
+    background: #fff3df;
+    color: #7d4b13;
+  }
+
+  .calendar-legend {
+    gap: 10px 16px;
+    margin-top: 16px;
+  }
+
+  .calendar-legend .muted {
+    flex-basis: 100%;
+    line-height: 1.45;
   }
 
   .booking-saved-notice > div {

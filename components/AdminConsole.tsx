@@ -81,8 +81,8 @@ export function AdminConsole({ users }: { users: ApprovedUser[] }) {
           <div className="field"><button className="button button-primary" disabled={Boolean(busy)}>{busy === "user" ? <LoaderCircle className="spin" size={17} /> : <Plus size={17} />} Add or update user</button></div>
         </form>
         <div className="data-table-wrap compact-table">
-          <table className="data-table"><thead><tr><th>User</th><th>Role</th><th>Access</th><th /></tr></thead><tbody>
-            {approved.map((user) => <tr key={user.email}><td><strong>{user.display_name || user.email.split("@")[0]}</strong><br /><span className="muted">{user.email}</span></td><td>{roleLabel(user.role)}</td><td><span className={`status-badge ${user.is_active ? "status-confirmed" : "status-cancelled"}`}>{user.is_active ? "Active" : "Suspended"}</span></td><td><button className="icon-button" title={user.is_active ? "Suspend access" : "Restore access"} onClick={() => toggleUser(user)} disabled={Boolean(busy)}>{busy === user.email ? <LoaderCircle className="spin" size={17} /> : <Power size={17} />}</button></td></tr>)}
+          <table className="data-table mobile-card-table admin-users-table"><thead><tr><th>User</th><th>Role</th><th>Access</th><th /></tr></thead><tbody>
+            {approved.map((user) => <tr key={user.email}><td data-label="User"><strong>{user.display_name || user.email.split("@")[0]}</strong><br /><span className="muted">{user.email}</span></td><td data-label="Role">{roleLabel(user.role)}</td><td data-label="Access"><span className={`status-badge ${user.is_active ? "status-confirmed" : "status-cancelled"}`}>{user.is_active ? "Active" : "Suspended"}</span></td><td data-label="Action"><button className="icon-button" title={user.is_active ? "Suspend access" : "Restore access"} aria-label={user.is_active ? `Suspend ${user.email}` : `Restore ${user.email}`} onClick={() => toggleUser(user)} disabled={Boolean(busy)}>{busy === user.email ? <LoaderCircle className="spin" size={17} /> : <Power size={17} />}</button></td></tr>)}
           </tbody></table>
         </div>
       </section>

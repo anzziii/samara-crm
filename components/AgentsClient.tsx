@@ -77,13 +77,13 @@ export function AgentsClient({ agents, canEdit }: { agents: AgentRollup[]; canEd
         </label>
       </div>
       <div className="data-table-wrap">
-        <table className="data-table"><thead><tr><th>Agent</th><th>Bookings</th><th>Earned</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead>
+        <table className="data-table mobile-card-table agents-table"><thead><tr><th>Agent</th><th>Bookings</th><th>Earned</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead>
           <tbody>{filteredAgents.map((agent) => <tr key={agent.id}>
-            <td><Link className="table-primary" href={`/agents/${agent.id}`}>{agent.name}</Link><br /><span className="muted">{agent.phone || agent.email || "No contact added"}</span></td>
-            <td>{agent.bookings_count}</td><td className="money">{formatINR(agent.earned)}</td><td className="money">{formatINR(agent.paid)}</td>
-            <td className="money money-strong">{formatINR(agent.outstanding)}</td><td><span className={`status-badge ${Number(agent.outstanding) <= 0 ? "status-confirmed" : Number(agent.paid) > 0 ? "status-blocked" : "status-cancelled"}`}>{commissionStatus(Number(agent.earned), Number(agent.paid))}</span></td>
+            <td data-label="Agent"><Link className="table-primary" href={`/agents/${agent.id}`}>{agent.name}</Link><br /><span className="muted">{agent.phone || agent.email || "No contact added"}</span></td>
+            <td data-label="Bookings">{agent.bookings_count}</td><td className="money" data-label="Earned">{formatINR(agent.earned)}</td><td className="money" data-label="Paid">{formatINR(agent.paid)}</td>
+            <td className="money money-strong" data-label="Outstanding">{formatINR(agent.outstanding)}</td><td data-label="Status"><span className={`status-badge ${Number(agent.outstanding) <= 0 ? "status-confirmed" : Number(agent.paid) > 0 ? "status-blocked" : "status-cancelled"}`}>{commissionStatus(Number(agent.earned), Number(agent.paid))}</span></td>
           </tr>)}
-          {!filteredAgents.length && <tr><td colSpan={6}><div className="empty-state"><strong>{query ? "No matching agents" : "No agents yet"}</strong><span>{query ? "Try a different name, phone or email." : "Create one here or while entering an agent booking."}</span></div></td></tr>}
+          {!filteredAgents.length && <tr><td className="mobile-card-empty" colSpan={6}><div className="empty-state"><strong>{query ? "No matching agents" : "No agents yet"}</strong><span>{query ? "Try a different name, phone or email." : "Create one here or while entering an agent booking."}</span></div></td></tr>}
           </tbody>
         </table>
       </div>

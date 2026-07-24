@@ -41,8 +41,8 @@ export default async function AdminPage() {
       <section className="panel" style={{ marginTop: 20 }}>
         <div className="panel-heading"><div><p className="eyebrow">Immutable history</p><h3>Recent audit events</h3></div></div>
         <div className="data-table-wrap borderless-table">
-          <table className="data-table"><thead><tr><th>When</th><th>Actor</th><th>Entity</th><th>Action</th><th>Reason</th></tr></thead><tbody>
-            {(auditResult.data ?? []).map((event) => <tr key={event.id}><td>{formatDateTime(event.created_at)}</td><td>{event.actor_email || "System"}</td><td>{event.entity_type} · {event.entity_id}</td><td>{event.action.replaceAll("_", " ")}</td><td>{event.reason || "—"}</td></tr>)}
+          <table className="data-table mobile-card-table audit-table"><thead><tr><th>When</th><th>Actor</th><th>Entity</th><th>Action</th><th>Reason</th></tr></thead><tbody>
+            {(auditResult.data ?? []).map((event) => <tr key={event.id}><td data-label="When">{formatDateTime(event.created_at)}</td><td data-label="Actor">{event.actor_email || "System"}</td><td data-label="Entity">{event.entity_type} · {event.entity_id}</td><td data-label="Action">{event.action.replaceAll("_", " ")}</td><td data-label="Reason">{event.reason || "—"}</td></tr>)}
           </tbody></table>
         </div>
       </section>

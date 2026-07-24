@@ -79,7 +79,7 @@ export default async function CalendarPage({
         <Link href="/calendar/check" className="button button-secondary"><Search size={17} /> Quick check</Link>
       </div>
 
-      <div className="calendar-card" style={{ overflowX: "auto" }}>
+      <div className="calendar-card desktop-calendar" style={{ overflowX: "auto" }}>
         <div className="calendar-grid">
           <div className="calendar-cell header">Date</div>
           {units.map((unit) => <div className="calendar-cell header" key={unit.id}>{unit.code}</div>)}
@@ -101,6 +101,42 @@ export default async function CalendarPage({
             </div>,
           ])}
         </div>
+      </div>
+      <div className="mobile-calendar-list" aria-label={`${monthName} availability`}>
+        {rows.map((row) => (
+          <article className={row.date === today ? "mobile-calendar-day today" : "mobile-calendar-day"} key={`${row.date}-mobile`}>
+            <header>
+              <time dateTime={row.date} title={row.fullDate}>
+                <strong>{row.day}</strong>
+                <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
+              </time>
+              {row.type && <span className={`type-tag type-${row.type.toLowerCase()}`}>{row.type}</span>}
+            </header>
+            <div className="mobile-calendar-units">
+              {row.units.map(({ unit, booking }) => {
+                const state = booking ? (booking.status === "blocked" ? "blocked" : "sold") : "available";
+                const content = (
+                  <>
+                    <b>{unit.code}</b>
+                    <span>{booking ? (booking.status === "blocked" ? "Blocked" : "Sold") : "Available"}</span>
+                  </>
+                );
+                return booking ? (
+                  <Link
+                    className={`mobile-unit-status ${state}`}
+                    href={`/bookings/${booking.id}`}
+                    title={`${booking.reference} · ${booking.guest_name}`}
+                    key={unit.id}
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div className={`mobile-unit-status ${state}`} key={unit.id}>{content}</div>
+                );
+              })}
+            </div>
+          </article>
+        ))}
       </div>
       <div className="calendar-legend">
         <span><i className="legend-dot available" /> Available</span>
