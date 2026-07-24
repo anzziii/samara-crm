@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Download, Plus, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { BookingConfirmationIcon } from "@/components/BookingConfirmationIcon";
 import { FitSheet } from "@/components/FitSheet";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
@@ -105,7 +106,14 @@ export default async function BookingsPage({
                   booking.booking_units?.map((item) => item.units?.code).filter((code): code is string => Boolean(code)) ?? [];
                 return (
                   <tr key={booking.id}>
-                    <td><Link className="table-primary" href={`/bookings/${booking.id}`}>{booking.reference}</Link></td>
+                    <td>
+                      <span className="booking-reference-actions">
+                        <Link className="table-primary" href={`/bookings/${booking.id}`}>{booking.reference}</Link>
+                        {profile.role !== "owner_viewer" && (
+                          <BookingConfirmationIcon bookingId={booking.id} bookingReference={booking.reference} />
+                        )}
+                      </span>
+                    </td>
                     <td><strong>{booking.guest_name}</strong><br /><span className="muted">{booking.phone_display}</span></td>
                     <td>{formatDate(booking.checkin_date)}<br /><span className="muted">to {formatDate(booking.checkout_date)}</span></td>
                     <td>{formatUnitSummary(unitCodes)}</td>

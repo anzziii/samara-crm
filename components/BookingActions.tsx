@@ -20,6 +20,8 @@ type BookingActionsProps = {
   hasConfirmation?: boolean;
 };
 
+const DELETE_CONFIRMATION_WORD = "CONFIRM";
+
 export function BookingActions({
   bookingId,
   bookingReference,
@@ -130,7 +132,7 @@ export function BookingActions({
   }
 
   async function deleteBooking() {
-    if (!canDelete || deleteConfirmation.trim() !== bookingReference) return;
+    if (!canDelete || deleteConfirmation.trim().toUpperCase() !== DELETE_CONFIRMATION_WORD) return;
     setBusy("delete");
     setMessage("");
     try {
@@ -223,13 +225,13 @@ export function BookingActions({
             </p>
             <div className="field">
               <label htmlFor="delete-booking-confirmation">
-                Type <strong>{bookingReference}</strong> to confirm
+                Type <strong>{DELETE_CONFIRMATION_WORD}</strong> to confirm
               </label>
               <input
                 id="delete-booking-confirmation"
                 value={deleteConfirmation}
                 onChange={(event) => setDeleteConfirmation(event.target.value)}
-                placeholder={bookingReference}
+                placeholder={DELETE_CONFIRMATION_WORD}
                 autoComplete="off"
                 autoFocus
               />
@@ -242,7 +244,7 @@ export function BookingActions({
                 className="button button-danger"
                 type="button"
                 onClick={deleteBooking}
-                disabled={busy === "delete" || deleteConfirmation.trim() !== bookingReference}
+                disabled={busy === "delete" || deleteConfirmation.trim().toUpperCase() !== DELETE_CONFIRMATION_WORD}
               >
                 {busy === "delete" ? <LoaderCircle className="spin" size={18} /> : <Trash2 size={18} />}
                 {busy === "delete" ? "Deleting…" : "Delete permanently"}

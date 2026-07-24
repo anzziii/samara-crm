@@ -1054,6 +1054,45 @@ textarea:focus-visible {
   font-weight: 800;
 }
 
+.booking-reference-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.booking-confirmation-icon {
+  width: 31px;
+  height: 31px;
+  display: inline-flex;
+  flex: 0 0 31px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b9cdbf;
+  border-radius: 8px;
+  background: #edf4ef;
+  color: var(--samara-primary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.booking-confirmation-icon:hover {
+  border-color: var(--samara-primary);
+  background: #e1eee5;
+  transform: translateY(-1px);
+}
+
+.booking-confirmation-icon:focus-visible {
+  outline: 3px solid rgba(45, 90, 61, 0.18);
+  outline-offset: 2px;
+}
+
+.booking-confirmation-icon:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
+}
+
 .money {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

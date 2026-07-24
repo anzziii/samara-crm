@@ -89,7 +89,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       settings,
       amenities: (amenitiesResult.data ?? []) as ConfirmationAmenity[],
       payments: (paymentsResult.data ?? []) as ConfirmationPayment[],
-      version,
       origin: request.nextUrl.origin,
     });
     const storagePath = `${id}/confirmation-v${version}.pdf`;
@@ -160,14 +159,12 @@ async function createConfirmationPdf({
   settings,
   amenities,
   payments,
-  version,
   origin,
 }: {
   booking: ConfirmationBooking;
   settings: ConfirmationSettings;
   amenities: ConfirmationAmenity[];
   payments: ConfirmationPayment[];
-  version: number;
   origin: string;
 }) {
   const document = await PDFDocument.create();
@@ -198,7 +195,6 @@ async function createConfirmationPdf({
   }
   page.drawText("OFFICIAL BOOKING CONFIRMATION", { x: 322, y: 793, size: 8, font: bold, color: rgb(0.88, 0.94, 0.9) });
   page.drawText(booking.reference, { x: 322, y: 768, size: 19, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(`Version ${version} · Issued ${formatDateTime(new Date().toISOString())}`, { x: 322, y: 750, size: 8.5, font: regular, color: rgb(0.9, 0.95, 0.91) });
 
   page.drawText("CONFIRMED FOR", { x: 42, y: 692, size: 8, font: bold, color: green });
   page.drawText(booking.guest_name, { x: 42, y: 667, size: 20, font: bold, color: ink });
@@ -233,9 +229,18 @@ async function createConfirmationPdf({
   page.drawText("EXTRAS", { x: 42, y: 290, size: 8, font: bold, color: green });
   drawWrapped(page, extras, { x: 42, y: 271, maxWidth: 380, size: 8.8, lineHeight: 13, font: regular, color: ink });
 
-  page.drawRectangle({ x: 404, y: 287, width: 149, height: 49, color: green });
-  page.drawText("OPEN GOOGLE MAPS", { x: 423, y: 307, size: 9.5, font: bold, color: rgb(1, 1, 1) });
-  page.drawText("Click for directions", { x: 438, y: 275, size: 7.2, font: regular, color: muted });
+  page.drawRectangle({
+    x: 404,
+    y: 287,
+    width: 149,
+    height: 49,
+    color: rgb(0.92, 0.96, 0.93),
+    borderColor: green,
+    borderWidth: 1,
+  });
+  page.drawRectangle({ x: 404, y: 287, width: 4, height: 49, color: green });
+  page.drawText("GOOGLE MAPS", { x: 420, y: 314, size: 8.5, font: bold, color: green });
+  page.drawText("Tap to open directions", { x: 420, y: 298, size: 7.2, font: regular, color: ink });
   addUriLink(page, settings.map_url, 404, 287, 149, 49);
 
   page.drawText("IMPORTANT TERMS", { x: 42, y: 226, size: 8, font: bold, color: green });
@@ -268,9 +273,6 @@ function title(value: string) {
 }
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(`${value}T00:00:00+05:30`));
-}
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(value));
 }
 function formatMoney(value: number) {
   return formatPdfMoney(value);
