@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, Check, ChevronLeft, Save } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, Plus, RotateCcw, Save } from "lucide-react";
 import {
   addDays,
   calculatePrice,
@@ -17,15 +17,14 @@ import { getBrowserSupabase } from "@/lib/supabase/client";
 type Unit = { id: string; code: string; capacity: number; unit_type: string };
 type Agent = { id: string; name: string };
 
-export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] }) {
-  const router = useRouter();
+function createInitialForm() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const dayAfter = new Date(tomorrow);
   dayAfter.setDate(dayAfter.getDate() + 1);
   const iso = (date: Date) => date.toISOString().slice(0, 10);
 
-  const [form, setForm] = useState({
+  return {
     guestName: "",
     phone: "",
     city: "",
@@ -35,7 +34,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
     nights: 1,
     adults: 2,
     children: 0,
-    pricingType: "per_room",
+    pricingType: "custom",
     rate: 0,
     total: 0,
     initialPayment: 0,
@@ -49,12 +48,20 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
     status: "confirmed",
     blockType: "24_hours",
     notes: "",
-  });
+  };
+}
+
+export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] }) {
+  const router = useRouter();
+  const [form, setForm] = useState(createInitialForm);
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [mixWarning, setMixWarning] = useState(false);
   const [mixReason, setMixReason] = useState("");
+  const [showRateBreakdown, setShowRateBreakdown] = useState(false);
+  const [showPaymentDetails, setShowPaymentDetails] = useState(false);
+  const [savedBooking, setSavedBooking] = useState<{ id: string; reference: string } | null>(null);
 
   const guests = form.adults + form.children;
   const multiplier = form.pricingType === "per_room" ? selectedUnits.length : guests;
@@ -71,6 +78,26 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function resetForm() {
+    setForm(createInitialForm());
+    setSelectedUnits([]);
+    setError("");
+    setMixWarning(false);
+    setMixReason("");
+    setShowRateBreakdown(false);
+    setShowPaymentDetails(false);
+  }
+
+  function enableRateBreakdown() {
+    setShowRateBreakdown(true);
+    setForm((current) => ({ ...current, pricingType: "per_room", rate: 0 }));
+  }
+
+  function removeRateBreakdown() {
+    setShowRateBreakdown(false);
+    setForm((current) => ({ ...current, pricingType: "custom", rate: 0 }));
   }
 
   function updateStay(key: "checkin" | "checkout" | "nights", value: string | number) {
@@ -195,7 +222,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
       children: form.children,
       pricing_type: form.pricingType,
       rate_amount: form.pricingType === "custom" ? null : form.rate,
-      pricing_multiplier: form.pricingType === "per_room" ? selectedUnits.length : Math.max(guests, 1),
+      pricing_multiplier: form.pricingType === "custom" ? 1 : form.pricingType === "per_room" ? selectedUnits.length : Math.max(guests, 1),
       total_amount: form.total,
       initial_payment: form.initialPayment,
       payment_mode: form.paymentMode,
@@ -229,8 +256,11 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
       return;
     }
     const created = Array.isArray(data) ? data[0] : data;
-    router.push(`/bookings/${created.id}`);
+    resetForm();
+    setSavedBooking({ id: created.id, reference: created.reference });
+    router.prefetch(`/bookings/${created.id}`);
     router.refresh();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -243,6 +273,16 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
         </div>
         <Link href="/bookings" className="button button-secondary"><ChevronLeft size={18} /> Bookings</Link>
       </div>
+
+      {savedBooking && (
+        <div className="notice notice-success booking-saved-notice" role="status">
+          <Check size={19} />
+          <div>
+            <strong>{savedBooking.reference} saved. The form is ready for the next booking.</strong>
+            <Link href={`/bookings/${savedBooking.id}`}>Open saved booking</Link>
+          </div>
+        </div>
+      )}
 
       <div className="detail-grid">
         <form className="form-card" onSubmit={(event) => { event.preventDefault(); submit(false); }}>
@@ -289,26 +329,44 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           </section>
 
           <section className="form-section">
-            <div className="form-section-heading"><h3>4. Pricing & guest payments</h3><p>Total remains editable in every pricing mode.</p></div>
+            <div className="form-section-heading"><h3>4. Pricing & guest payments</h3><p>Enter the agreed total. Add rate or payment details only when they matter.</p></div>
             <div className="form-grid three">
-              <Field label="Pricing type">
-                <select value={form.pricingType} onChange={(e) => set("pricingType", e.target.value)}>
-                  <option value="per_room">Per room</option><option value="per_person">Per person</option><option value="custom">Custom</option>
-                </select>
-              </Field>
-              {form.pricingType !== "custom" && <Field label={form.pricingType === "per_room" ? "Rate / room / night" : "Rate / person / night"}><input type="number" min="0" value={form.rate} onChange={(e) => updateRate(Number(e.target.value))} /></Field>}
               <Field label="Total amount" required><input type="number" min="0" value={form.total} onChange={(e) => updateTotal(Number(e.target.value))} /></Field>
-              <Field label="Advance received"><input type="number" min="0" value={form.initialPayment} onChange={(e) => set("initialPayment", Number(e.target.value))} /></Field>
-              <Field label="Payment mode">
-                <select value={form.paymentMode} onChange={(e) => set("paymentMode", e.target.value)}>
-                  <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option>
-                </select>
-              </Field>
+              <Field label="Advance received"><input type="number" min="0" value={form.initialPayment} onChange={(e) => set("initialPayment", Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
               <Field label="Breakfast">
                 <select value={form.breakfast} onChange={(e) => set("breakfast", e.target.value)}>
                   <option value="included">Included</option><option value="not_included">Not included</option>
                 </select>
               </Field>
+              {showRateBreakdown && (
+                <>
+                  <Field label="Rate basis">
+                    <select value={form.pricingType} onChange={(e) => set("pricingType", e.target.value)}>
+                      <option value="per_room">Per room</option><option value="per_person">Per guest</option>
+                    </select>
+                  </Field>
+                  <Field label={form.pricingType === "per_room" ? "Rate / room / night" : "Rate / guest / night"}><input type="number" min="0" value={form.rate} onChange={(e) => updateRate(Number(e.target.value))} /></Field>
+                </>
+              )}
+              {showPaymentDetails && (
+                <Field label="Payment mode">
+                  <select value={form.paymentMode} onChange={(e) => set("paymentMode", e.target.value)}>
+                    <option value="upi">Online / UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cash">Cash</option><option value="other">Other</option>
+                  </select>
+                </Field>
+              )}
+            </div>
+            <div className="optional-field-actions">
+              {showRateBreakdown ? (
+                <button type="button" className="text-button" onClick={removeRateBreakdown}>Remove rate breakdown</button>
+              ) : (
+                <button type="button" className="text-button" onClick={enableRateBreakdown}><Plus size={15} /> Add rate breakdown</button>
+              )}
+              {showPaymentDetails ? (
+                <button type="button" className="text-button" onClick={() => { setShowPaymentDetails(false); set("paymentMode", "upi"); }}>Remove payment details</button>
+              ) : (
+                <button type="button" className="text-button" onClick={() => setShowPaymentDetails(true)}><Plus size={15} /> Add payment details</button>
+              )}
             </div>
           </section>
 
@@ -362,6 +420,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           {error && <div className="notice notice-error" role="alert"><AlertTriangle size={18} /> {error}</div>}
           <div className="form-actions">
             <Link href="/bookings" className="button button-secondary">Cancel</Link>
+            <button type="button" className="button button-secondary" disabled={submitting} onClick={() => { resetForm(); setSavedBooking(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}><RotateCcw size={17} /> Clear form</button>
             {mixWarning ? (
               <button type="button" className="button button-primary" disabled={submitting} onClick={() => submit(true)}><AlertTriangle size={18} /> Confirm exception & save</button>
             ) : (
@@ -378,7 +437,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
               <Detail label="Stay" value={`${form.nights} night${form.nights === 1 ? "" : "s"}`} />
               <Detail label="Units" value={formatUnitSummary(selectedUnits) || "None selected"} />
               <Detail label="Guests" value={`${guests} · capacity ${capacity}`} />
-              <Detail label="Rate basis" value={`${form.pricingType.replace("_", " ")} · ${multiplier}×`} />
+              {showRateBreakdown && <Detail label="Rate basis" value={`${form.pricingType === "per_room" ? "per room" : "per guest"} · ${multiplier}×`} />}
               <Detail label="Advance" value={formatINR(form.initialPayment)} />
               <Detail label="Guest balance" value={formatINR(balance)} />
               {form.source === "agent" && <Detail label="Commission balance" value={formatINR(commissionBalance)} />}

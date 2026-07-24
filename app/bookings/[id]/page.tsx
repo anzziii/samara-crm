@@ -113,8 +113,8 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             <h3>Financial summary</h3>
             <div className="summary-total">{formatINR(booking.total_amount)}</div>
             <dl className="detail-list">
-              <Detail label="Pricing" value={title(booking.pricing_type)} />
-              <Detail label="Rate" value={booking.rate_amount ? formatINR(booking.rate_amount) : "Custom"} />
+              {booking.pricing_type !== "custom" && <Detail label="Rate basis" value={booking.pricing_type === "per_room" ? "Per room" : "Per guest"} />}
+              {booking.pricing_type !== "custom" && booking.rate_amount ? <Detail label="Rate" value={formatINR(booking.rate_amount)} /> : null}
               <Detail label="Collected" value={formatINR(collected)} />
               <Detail label="Guest balance" value={formatINR(Number(booking.total_amount) - collected)} strong />
             </dl>

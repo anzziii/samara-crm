@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { requireProfile } from "@/lib/auth";
-import { dailyCategoryTag, formatDate, toISODate, type BookingCategory } from "@/lib/domain";
+import { dailyCategoryTag, toISODate, type BookingCategory } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +37,7 @@ export default async function CalendarPage({
   const previous = new Date(year, month - 2, 1);
   const next = new Date(year, month, 1);
   const monthName = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
+  const monthShort = new Intl.DateTimeFormat("en", { month: "short" }).format(new Date(year, month - 1, 1));
   const today = toISODate(new Date());
 
   const rows = Array.from({ length: daysInMonth }, (_, index) => {
@@ -49,6 +50,10 @@ export default async function CalendarPage({
       .map((booking) => booking.category as BookingCategory);
     return {
       date,
+      day: String(index + 1).padStart(2, "0"),
+      monthShort,
+      weekday: new Intl.DateTimeFormat("en", { weekday: "short" }).format(new Date(`${date}T00:00:00`)),
+      fullDate: new Intl.DateTimeFormat("en", { dateStyle: "full" }).format(new Date(`${date}T00:00:00`)),
       type: dailyCategoryTag(categories),
       units: units.map((unit) => {
         const booking = dayBookings.find((candidate) =>
@@ -81,7 +86,10 @@ export default async function CalendarPage({
           <div className="calendar-cell header">Type</div>
           {rows.flatMap((row) => [
             <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} key={`${row.date}-date`}>
-              {formatDate(row.date)} <span>{new Intl.DateTimeFormat("en", { weekday: "short" }).format(new Date(`${row.date}T00:00:00`))}</span>
+              <time className="calendar-date" dateTime={row.date} title={row.fullDate}>
+                <strong>{row.day}</strong>
+                <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
+              </time>
             </div>,
             ...row.units.map(({ unit, booking }) => (
               <div className={`calendar-cell ${booking ? (booking.status === "blocked" ? "blocked" : "sold") : "available"}`} key={`${row.date}-${unit.id}`}>

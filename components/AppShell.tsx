@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   BarChart3,
@@ -18,7 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -39,13 +39,36 @@ const navigation = [
 
 export function AppShell({ children, profile }: AppShellProps) {
   const path = usePathname();
+  const router = useRouter();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState("");
   const isOwner = profile.role !== "booking_staff";
+  const isNavigating = Boolean(pendingHref && pendingHref !== path);
 
   const pageTitle =
     navigation.find((item) => (item.href === "/" ? path === "/" : path.startsWith(item.href)))
       ?.label ?? (path.includes("/new") ? "New booking" : "Samara CRM");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      navigation
+        .filter((item) => !item.ownerOnly || isOwner)
+        .forEach((item) => router.prefetch(item.href));
+      router.prefetch("/settings");
+      if (profile.role === "owner_admin") router.prefetch("/admin");
+      router.prefetch("/bookings/new");
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [isOwner, profile.role, router]);
+
+  function startNavigation(href: string) {
+    if (href === path) return;
+    setPendingHref(href);
+    window.setTimeout(() => {
+      setPendingHref((current) => current === href ? "" : current);
+    }, 6000);
+  }
 
   return (
     <div className="app-shell">
@@ -63,19 +86,38 @@ export function AppShell({ children, profile }: AppShellProps) {
               const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
               const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href} className={active ? "nav-link active" : "nav-link"}>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch
+                  aria-current={active ? "page" : undefined}
+                  className={active || (isNavigating && pendingHref === item.href) ? "nav-link active" : "nav-link"}
+                  onClick={() => startNavigation(item.href)}
+                >
                   <Icon size={19} />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           <div className="nav-divider" />
-          <Link href="/settings" className={path.startsWith("/settings") ? "nav-link active" : "nav-link"}>
+          <Link
+            href="/settings"
+            prefetch
+            aria-current={path.startsWith("/settings") ? "page" : undefined}
+            className={path.startsWith("/settings") || (isNavigating && pendingHref === "/settings") ? "nav-link active" : "nav-link"}
+            onClick={() => startNavigation("/settings")}
+          >
             <Settings size={19} />
             <span>Settings</span>
           </Link>
           {profile.role === "owner_admin" && (
-            <Link href="/admin" className={path.startsWith("/admin") ? "nav-link active" : "nav-link"}>
+            <Link
+              href="/admin"
+              prefetch
+              aria-current={path.startsWith("/admin") ? "page" : undefined}
+              className={path.startsWith("/admin") || (isNavigating && pendingHref === "/admin") ? "nav-link active" : "nav-link"}
+              onClick={() => startNavigation("/admin")}
+            >
               <ShieldCheck size={19} />
               <span>Administration</span>
             </Link>
@@ -88,6 +130,7 @@ export function AppShell({ children, profile }: AppShellProps) {
       </aside>
 
       <div className="app-main">
+        <div className={isNavigating ? "navigation-progress active" : "navigation-progress"} aria-hidden="true" />
         <header className="topbar">
           <button className="icon-button mobile-only" onClick={() => setMobileMenu(true)} aria-label="Open menu">
             <Menu size={22} />
@@ -97,7 +140,7 @@ export function AppShell({ children, profile }: AppShellProps) {
             <h1 className="topbar-title">{pageTitle}</h1>
           </div>
           <div className="topbar-actions">
-            <Link className="button button-primary desktop-action" href="/bookings/new">
+            <Link className="button button-primary desktop-action" href="/bookings/new" prefetch onClick={() => startNavigation("/bookings/new")}>
               <Plus size={18} />
               New booking
             </Link>
@@ -123,12 +166,12 @@ export function AppShell({ children, profile }: AppShellProps) {
       </div>
 
       <nav className="bottom-nav" aria-label="Mobile navigation">
-        <MobileNavLink href="/" label="Home" icon={House} active={path === "/"} />
-        <MobileNavLink href="/calendar" label="Calendar" icon={CalendarDays} active={path.startsWith("/calendar")} />
-        <Link href="/bookings/new" className="bottom-create" aria-label="New booking">
+        <MobileNavLink href="/" label="Home" icon={House} active={path === "/"} pending={pendingHref === "/"} onNavigate={startNavigation} />
+        <MobileNavLink href="/calendar" label="Calendar" icon={CalendarDays} active={path.startsWith("/calendar")} pending={pendingHref === "/calendar"} onNavigate={startNavigation} />
+        <Link href="/bookings/new" prefetch className="bottom-create" aria-label="New booking" onClick={() => startNavigation("/bookings/new")}>
           <Plus size={26} />
         </Link>
-        <MobileNavLink href="/bookings" label="Bookings" icon={BedDouble} active={path.startsWith("/bookings") && !path.includes("/new")} />
+        <MobileNavLink href="/bookings" label="Bookings" icon={BedDouble} active={path.startsWith("/bookings") && !path.includes("/new")} pending={pendingHref === "/bookings"} onNavigate={startNavigation} />
         <button className="bottom-link" onClick={() => setMobileMenu(true)}>
           <MoreHorizontal size={21} />
           <span>More</span>
@@ -149,16 +192,16 @@ export function AppShell({ children, profile }: AppShellProps) {
               .map((item) => {
                 const Icon = item.icon;
                 return (
-                  <Link key={item.href} href={item.href} className="drawer-link" onClick={() => setMobileMenu(false)}>
+                  <Link key={item.href} href={item.href} prefetch className="drawer-link" onClick={() => { setMobileMenu(false); startNavigation(item.href); }}>
                     <Icon size={20} /> {item.label}
                   </Link>
                 );
               })}
-            <Link href="/settings" className="drawer-link" onClick={() => setMobileMenu(false)}>
+            <Link href="/settings" prefetch className="drawer-link" onClick={() => { setMobileMenu(false); startNavigation("/settings"); }}>
               <Settings size={20} /> Settings
             </Link>
             {profile.role === "owner_admin" && (
-              <Link href="/admin" className="drawer-link" onClick={() => setMobileMenu(false)}>
+              <Link href="/admin" prefetch className="drawer-link" onClick={() => { setMobileMenu(false); startNavigation("/admin"); }}>
                 <ShieldCheck size={20} /> Administration
               </Link>
             )}
@@ -174,14 +217,18 @@ function MobileNavLink({
   label,
   icon: Icon,
   active,
+  pending,
+  onNavigate,
 }: {
   href: string;
   label: string;
   icon: typeof House;
   active: boolean;
+  pending: boolean;
+  onNavigate: (href: string) => void;
 }) {
   return (
-    <Link href={href} className={active ? "bottom-link active" : "bottom-link"}>
+    <Link href={href} prefetch className={active || pending ? "bottom-link active" : "bottom-link"} onClick={() => onNavigate(href)}>
       <Icon size={21} />
       <span>{label}</span>
     </Link>

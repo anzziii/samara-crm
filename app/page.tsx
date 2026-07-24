@@ -35,17 +35,19 @@ export default async function Home() {
   const supabase = await getServerSupabase();
   if (!supabase) return <AuthScreen configured={false} />;
 
-  const { data: authData } = await supabase.auth.getUser();
-  if (!authData.user) return <AuthScreen configured />;
+  const { data: authData } = await supabase.auth.getClaims();
+  const claims = authData?.claims;
+  const userId = typeof claims?.sub === "string" ? claims.sub : "";
+  if (!userId) return <AuthScreen configured />;
 
   const { data: profile } = await supabase
     .from("profiles")
     .select("email, full_name, role, is_active")
-    .eq("id", authData.user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   if (!profile?.is_active) {
-    return <AuthScreen configured denied email={authData.user.email} />;
+    return <AuthScreen configured denied email={typeof claims?.email === "string" ? claims.email : undefined} />;
   }
 
   const today = new Intl.DateTimeFormat("en-CA", {
@@ -53,6 +55,10 @@ export default async function Home() {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
+  }).format(new Date());
+  const weekday = new Intl.DateTimeFormat("en", {
+    weekday: "long",
+    timeZone: "Asia/Kolkata",
   }).format(new Date());
   const weekEnd = new Date(`${today}T00:00:00`);
   weekEnd.setDate(weekEnd.getDate() + 7);
@@ -109,7 +115,7 @@ export default async function Home() {
     <AppShell profile={profile}>
       <div className="dashboard-heading">
         <div>
-          <p className="eyebrow">Friday operations overview</p>
+          <p className="eyebrow">{weekday} operations overview</p>
           <h2>Good day, {profile.full_name?.split(" ")[0] || "Samara"}.</h2>
           <p className="muted">Here’s what needs attention across the resort.</p>
         </div>

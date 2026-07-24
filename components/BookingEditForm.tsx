@@ -104,7 +104,7 @@ export function BookingEditForm({
       children: form.children,
       pricing_type: form.pricingType,
       rate_amount: form.pricingType === "custom" ? null : form.rate,
-      pricing_multiplier: form.pricingType === "per_room" ? selectedUnits.length : form.adults + form.children,
+      pricing_multiplier: form.pricingType === "custom" ? 1 : form.pricingType === "per_room" ? selectedUnits.length : form.adults + form.children,
       total_amount: form.total,
       breakfast: form.breakfast,
       source: form.source,
@@ -168,7 +168,7 @@ export function BookingEditForm({
           <section className="form-section">
             <div className="form-section-heading"><h3>Price, source & notes</h3></div>
             <div className="form-grid">
-              <Field label="Pricing type"><select value={form.pricingType} onChange={(e) => set("pricingType", e.target.value)}><option value="per_room">Per room</option><option value="per_person">Per person</option><option value="custom">Custom</option></select></Field>
+              <Field label="Rate breakdown"><select value={form.pricingType} onChange={(e) => set("pricingType", e.target.value)}><option value="custom">No rate breakdown</option><option value="per_room">Per room</option><option value="per_person">Per guest</option></select></Field>
               {form.pricingType !== "custom" && <Field label="Rate"><input type="number" min="0" value={form.rate} onChange={(e) => set("rate", Number(e.target.value))} /></Field>}
               <Field label="Total"><input type="number" min="0" value={form.total} onChange={(e) => set("total", Number(e.target.value))} /></Field>
               <Field label="Breakfast"><select value={form.breakfast} onChange={(e) => set("breakfast", e.target.value)}><option value="included">Included</option><option value="not_included">Not included</option></select></Field>
