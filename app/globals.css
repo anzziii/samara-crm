@@ -1759,6 +1759,12 @@ textarea:focus-visible {
     padding: 10px 14px;
   }
 
+  .topbar .icon-button,
+  .topbar .account-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .topbar .eyebrow {
     display: none;
   }
@@ -1818,7 +1824,7 @@ textarea:focus-visible {
 
   .page-heading .button {
     flex: 0 0 auto;
-    min-height: 40px;
+    min-height: 44px;
     padding-inline: 12px;
     font-size: 0.78rem;
   }
