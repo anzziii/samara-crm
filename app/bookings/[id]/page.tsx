@@ -1,0 +1,161 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft, FileClock, Pencil } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+import { BookingActions } from "@/components/BookingActions";
+import { StatusBadge } from "@/app/page";
+import { requireProfile } from "@/lib/auth";
+import { commissionStatus, formatDate, formatDateTime, formatINR, formatUnitSummary } from "@/lib/domain";
+
+export const dynamic = "force-dynamic";
+
+export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { supabase, profile } = await requireProfile();
+  const [
+    bookingResult,
+    paymentsResult,
+    commissionResult,
+    statusesResult,
+    confirmationsResult,
+  ] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("*, agents(id, name, phone, email), booking_units(units(id, code, unit_type))")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase.from("guest_payment_transactions").select("*").eq("booking_id", id).order("paid_at"),
+    supabase.from("commission_payment_transactions").select("*").eq("booking_id", id).order("paid_at"),
+    supabase.from("booking_status_events").select("*").eq("booking_id", id).order("created_at", { ascending: false }),
+    supabase.from("confirmation_versions").select("*").eq("booking_id", id).order("version_number", { ascending: false }),
+  ]);
+  const booking = bookingResult.data;
+  if (!booking) notFound();
+
+  const unitCodes =
+    booking.booking_units?.map((item: { units?: { code?: string } | null }) => item.units?.code).filter(Boolean) ?? [];
+  const payments = paymentsResult.data ?? [];
+  const collected = payments.reduce(
+    (sum, payment) =>
+      sum + (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)),
+    0,
+  );
+  const commissionPaid = (commissionResult.data ?? []).reduce((sum, payment) => sum + Number(payment.amount), 0);
+  const canEdit = profile.role !== "owner_viewer";
+
+  return (
+    <AppShell profile={profile}>
+      <div className="page-heading">
+        <div>
+          <Link href="/bookings" className="eyebrow" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><ChevronLeft size={14} /> Back to bookings</Link>
+          <h2>{booking.reference}</h2>
+          <p className="muted">{booking.guest_name} · Created {formatDateTime(booking.created_at)}</p>
+        </div>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <StatusBadge status={booking.status} />
+          {canEdit && <Link className="button button-secondary" href={`/bookings/${id}/edit`}><Pencil size={17} /><span>Edit</span></Link>}
+        </div>
+      </div>
+
+      <BookingActions bookingId={id} status={booking.status} agentId={booking.agent_id} canEdit={canEdit} />
+
+      <div className="detail-grid" style={{ marginTop: 18 }}>
+        <div className="stack">
+          <section className="content-card">
+            <p className="card-label">Guest & stay</p>
+            <h3>{booking.guest_name}</h3>
+            <dl className="detail-list">
+              <Detail label="Phone" value={booking.phone_display} />
+              <Detail label="City" value={booking.city || "—"} />
+              <Detail label="Category" value={title(booking.category)} />
+              <Detail label="Guests" value={`${booking.adults + booking.children} (${booking.adults} adults, ${booking.children} children)`} />
+              <Detail label="Check-in" value={`${formatDate(booking.checkin_date)} · from 2:00 PM`} />
+              <Detail label="Check-out" value={`${formatDate(booking.checkout_date)} · by 11:00 AM`} />
+              <Detail label="Stay" value={`${booking.nights} night${booking.nights === 1 ? "" : "s"}`} />
+              <Detail label="Units" value={`${formatUnitSummary(unitCodes)} · ${unitCodes.join(", ")}`} />
+              <Detail label="Breakfast" value={title(booking.breakfast)} />
+            </dl>
+          </section>
+
+          <section className="content-card">
+            <p className="card-label">Guest payment timeline</p>
+            <h3>Transactions</h3>
+            {payments.length ? (
+              <div className="timeline">
+                {payments.map((payment) => (
+                  <div className="timeline-row" key={payment.id}>
+                    <div className={`timeline-dot ${payment.direction === "refund" ? "danger" : ""}`} />
+                    <div><strong>{title(payment.direction)} · {title(payment.payment_mode)}</strong><span>{formatDateTime(payment.paid_at)}{payment.note ? ` · ${payment.note}` : ""}</span></div>
+                    <b className="money">{payment.direction === "refund" ? "−" : "+"}{formatINR(payment.amount)}</b>
+                  </div>
+                ))}
+              </div>
+            ) : <div className="empty-state" style={{ minHeight: 120 }}><strong>No payments recorded</strong><span>Use Record guest payment to add the first transaction.</span></div>}
+          </section>
+
+          <section className="content-card">
+            <p className="card-label">Status & audit history</p>
+            <h3>Booking events</h3>
+            <div className="timeline">
+              {(statusesResult.data ?? []).map((event) => (
+                <div className="timeline-row" key={event.id}>
+                  <div className="timeline-dot" />
+                  <div><strong>{event.old_status ? `${title(event.old_status)} → ` : ""}{title(event.new_status)}</strong><span>{formatDateTime(event.created_at)}{event.reason ? ` · ${event.reason}` : ""}</span></div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="stack">
+          <section className="content-card">
+            <p className="card-label">Booking money</p>
+            <h3>Financial summary</h3>
+            <div className="summary-total">{formatINR(booking.total_amount)}</div>
+            <dl className="detail-list">
+              <Detail label="Pricing" value={title(booking.pricing_type)} />
+              <Detail label="Rate" value={booking.rate_amount ? formatINR(booking.rate_amount) : "Custom"} />
+              <Detail label="Collected" value={formatINR(collected)} />
+              <Detail label="Guest balance" value={formatINR(Number(booking.total_amount) - collected)} strong />
+            </dl>
+          </section>
+
+          <section className="content-card">
+            <p className="card-label">Source & commission</p>
+            <h3>{booking.source === "agent" ? booking.agents?.name : "Direct booking"}</h3>
+            <dl className="detail-list">
+              <Detail label="Commission fixed" value={formatINR(booking.commission_fixed)} />
+              <Detail label="Commission paid" value={formatINR(commissionPaid)} />
+              <Detail label="Outstanding" value={formatINR(Number(booking.commission_fixed) - commissionPaid)} />
+              <Detail label="Settlement status" value={commissionStatus(Number(booking.commission_fixed), commissionPaid)} />
+            </dl>
+          </section>
+
+          <section className="content-card">
+            <p className="card-label">Confirmations</p>
+            <h3>Issued versions</h3>
+            {(confirmationsResult.data ?? []).length ? (
+              <div className="quick-actions" style={{ padding: "10px 0 0" }}>
+                {(confirmationsResult.data ?? []).map((confirmation) => (
+                  <a key={confirmation.id} href={`/api/bookings/${id}/confirmation?version=${confirmation.version_number}`} target="_blank" rel="noreferrer">
+                    <FileClock size={19} /><span><b>Version {confirmation.version_number}</b><small>{confirmation.state === "current" ? "Current" : "Superseded"} · {formatDateTime(confirmation.generated_at)}</small></span>
+                  </a>
+                ))}
+              </div>
+            ) : <p className="muted" style={{ fontSize: ".74rem" }}>No official confirmation issued yet.</p>}
+          </section>
+
+          {booking.notes && <section className="content-card"><p className="card-label">Notes & special requests</p><p style={{ marginBottom: 0, whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{booking.notes}</p></section>}
+        </aside>
+      </div>
+    </AppShell>
+  );
+}
+
+function Detail({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+  return <div className="detail-item"><dt>{label}</dt><dd className={strong ? "money-strong" : ""}>{value}</dd></div>;
+}
+
+function title(value: string) {
+  return value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
+}

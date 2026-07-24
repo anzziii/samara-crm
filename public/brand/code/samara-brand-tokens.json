@@ -1,0 +1,33 @@
+{
+  "name": "Samara CRM",
+  "theme": "Warm hospitality + clean operations",
+  "typography": {
+    "display": "Fraunces",
+    "ui": "Inter",
+    "fallback": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  "colors": {
+    "background": "#F6F2E9",
+    "surface": "#FFFFFF",
+    "surface_2": "#FAF7F1",
+    "primary": "#2D5A3D",
+    "primary_hover": "#20442E",
+    "text": "#1F1D1A",
+    "text_secondary": "#69635B",
+    "border": "#DED6C9",
+    "confirmed": "#2D6A46",
+    "pending": "#C2762C",
+    "cancelled_conflict": "#B43A3A",
+    "checked_in": "#315F8C",
+    "checked_out": "#6B6B68"
+  },
+  "logoRules": {
+    "preferredOnLight": "primary",
+    "preferredOnDark": "white",
+    "adaptiveSvgUses": "currentColor",
+    "minimumDigitalWidthFullLogoPx": 160,
+    "minimumDigitalWidthWordmarkPx": 120,
+    "minimumDigitalIconPx": 16,
+    "clearSpace": "At least 8% of rendered logo width on every side."
+  }
+}

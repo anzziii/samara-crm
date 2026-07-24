@@ -1,0 +1,1022 @@
+{
+  "package": "Samara CRM Brand Asset Pack",
+  "source": "SAMARA WHITE.png",
+  "palette": {
+    "background": "#F6F2E9",
+    "surface": "#FFFFFF",
+    "surface_2": "#FAF7F1",
+    "primary": "#2D5A3D",
+    "primary_hover": "#20442E",
+    "text": "#1F1D1A",
+    "text_secondary": "#69635B",
+    "border": "#DED6C9",
+    "confirmed": "#2D6A46",
+    "pending": "#C2762C",
+    "cancelled_conflict": "#B43A3A",
+    "checked_in": "#315F8C",
+    "checked_out": "#6B6B68"
+  },
+  "fileCount": 201,
+  "files": [
+    {
+      "path": "CODEX_INTEGRATION_PROMPT.md",
+      "bytes": 2209,
+      "extension": "md"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2739,
+      "extension": "md"
+    },
+    {
+      "path": "app-icons/android-adaptive-background-432x432.png",
+      "bytes": 1174,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android-adaptive-foreground-432x432.png",
+      "bytes": 6552,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android-adaptive-icon.xml",
+      "bytes": 215,
+      "extension": "xml"
+    },
+    {
+      "path": "app-icons/android-chrome-192x192.png",
+      "bytes": 6166,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android-chrome-512x512.png",
+      "bytes": 16319,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-1024x1024.png",
+      "bytes": 32048,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-128x128.png",
+      "bytes": 6700,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-180x180.png",
+      "bytes": 9474,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-192x192.png",
+      "bytes": 10263,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-256x256.png",
+      "bytes": 13676,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-512x512.png",
+      "bytes": 28461,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream-64x64.png",
+      "bytes": 3172,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-cream.svg",
+      "bytes": 6304,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-icon-dark-1024x1024.png",
+      "bytes": 33197,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark-128x128.png",
+      "bytes": 6666,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark-180x180.png",
+      "bytes": 9563,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark-192x192.png",
+      "bytes": 10291,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark-256x256.png",
+      "bytes": 13675,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark-512x512.png",
+      "bytes": 28121,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark-64x64.png",
+      "bytes": 3176,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-dark.svg",
+      "bytes": 6302,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-icon-maskable-1024x1024.png",
+      "bytes": 16499,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-maskable-192x192.png",
+      "bytes": 4983,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-maskable-512x512.png",
+      "bytes": 13767,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-maskable.svg",
+      "bytes": 6308,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-icon-platform-1024x1024.png",
+      "bytes": 21377,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-platform-180x180.png",
+      "bytes": 5677,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-platform-192x192.png",
+      "bytes": 6166,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-platform-512x512.png",
+      "bytes": 16319,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-platform.svg",
+      "bytes": 6301,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-icon-primary-1024x1024.png",
+      "bytes": 33232,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary-128x128.png",
+      "bytes": 6473,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary-180x180.png",
+      "bytes": 9135,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary-192x192.png",
+      "bytes": 9836,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary-256x256.png",
+      "bytes": 13152,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary-512x512.png",
+      "bytes": 27145,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary-64x64.png",
+      "bytes": 3091,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-primary.svg",
+      "bytes": 6308,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-icon-white-1024x1024.png",
+      "bytes": 29869,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white-128x128.png",
+      "bytes": 5370,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white-180x180.png",
+      "bytes": 7751,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white-192x192.png",
+      "bytes": 8266,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white-256x256.png",
+      "bytes": 11138,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white-512x512.png",
+      "bytes": 23156,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white-64x64.png",
+      "bytes": 2539,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-icon-white.svg",
+      "bytes": 6304,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-mark-adaptive.svg",
+      "bytes": 6236,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-mark-primary-1024x1024.png",
+      "bytes": 20756,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-mark-primary-128x128.png",
+      "bytes": 4658,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-mark-primary-256x256.png",
+      "bytes": 9409,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-mark-primary-512x512.png",
+      "bytes": 19056,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-mark-primary-64x64.png",
+      "bytes": 2283,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/app-mark-primary.svg",
+      "bytes": 6231,
+      "extension": "svg"
+    },
+    {
+      "path": "app-icons/app-store-icon-1024x1024.png",
+      "bytes": 21377,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/apple-touch-icon.png",
+      "bytes": 5677,
+      "extension": "png"
+    },
+    {
+      "path": "code/SamaraLogo.tsx",
+      "bytes": 690,
+      "extension": "tsx"
+    },
+    {
+      "path": "code/head-snippet.html",
+      "bytes": 347,
+      "extension": "html"
+    },
+    {
+      "path": "code/manifest.webmanifest",
+      "bytes": 802,
+      "extension": "webmanifest"
+    },
+    {
+      "path": "code/samara-brand-tokens.json",
+      "bytes": 938,
+      "extension": "json"
+    },
+    {
+      "path": "code/samara-brand.css",
+      "bytes": 736,
+      "extension": "css"
+    },
+    {
+      "path": "code/tailwind-samara-theme.ts",
+      "bytes": 582,
+      "extension": "ts"
+    },
+    {
+      "path": "favicons/browserconfig.xml",
+      "bytes": 238,
+      "extension": "xml"
+    },
+    {
+      "path": "favicons/favicon-128x128.png",
+      "bytes": 6365,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon-16x16.png",
+      "bytes": 659,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon-256x256.png",
+      "bytes": 7411,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon-32x32.png",
+      "bytes": 1352,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon-48x48.png",
+      "bytes": 2130,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon-64x64.png",
+      "bytes": 2939,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon-96x96.png",
+      "bytes": 4779,
+      "extension": "png"
+    },
+    {
+      "path": "favicons/favicon.ico",
+      "bytes": 20713,
+      "extension": "ico"
+    },
+    {
+      "path": "favicons/favicon.svg",
+      "bytes": 6279,
+      "extension": "svg"
+    },
+    {
+      "path": "png/transparent/logo-full/ink/logo-full-ink-1024w.png",
+      "bytes": 66542,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/ink/logo-full-ink-2048w.png",
+      "bytes": 85625,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/ink/logo-full-ink-256w.png",
+      "bytes": 14480,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/ink/logo-full-ink-512w.png",
+      "bytes": 30969,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/primary/logo-full-primary-1024w.png",
+      "bytes": 81649,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/primary/logo-full-primary-2048w.png",
+      "bytes": 87695,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/primary/logo-full-primary-256w.png",
+      "bytes": 17818,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/primary/logo-full-primary-512w.png",
+      "bytes": 38600,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/white/logo-full-white-1024w.png",
+      "bytes": 50558,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/white/logo-full-white-2048w.png",
+      "bytes": 67975,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/white/logo-full-white-256w.png",
+      "bytes": 8256,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-full/white/logo-full-white-512w.png",
+      "bytes": 20017,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/ink/logo-wordmark-ink-1024w.png",
+      "bytes": 48822,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/ink/logo-wordmark-ink-2048w.png",
+      "bytes": 62636,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/ink/logo-wordmark-ink-256w.png",
+      "bytes": 10564,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/ink/logo-wordmark-ink-512w.png",
+      "bytes": 22490,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/primary/logo-wordmark-primary-1024w.png",
+      "bytes": 59766,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/primary/logo-wordmark-primary-2048w.png",
+      "bytes": 64248,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/primary/logo-wordmark-primary-256w.png",
+      "bytes": 13081,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/primary/logo-wordmark-primary-512w.png",
+      "bytes": 27933,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/white/logo-wordmark-white-1024w.png",
+      "bytes": 37386,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/white/logo-wordmark-white-2048w.png",
+      "bytes": 49464,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/white/logo-wordmark-white-256w.png",
+      "bytes": 5840,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/logo-wordmark/white/logo-wordmark-white-512w.png",
+      "bytes": 14748,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/ink/mark-roofline-ink-1024w.png",
+      "bytes": 13513,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/ink/mark-roofline-ink-256w.png",
+      "bytes": 4936,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/ink/mark-roofline-ink-512w.png",
+      "bytes": 10806,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/primary/mark-roofline-primary-1024w.png",
+      "bytes": 13900,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/primary/mark-roofline-primary-256w.png",
+      "bytes": 5859,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/primary/mark-roofline-primary-512w.png",
+      "bytes": 13141,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/white/mark-roofline-white-1024w.png",
+      "bytes": 10369,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/white/mark-roofline-white-256w.png",
+      "bytes": 3021,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/mark-roofline/white/mark-roofline-white-512w.png",
+      "bytes": 7027,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/ink/monogram-s-ink-128w.png",
+      "bytes": 7291,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/ink/monogram-s-ink-256w.png",
+      "bytes": 14360,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/ink/monogram-s-ink-512w.png",
+      "bytes": 17155,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/ink/monogram-s-ink-64w.png",
+      "bytes": 3693,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/primary/monogram-s-primary-128w.png",
+      "bytes": 8756,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/primary/monogram-s-primary-256w.png",
+      "bytes": 17172,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/primary/monogram-s-primary-512w.png",
+      "bytes": 17373,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/primary/monogram-s-primary-64w.png",
+      "bytes": 4432,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/white/monogram-s-white-128w.png",
+      "bytes": 5121,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/white/monogram-s-white-256w.png",
+      "bytes": 10900,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/white/monogram-s-white-512w.png",
+      "bytes": 13939,
+      "extension": "png"
+    },
+    {
+      "path": "png/transparent/monogram-s/white/monogram-s-white-64w.png",
+      "bytes": 2388,
+      "extension": "png"
+    },
+    {
+      "path": "preview/index.html",
+      "bytes": 2869,
+      "extension": "html"
+    },
+    {
+      "path": "preview/samara-brand-sheet.png",
+      "bytes": 286887,
+      "extension": "png"
+    },
+    {
+      "path": "source/SAMARA-WHITE-original.png",
+      "bytes": 95290,
+      "extension": "png"
+    },
+    {
+      "path": "source/SAMARA-logo-clean-transparent.png",
+      "bytes": 58273,
+      "extension": "png"
+    },
+    {
+      "path": "svg/adaptive/logo-full-adaptive.svg",
+      "bytes": 51814,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/adaptive/logo-wordmark-adaptive.svg",
+      "bytes": 40432,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/adaptive/mark-roofline-adaptive.svg",
+      "bytes": 10778,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/adaptive/monogram-s-adaptive.svg",
+      "bytes": 6170,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/background-lockups/logo-cream-on-dark-green.svg",
+      "bytes": 51888,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/background-lockups/logo-ink-on-white.svg",
+      "bytes": 51874,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/background-lockups/logo-primary-on-cream.svg",
+      "bytes": 51882,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/background-lockups/logo-primary-on-white.svg",
+      "bytes": 51882,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/background-lockups/logo-white-on-primary.svg",
+      "bytes": 51882,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-full-cream.svg",
+      "bytes": 51821,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-full-ink.svg",
+      "bytes": 51817,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-full-primary-dark.svg",
+      "bytes": 51835,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-full-primary.svg",
+      "bytes": 51825,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-full-secondary.svg",
+      "bytes": 51829,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-full-white.svg",
+      "bytes": 51821,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-wordmark-cream.svg",
+      "bytes": 40439,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-wordmark-ink.svg",
+      "bytes": 40435,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-wordmark-primary-dark.svg",
+      "bytes": 40453,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-wordmark-primary.svg",
+      "bytes": 40443,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-wordmark-secondary.svg",
+      "bytes": 40447,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/logo-wordmark-white.svg",
+      "bytes": 40439,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/mark-roofline-cream.svg",
+      "bytes": 10785,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/mark-roofline-ink.svg",
+      "bytes": 10781,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/mark-roofline-primary-dark.svg",
+      "bytes": 10799,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/mark-roofline-primary.svg",
+      "bytes": 10789,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/mark-roofline-secondary.svg",
+      "bytes": 10793,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/mark-roofline-white.svg",
+      "bytes": 10785,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/monogram-s-cream.svg",
+      "bytes": 6177,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/monogram-s-ink.svg",
+      "bytes": 6173,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/monogram-s-primary-dark.svg",
+      "bytes": 6191,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/monogram-s-primary.svg",
+      "bytes": 6181,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/monogram-s-secondary.svg",
+      "bytes": 6185,
+      "extension": "svg"
+    },
+    {
+      "path": "svg/color-variants/monogram-s-white.svg",
+      "bytes": 6177,
+      "extension": "svg"
+    },
+    {
+      "path": "webp/transparent/logo-full/ink/logo-full-ink-1024w.webp",
+      "bytes": 31402,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/ink/logo-full-ink-2048w.webp",
+      "bytes": 27496,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/ink/logo-full-ink-256w.webp",
+      "bytes": 7280,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/ink/logo-full-ink-512w.webp",
+      "bytes": 14738,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/primary/logo-full-primary-1024w.webp",
+      "bytes": 36246,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/primary/logo-full-primary-2048w.webp",
+      "bytes": 27548,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/primary/logo-full-primary-256w.webp",
+      "bytes": 8418,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/primary/logo-full-primary-512w.webp",
+      "bytes": 17172,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/white/logo-full-white-1024w.webp",
+      "bytes": 25014,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/white/logo-full-white-2048w.webp",
+      "bytes": 27190,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/white/logo-full-white-256w.webp",
+      "bytes": 5288,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-full/white/logo-full-white-512w.webp",
+      "bytes": 11230,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/ink/logo-wordmark-ink-1024w.webp",
+      "bytes": 24022,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/ink/logo-wordmark-ink-2048w.webp",
+      "bytes": 21026,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/ink/logo-wordmark-ink-256w.webp",
+      "bytes": 5546,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/ink/logo-wordmark-ink-512w.webp",
+      "bytes": 11264,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/primary/logo-wordmark-primary-1024w.webp",
+      "bytes": 27502,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/primary/logo-wordmark-primary-2048w.webp",
+      "bytes": 21084,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/primary/logo-wordmark-primary-256w.webp",
+      "bytes": 6390,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/primary/logo-wordmark-primary-512w.webp",
+      "bytes": 13020,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/white/logo-wordmark-white-1024w.webp",
+      "bytes": 18208,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/white/logo-wordmark-white-2048w.webp",
+      "bytes": 20716,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/white/logo-wordmark-white-256w.webp",
+      "bytes": 3982,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/logo-wordmark/white/logo-wordmark-white-512w.webp",
+      "bytes": 8472,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/ink/mark-roofline-ink-1024w.webp",
+      "bytes": 4398,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/ink/mark-roofline-ink-256w.webp",
+      "bytes": 2678,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/ink/mark-roofline-ink-512w.webp",
+      "bytes": 5476,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/primary/mark-roofline-primary-1024w.webp",
+      "bytes": 4466,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/primary/mark-roofline-primary-256w.webp",
+      "bytes": 3070,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/primary/mark-roofline-primary-512w.webp",
+      "bytes": 6080,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/white/mark-roofline-white-1024w.webp",
+      "bytes": 4098,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/white/mark-roofline-white-256w.webp",
+      "bytes": 1808,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/mark-roofline/white/mark-roofline-white-512w.webp",
+      "bytes": 3820,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/ink/monogram-s-ink-128w.webp",
+      "bytes": 3972,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/ink/monogram-s-ink-256w.webp",
+      "bytes": 7490,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/ink/monogram-s-ink-512w.webp",
+      "bytes": 5536,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/ink/monogram-s-ink-64w.webp",
+      "bytes": 2098,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/primary/monogram-s-primary-128w.webp",
+      "bytes": 4532,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/primary/monogram-s-primary-256w.webp",
+      "bytes": 8606,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/primary/monogram-s-primary-512w.webp",
+      "bytes": 5618,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/primary/monogram-s-primary-64w.webp",
+      "bytes": 2388,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/white/monogram-s-white-128w.webp",
+      "bytes": 2808,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/white/monogram-s-white-256w.webp",
+      "bytes": 5450,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/white/monogram-s-white-512w.webp",
+      "bytes": 5252,
+      "extension": "webp"
+    },
+    {
+      "path": "webp/transparent/monogram-s/white/monogram-s-white-64w.webp",
+      "bytes": 1464,
+      "extension": "webp"
+    }
+  ]
+}

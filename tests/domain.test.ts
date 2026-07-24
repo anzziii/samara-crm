@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  bookingReference,
+  calculatePrice,
+  commissionStatus,
+  dailyCategoryTag,
+  formatUnitSummary,
+  hasCategoryMix,
+  nightsBetween,
+  paymentBalance,
+  reverseRate,
+  staysOverlap,
+} from "../lib/domain.ts";
+
+test("checkout is exclusive for overlap checks", () => {
+  assert.equal(staysOverlap("2026-08-01", "2026-08-03", "2026-08-03", "2026-08-05"), false);
+  assert.equal(staysOverlap("2026-08-01", "2026-08-04", "2026-08-03", "2026-08-05"), true);
+});
+
+test("nights are derived from dates", () => {
+  assert.equal(nightsBetween("2026-08-01", "2026-08-04"), 3);
+});
+
+test("daily type catches family and bachelors mixing", () => {
+  assert.equal(dailyCategoryTag(["family", "couple"]), "Family");
+  assert.equal(dailyCategoryTag(["bachelors"]), "Bachelors");
+  assert.equal(dailyCategoryTag(["family", "bachelors"]), "Mixed");
+  assert.equal(hasCategoryMix("bachelors", ["family"]), true);
+  assert.equal(hasCategoryMix("couple", ["corporate"]), false);
+});
+
+test("unit summary recognizes full-property selection", () => {
+  assert.equal(formatUnitSummary(["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"]), "Full Property");
+  assert.equal(formatUnitSummary(["1BH-1", "1BH-2", "2BH-1"]), "1BH × 2, 2BH × 1");
+});
+
+test("forward and reverse pricing remain consistent", () => {
+  const total = calculatePrice({ type: "per_room", rate: 4500, roomCount: 2, guests: 6, nights: 3 });
+  assert.equal(total, 27000);
+  assert.equal(reverseRate({ type: "per_room", total, roomCount: 2, guests: 6, nights: 3 }), 4500);
+  assert.equal(calculatePrice({ type: "per_person", rate: 1500, roomCount: 1, guests: 4, nights: 2 }), 12000);
+});
+
+test("payment ledger is additive and refunds reduce collection", () => {
+  assert.deepEqual(
+    paymentBalance(30000, [
+      { amount: 10000, direction: "payment" },
+      { amount: 2000, direction: "refund" },
+      { amount: 500, direction: "adjustment" },
+    ]),
+    { collected: 8500, balance: 21500 },
+  );
+});
+
+test("commission and reference labels are deterministic", () => {
+  assert.equal(commissionStatus(0, 0), "Not applicable");
+  assert.equal(commissionStatus(3000, 0), "Unpaid");
+  assert.equal(commissionStatus(3000, 1000), "Partial");
+  assert.equal(commissionStatus(3000, 3000), "Paid");
+  assert.equal(bookingReference(42), "SAM-000042");
+});
