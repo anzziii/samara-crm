@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
-import { formatPdfAccommodation, formatPdfMoney } from "@/lib/pdf";
+import { confirmationPdfFilename, formatPdfAccommodation, formatPdfMoney } from "@/lib/pdf";
 
 export const runtime = "nodejs";
 
@@ -55,13 +55,29 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const admin = getAdminSupabase();
   if (!admin) return NextResponse.json({ error: "Storage is not configured" }, { status: 503 });
   const version = request.nextUrl.searchParams.get("version");
-  let query = admin.from("confirmation_versions").select("storage_path").eq("booking_id", id);
+  let query = admin.from("confirmation_versions").select("storage_path, booking_snapshot").eq("booking_id", id);
   query = version ? query.eq("version_number", Number(version)) : query.eq("state", "current");
   const { data } = await query.order("version_number", { ascending: false }).limit(1).maybeSingle();
   if (!data) return NextResponse.json({ error: "Confirmation not found" }, { status: 404 });
-  const { data: signed, error } = await admin.storage.from("confirmations").createSignedUrl(data.storage_path, 300);
-  if (error || !signed?.signedUrl) return NextResponse.json({ error: "Unable to open confirmation" }, { status: 500 });
-  return NextResponse.redirect(signed.signedUrl);
+  const { data: file, error } = await admin.storage.from("confirmations").download(data.storage_path);
+  if (error || !file) return NextResponse.json({ error: "Unable to open confirmation" }, { status: 500 });
+  const snapshot = data.booking_snapshot as { reference?: string; guest_name?: string } | null;
+  let reference = snapshot?.reference;
+  let guestName = snapshot?.guest_name;
+  if (!reference || !guestName) {
+    const { data: booking } = await admin.from("bookings").select("reference, guest_name").eq("id", id).maybeSingle();
+    reference = reference ?? booking?.reference;
+    guestName = guestName ?? booking?.guest_name;
+  }
+  const filename = confirmationPdfFilename(reference ?? "Samara-booking", guestName ?? "Guest");
+  return new NextResponse(await file.arrayBuffer(), {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${filename}"`,
+      "Cache-Control": "private, no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -91,7 +107,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       payments: (paymentsResult.data ?? []) as ConfirmationPayment[],
       origin: request.nextUrl.origin,
     });
-    const storagePath = `${id}/confirmation-v${version}.pdf`;
+    const filename = confirmationPdfFilename(booking.reference, booking.guest_name);
+    const storagePath = `${id}/v${version}/${filename}`;
     const { error: uploadError } = await admin.storage
       .from("confirmations")
       .upload(storagePath, pdf, { contentType: "application/pdf", upsert: false });
@@ -133,8 +150,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       await admin.storage.from("confirmations").remove([storagePath]);
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
-    const { data: signed } = await admin.storage.from("confirmations").createSignedUrl(storagePath, 300);
-    return NextResponse.json({ version, url: signed?.signedUrl ?? `/api/bookings/${id}/confirmation?version=${version}` });
+    return NextResponse.json({ version, url: `/api/bookings/${id}/confirmation?version=${version}` });
   } catch (error) {
     console.error("Booking confirmation generation failed", error);
     return NextResponse.json(
@@ -174,6 +190,7 @@ async function createConfirmationPdf({
   document.setCreator("Samara CRM");
   const regular = await document.embedFont(StandardFonts.Helvetica);
   const bold = await document.embedFont(StandardFonts.HelveticaBold);
+  let mapIcon: Awaited<ReturnType<typeof document.embedPng>> | null = null;
   const page = document.addPage([595.28, 841.89]);
   page.drawRectangle({ x: 0, y: 0, width: 595.28, height: 841.89, color: cream });
   page.drawRectangle({ x: 0, y: 724, width: 595.28, height: 118, color: green });
@@ -192,6 +209,18 @@ async function createConfirmationPdf({
     page.drawImage(logo, { x: 42, y: 753, width: size.width, height: size.height });
   } catch {
     page.drawText("SAMARA", { x: 42, y: 782, size: 25, font: bold, color: rgb(1, 1, 1) });
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const iconResponse = await fetch(`${origin}/brand/icons/location-map-samara.png`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!iconResponse.ok) throw new Error("Map icon unavailable");
+    mapIcon = await document.embedPng(await iconResponse.arrayBuffer());
+  } catch {
+    mapIcon = null;
   }
   page.drawText("OFFICIAL BOOKING CONFIRMATION", { x: 322, y: 793, size: 8, font: bold, color: rgb(0.88, 0.94, 0.9) });
   page.drawText(booking.reference, { x: 322, y: 768, size: 19, font: bold, color: rgb(1, 1, 1) });
@@ -238,9 +267,19 @@ async function createConfirmationPdf({
     borderColor: green,
     borderWidth: 1,
   });
-  page.drawRectangle({ x: 404, y: 287, width: 4, height: 49, color: green });
-  page.drawText("GOOGLE MAPS", { x: 420, y: 314, size: 8.5, font: bold, color: green });
-  page.drawText("Tap to open directions", { x: 420, y: 298, size: 7.2, font: regular, color: ink });
+  if (mapIcon) {
+    const iconSize = mapIcon.scaleToFit(34, 34);
+    page.drawImage(mapIcon, {
+      x: 414,
+      y: 294.5,
+      width: iconSize.width,
+      height: iconSize.height,
+    });
+  } else {
+    page.drawRectangle({ x: 414, y: 296, width: 29, height: 29, color: green });
+  }
+  page.drawText("GOOGLE MAPS", { x: 454, y: 314, size: 8.5, font: bold, color: green });
+  page.drawText("Tap for directions", { x: 454, y: 298, size: 7.2, font: regular, color: ink });
   addUriLink(page, settings.map_url, 404, 287, 149, 49);
 
   page.drawText("IMPORTANT TERMS", { x: 42, y: 226, size: 8, font: bold, color: green });

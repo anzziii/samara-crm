@@ -6,6 +6,7 @@ import {
   commissionStatus,
   dailyCategoryTag,
   formatUnitSummary,
+  formatUnitSummaryWithRooms,
   hasCategoryMix,
   nightsBetween,
   paymentBalance,
@@ -13,7 +14,7 @@ import {
   staysOverlap,
 } from "../lib/domain.ts";
 import { formatDisplayDate, maskDisplayDate, parseDisplayDate } from "../lib/date-input.ts";
-import { formatPdfAccommodation, formatPdfMoney } from "../lib/pdf.ts";
+import { confirmationPdfFilename, formatPdfAccommodation, formatPdfMoney } from "../lib/pdf.ts";
 
 test("checkout is exclusive for overlap checks", () => {
   assert.equal(staysOverlap("2026-08-01", "2026-08-03", "2026-08-03", "2026-08-05"), false);
@@ -35,6 +36,12 @@ test("daily type catches family and bachelors mixing", () => {
 test("unit summary recognizes full-property selection", () => {
   assert.equal(formatUnitSummary(["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"]), "Full Property");
   assert.equal(formatUnitSummary(["1BH-1", "1BH-2", "2BH-1"]), "1BH × 2, 2BH × 1");
+  assert.equal(formatUnitSummaryWithRooms(["2BH-1", "2BH-2"]), "2BH × 2 (4 rooms)");
+  assert.equal(formatUnitSummaryWithRooms([]), "—");
+  assert.equal(
+    formatUnitSummaryWithRooms(["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"]),
+    "Full Property (7 rooms)",
+  );
 });
 
 test("PDF accommodation summary includes inventory and physical room counts", () => {
@@ -83,4 +90,12 @@ test("PDF money labels stay compatible with the built-in PDF fonts", () => {
   assert.equal(formatPdfMoney(12000), "INR 12,000");
   assert.equal(formatPdfMoney(0), "INR 0");
   assert.equal(formatPdfMoney(12000).includes("₹"), false);
+});
+
+test("confirmation filenames are clean and shareable", () => {
+  assert.equal(
+    confirmationPdfFilename("SAM-000007", "Zainul Abid C P"),
+    "SAM-000007-Zainul-Abid-C-P.pdf",
+  );
+  assert.equal(confirmationPdfFilename("SAM-000008", "José / Amal"), "SAM-000008-Jose-Amal.pdf");
 });

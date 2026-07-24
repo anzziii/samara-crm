@@ -20,3 +20,17 @@ export function formatPdfAccommodation(unitCodes: string[]) {
   const roomLabel = `${roomCount} room${roomCount === 1 ? "" : "s"}`;
   return `${parts.join(" + ")} (${roomLabel})`;
 }
+
+export function confirmationPdfFilename(reference: string, guestName: string) {
+  const safePart = (value: string, fallback: string) => {
+    const sanitized = value
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .replace(/-+/g, "-");
+    return sanitized || fallback;
+  };
+
+  return `${safePart(reference, "Samara-booking")}-${safePart(guestName, "Guest")}.pdf`;
+}

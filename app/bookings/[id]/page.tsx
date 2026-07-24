@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { BookingActions } from "@/components/BookingActions";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
-import { commissionStatus, formatDate, formatDateTime, formatINR, formatUnitSummary } from "@/lib/domain";
+import { commissionStatus, formatDate, formatDateTime, formatINR, formatUnitSummaryWithRooms } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +81,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
               <Detail label="Check-in" value={`${formatDate(booking.checkin_date)} · from 2:00 PM`} />
               <Detail label="Check-out" value={`${formatDate(booking.checkout_date)} · by 11:00 AM`} />
               <Detail label="Stay" value={`${booking.nights} night${booking.nights === 1 ? "" : "s"}`} />
-              <Detail label="Units" value={`${formatUnitSummary(unitCodes)} · ${unitCodes.join(", ")}`} />
+              <Detail label="Units" value={formatUnitSummaryWithRooms(unitCodes)} />
               <Detail label="Breakfast" value={title(booking.breakfast)} />
             </dl>
           </section>

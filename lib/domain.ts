@@ -103,6 +103,17 @@ export function formatUnitSummary(units: string[]) {
     .join(", ");
 }
 
+export function formatUnitSummaryWithRooms(units: string[]) {
+  const unique = [...new Set(units)];
+  const roomCount = unique.reduce(
+    (sum, unit) => sum + (unit.startsWith("2BH") ? 2 : unit.startsWith("1BH") ? 1 : 0),
+    0,
+  );
+  if (!roomCount) return "—";
+  const roomLabel = `${roomCount} room${roomCount === 1 ? "" : "s"}`;
+  return `${formatUnitSummary(unique)} (${roomLabel})`;
+}
+
 export function calculatePrice(input: {
   type: PricingType;
   rate: number;

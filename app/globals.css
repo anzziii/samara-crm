@@ -1255,6 +1255,44 @@ textarea:focus-visible {
   resize: vertical;
 }
 
+.date-input-shell {
+  position: relative;
+  width: 100%;
+}
+
+.field .date-display-input {
+  padding-right: 48px;
+}
+
+.date-picker-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  z-index: 1;
+  color: var(--samara-primary);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.field .date-picker-native {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 46px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.date-input-shell:focus-within .date-display-input {
+  border-color: var(--samara-primary);
+  background: #fff;
+}
+
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
