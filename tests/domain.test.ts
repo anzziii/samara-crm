@@ -12,7 +12,8 @@ import {
   reverseRate,
   staysOverlap,
 } from "../lib/domain.ts";
-import { formatPdfMoney } from "../lib/pdf.ts";
+import { formatDisplayDate, maskDisplayDate, parseDisplayDate } from "../lib/date-input.ts";
+import { formatPdfAccommodation, formatPdfMoney } from "../lib/pdf.ts";
 
 test("checkout is exclusive for overlap checks", () => {
   assert.equal(staysOverlap("2026-08-01", "2026-08-03", "2026-08-03", "2026-08-05"), false);
@@ -34,6 +35,22 @@ test("daily type catches family and bachelors mixing", () => {
 test("unit summary recognizes full-property selection", () => {
   assert.equal(formatUnitSummary(["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"]), "Full Property");
   assert.equal(formatUnitSummary(["1BH-1", "1BH-2", "2BH-1"]), "1BH × 2, 2BH × 1");
+});
+
+test("PDF accommodation summary includes inventory and physical room counts", () => {
+  assert.equal(formatPdfAccommodation(["2BH-1", "2BH-2"]), "2BHK x 2 (4 rooms)");
+  assert.equal(formatPdfAccommodation(["1BH-1"]), "1BHK x 1 (1 room)");
+  assert.equal(
+    formatPdfAccommodation(["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"]),
+    "Full property (7 rooms)",
+  );
+});
+
+test("booking dates display and parse as DD/MM/YYYY", () => {
+  assert.equal(formatDisplayDate("2026-07-24"), "24/07/2026");
+  assert.equal(maskDisplayDate("24072026"), "24/07/2026");
+  assert.equal(parseDisplayDate("24/07/2026"), "2026-07-24");
+  assert.equal(parseDisplayDate("31/02/2026"), null);
 });
 
 test("forward and reverse pricing remain consistent", () => {

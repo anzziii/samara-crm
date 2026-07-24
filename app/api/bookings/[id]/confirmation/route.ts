@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import QRCode from "qrcode";
+import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
-import { formatPdfMoney } from "@/lib/pdf";
+import { formatPdfAccommodation, formatPdfMoney } from "@/lib/pdf";
 
 export const runtime = "nodejs";
 
@@ -204,19 +203,26 @@ async function createConfirmationPdf({
   page.drawText("CONFIRMED FOR", { x: 42, y: 692, size: 8, font: bold, color: green });
   page.drawText(booking.guest_name, { x: 42, y: 667, size: 20, font: bold, color: ink });
   page.drawText(`${booking.phone_display}${booking.city ? ` · ${booking.city}` : ""}`, { x: 42, y: 649, size: 9.5, font: regular, color: muted });
+  const totalGuests = booking.adults + booking.children;
+  page.drawRectangle({ x: 402, y: 643, width: 151, height: 54, color: rgb(0.91, 0.95, 0.92), borderColor: green, borderWidth: 0.8 });
+  page.drawText("TOTAL GUESTS", { x: 416, y: 680, size: 7.5, font: bold, color: green });
+  page.drawText(`${totalGuests}`, { x: 416, y: 653, size: 22, font: bold, color: ink });
+  page.drawText(`${booking.adults} adults · ${booking.children} children`, { x: 452, y: 658, size: 7.5, font: regular, color: muted });
   drawRule(page, 625);
 
   drawField(page, bold, regular, "CHECK-IN", formatDate(booking.checkin_date), "From 2:00 PM", 42, 590);
   drawField(page, bold, regular, "CHECK-OUT", formatDate(booking.checkout_date), "By 11:00 AM", 215, 590);
-  drawField(page, bold, regular, "STAY", `${booking.nights} night${booking.nights === 1 ? "" : "s"}`, `${booking.adults} adults · ${booking.children} children`, 402, 590);
+  drawField(page, bold, regular, "STAY", `${booking.nights} night${booking.nights === 1 ? "" : "s"}`, "Confirmed stay", 402, 590);
   drawRule(page, 538);
-  drawField(page, bold, regular, "ACCOMMODATION", unitCodes(booking).join(", "), title(booking.category), 42, 504);
-  drawField(page, bold, regular, "BREAKFAST", title(booking.breakfast), "Included only when specified", 315, 504);
+  page.drawText("ACCOMMODATION", { x: 42, y: 504, size: 7.5, font: bold, color: green });
+  page.drawText(formatPdfAccommodation(unitCodes(booking)), { x: 42, y: 482, size: 12, font: bold, color: ink });
+  page.drawText(title(booking.category), { x: 42, y: 466, size: 7.5, font: regular, color: muted });
+  drawField(page, bold, regular, "BREAKFAST", title(booking.breakfast), "Included only when specified", 360, 504);
 
   page.drawRectangle({ x: 42, y: 390, width: 511, height: 82, color: green });
   const collected = payments.reduce((sum, payment) => sum + (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)), 0);
   moneyField(page, regular, bold, "TOTAL BOOKING VALUE", Number(booking.total_amount), 62, 438);
-  moneyField(page, regular, bold, "AMOUNT RECEIVED", collected, 238, 438);
+  moneyField(page, regular, bold, "ADVANCE RECEIVED", collected, 238, 438);
   moneyField(page, regular, bold, "BALANCE DUE", Number(booking.total_amount) - collected, 402, 438);
   page.drawText("Balance must be settled before check-in.", { x: 62, y: 405, size: 8.5, font: regular, color: rgb(0.9, 0.95, 0.91) });
 
@@ -227,20 +233,16 @@ async function createConfirmationPdf({
   page.drawText("EXTRAS", { x: 42, y: 290, size: 8, font: bold, color: green });
   drawWrapped(page, extras, { x: 42, y: 271, maxWidth: 380, size: 8.8, lineHeight: 13, font: regular, color: ink });
 
-  try {
-    const qrData = await QRCode.toDataURL(settings.map_url, { margin: 1, width: 240, color: { dark: "#2D5A3D", light: "#F8F5EE" } });
-    const decoded = atob(qrData.split(",")[1]);
-    const qr = await document.embedPng(Uint8Array.from(decoded, (character) => character.charCodeAt(0)));
-    page.drawImage(qr, { x: 450, y: 270, width: 84, height: 84 });
-    page.drawText("SCAN FOR DIRECTIONS", { x: 451, y: 258, size: 6.7, font: bold, color: green });
-  } catch {
-    page.drawText("Directions available from Samara staff", { x: 405, y: 300, size: 8, font: regular, color: muted });
-  }
+  page.drawRectangle({ x: 404, y: 287, width: 149, height: 49, color: green });
+  page.drawText("OPEN GOOGLE MAPS", { x: 423, y: 307, size: 9.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("Click for directions", { x: 438, y: 275, size: 7.2, font: regular, color: muted });
+  addUriLink(page, settings.map_url, 404, 287, 149, 49);
 
   page.drawText("IMPORTANT TERMS", { x: 42, y: 226, size: 8, font: bold, color: green });
   let y = 207;
   for (const [index, term] of (settings.confirmation_terms as string[]).slice(0, 7).entries()) {
     const lines = wrap(String(term), regular, 7.5, 486);
+    if (y - lines.length * 10.5 < 135) break;
     page.drawText(`${index + 1}.`, { x: 42, y, size: 7.5, font: bold, color: green });
     for (const lineText of lines) {
       page.drawText(lineText, { x: 58, y, size: 7.5, font: regular, color: ink });
@@ -248,9 +250,13 @@ async function createConfirmationPdf({
     }
     y -= 2;
   }
+  page.drawRectangle({ x: 42, y: 65, width: 511, height: 54, color: rgb(0.91, 0.95, 0.92), borderColor: green, borderWidth: 0.9 });
+  page.drawText("CARETAKER / CHECK-IN SUPPORT", { x: 58, y: 101, size: 7.2, font: bold, color: green });
+  page.drawText(settings.caretaker_name, { x: 58, y: 78, size: 12.5, font: bold, color: ink });
+  page.drawText(settings.caretaker_phone, { x: 377, y: 79, size: 11.5, font: bold, color: green });
   page.drawRectangle({ x: 0, y: 0, width: 595.28, height: 52, color: green });
   page.drawText(`${settings.resort_name} · ${settings.location}`, { x: 42, y: 30, size: 8.5, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(`${settings.caretaker_name}: ${settings.caretaker_phone} · ${settings.pdf_footer}`, { x: 42, y: 16, size: 7.2, font: regular, color: rgb(0.9, 0.95, 0.91) });
+  page.drawText(settings.pdf_footer, { x: 42, y: 16, size: 7.2, font: regular, color: rgb(0.9, 0.95, 0.91) });
   return document.save();
 }
 
@@ -296,4 +302,20 @@ function wrap(text: string, font: PDFFont, size: number, maxWidth: number) {
 }
 function drawWrapped(page: PDFPage, text: string, options: { x: number; y: number; maxWidth: number; size: number; lineHeight: number; font: PDFFont; color: ReturnType<typeof rgb> }) {
   wrap(text, options.font, options.size, options.maxWidth).forEach((lineText, index) => page.drawText(lineText, { x: options.x, y: options.y - index * options.lineHeight, size: options.size, font: options.font, color: options.color }));
+}
+function addUriLink(page: PDFPage, url: string, x: number, y: number, width: number, height: number) {
+  const annotation = page.doc.context.register(
+    page.doc.context.obj({
+      Type: "Annot",
+      Subtype: "Link",
+      Rect: [x, y, x + width, y + height],
+      Border: [0, 0, 0],
+      A: {
+        Type: "Action",
+        S: "URI",
+        URI: PDFString.of(url),
+      },
+    }),
+  );
+  page.node.addAnnot(annotation);
 }

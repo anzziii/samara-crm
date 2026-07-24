@@ -14,6 +14,7 @@ import {
 } from "@/lib/domain";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { BookingConfirmationDialog } from "@/components/BookingConfirmationDialog";
+import { DateInput } from "@/components/DateInput";
 
 type Unit = { id: string; code: string; capacity: number; unit_type: string };
 type Agent = { id: string; name: string };
@@ -310,9 +311,9 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           <section className="form-section">
             <div className="form-section-heading"><h3>2. Stay details</h3><p>Checkout day remains available for the next guest.</p></div>
             <div className="form-grid three">
-              <Field label="Check-in" required><input type="date" value={form.checkin} onChange={(e) => updateStay("checkin", e.target.value)} /></Field>
+              <Field label="Check-in" required><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateStay("checkin", value)} /></Field>
               <Field label="Nights" required><input type="number" min="1" max="90" value={form.nights} onChange={(e) => updateStay("nights", Number(e.target.value))} /></Field>
-              <Field label="Check-out" required><input type="date" value={form.checkout} onChange={(e) => updateStay("checkout", e.target.value)} /></Field>
+              <Field label="Check-out" required><DateInput ariaLabel="Check-out date" required value={form.checkout} onChange={(value) => updateStay("checkout", value)} /></Field>
               <Field label="Adults"><input type="number" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
               <Field label="Children"><input type="number" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
               <Field label="Total guests"><input readOnly value={guests} /></Field>
@@ -337,8 +338,8 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           <section className="form-section">
             <div className="form-section-heading"><h3>4. Pricing & guest payments</h3><p>Enter the agreed total. Add rate or payment details only when they matter.</p></div>
             <div className="form-grid three">
-              <Field label="Total amount" required><input type="number" min="0" value={form.total} onChange={(e) => updateTotal(Number(e.target.value))} /></Field>
-              <Field label="Advance received"><input type="number" min="0" value={form.initialPayment} onChange={(e) => set("initialPayment", Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
+              <Field label="Total amount" required><input type="number" min="0" value={form.total || ""} placeholder="0" onChange={(e) => updateTotal(e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
+              <Field label="Advance received"><input type="number" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
               <Field label="Breakfast">
                 <select value={form.breakfast} onChange={(e) => set("breakfast", e.target.value)}>
                   <option value="included">Included</option><option value="not_included">Not included</option>

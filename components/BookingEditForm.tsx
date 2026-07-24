@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AlertTriangle, Save } from "lucide-react";
 import { addDays, formatINR, formatUnitSummary, nightsBetween } from "@/lib/domain";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { DateInput } from "@/components/DateInput";
 
 type Booking = {
   id: string;
@@ -155,9 +156,9 @@ export function BookingEditForm({
           <section className="form-section">
             <div className="form-section-heading"><h3>Stay</h3></div>
             <div className="form-grid three">
-              <Field label="Check-in"><input type="date" value={form.checkin} onChange={(e) => updateDate("checkin", e.target.value)} /></Field>
+              <Field label="Check-in"><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateDate("checkin", value)} /></Field>
               <Field label="Nights"><input type="number" min="1" value={form.nights} onChange={(e) => updateDate("nights", Number(e.target.value))} /></Field>
-              <Field label="Check-out"><input type="date" value={form.checkout} onChange={(e) => updateDate("checkout", e.target.value)} /></Field>
+              <Field label="Check-out"><DateInput ariaLabel="Check-out date" required value={form.checkout} onChange={(value) => updateDate("checkout", value)} /></Field>
               <Field label="Adults"><input type="number" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
               <Field label="Children"><input type="number" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
             </div>
@@ -170,7 +171,7 @@ export function BookingEditForm({
             <div className="form-grid">
               <Field label="Rate breakdown"><select value={form.pricingType} onChange={(e) => set("pricingType", e.target.value)}><option value="custom">No rate breakdown</option><option value="per_room">Per room</option><option value="per_person">Per guest</option></select></Field>
               {form.pricingType !== "custom" && <Field label="Rate"><input type="number" min="0" value={form.rate} onChange={(e) => set("rate", Number(e.target.value))} /></Field>}
-              <Field label="Total"><input type="number" min="0" value={form.total} onChange={(e) => set("total", Number(e.target.value))} /></Field>
+              <Field label="Total"><input type="number" min="0" value={form.total || ""} placeholder="0" onChange={(e) => set("total", e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
               <Field label="Breakfast"><select value={form.breakfast} onChange={(e) => set("breakfast", e.target.value)}><option value="included">Included</option><option value="not_included">Not included</option></select></Field>
               <Field label="Source"><select value={form.source} onChange={(e) => set("source", e.target.value)}><option value="direct">Direct</option><option value="agent">Agent</option></select></Field>
               {form.source === "agent" && <><Field label="Agent"><select value={form.agentId} onChange={(e) => set("agentId", e.target.value)}>{agents.map((agent) => <option value={agent.id} key={agent.id}>{agent.name}</option>)}</select></Field><Field label="Commission fixed"><input type="number" min="0" value={form.commissionFixed} onChange={(e) => set("commissionFixed", Number(e.target.value))} /></Field></>}
