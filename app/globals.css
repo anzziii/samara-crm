@@ -1617,6 +1617,12 @@ textarea:focus-visible {
   background: var(--samara-surface-2);
 }
 
+.calendar-cell.date.today-date {
+  position: relative;
+  background: #e6f2e9;
+  box-shadow: inset 4px 0 0 var(--samara-primary);
+}
+
 .calendar-date {
   display: flex;
   align-items: center;
@@ -1631,6 +1637,29 @@ textarea:focus-visible {
   font-size: 1.2rem;
   font-weight: 650;
   letter-spacing: -0.03em;
+}
+
+.today-date .calendar-date > strong {
+  min-width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--samara-primary);
+  color: #fff;
+}
+
+.today-badge {
+  margin-left: auto;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--samara-primary);
+  font-size: 0.56rem;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .calendar-date > span {

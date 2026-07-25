@@ -86,11 +86,14 @@ export default async function CalendarPage({
             <div className="calendar-cell header">Date</div>
             {units.map((unit) => <div className="calendar-cell header" key={unit.id}>{unit.code}</div>)}
             <div className="calendar-cell header">Type</div>
-            {rows.flatMap((row) => [
+            {rows.flatMap((row) => {
+              const isToday = row.date === today;
+              return [
               <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} key={`${row.date}-date`}>
-                <time className="calendar-date" dateTime={row.date} title={row.fullDate}>
+                <time className="calendar-date" dateTime={row.date} title={row.fullDate} aria-current={isToday ? "date" : undefined}>
                   <strong>{row.day}</strong>
                   <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
+                  {isToday && <em className="today-badge">Today</em>}
                 </time>
               </div>,
               ...row.units.map(({ unit, booking }) => (
@@ -101,7 +104,8 @@ export default async function CalendarPage({
               <div className="calendar-cell" key={`${row.date}-type`}>
                 {row.type && <span className={`type-tag type-${row.type.toLowerCase()}`}>{row.type}</span>}
               </div>,
-            ])}
+              ];
+            })}
           </div>
         </div>
       </FitSheet>

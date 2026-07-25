@@ -11,13 +11,15 @@ type SheetSize = {
 export function FitSheet({
   children,
   label,
+  defaultFit = true,
 }: {
   children: ReactNode;
   label: string;
+  defaultFit?: boolean;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [isFit, setIsFit] = useState(false);
+  const [isFit, setIsFit] = useState(defaultFit);
   const [sheetSize, setSheetSize] = useState<SheetSize>({ width: 0, height: 0 });
   const [scale, setScale] = useState(1);
 
