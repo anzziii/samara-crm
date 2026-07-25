@@ -29,9 +29,14 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(payload.title || "New Samara booking", {
       body: payload.body || "Open Samara CRM to view the booking.",
       icon: "/brand/app-icons/android-chrome-192x192.png",
-      badge: "/brand/app-icons/android-chrome-192x192.png",
+      badge: "/brand/app-icons/app-mark-primary-128x128.png",
       tag: payload.notificationId || "samara-new-booking",
-      data: { url: payload.url || "/" },
+      renotify: true,
+      silent: false,
+      timestamp: Date.now(),
+      vibrate: [180, 80, 180],
+      actions: [{ action: "open", title: "Open booking" }],
+      data: { url: payload.url || "/", type: payload.type || "booking" },
     }),
   );
 });

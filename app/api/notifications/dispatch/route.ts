@@ -57,8 +57,7 @@ export async function POST(request: NextRequest) {
   const [{ data: subscriptions }, { data: booking }] = await Promise.all([
     admin
       .from("push_subscriptions")
-      .select("endpoint, p256dh, auth, user_id")
-      .neq("user_id", event.created_by ?? "00000000-0000-0000-0000-000000000000"),
+      .select("endpoint, p256dh, auth, user_id"),
     event.related_booking_id
       ? admin
           .from("bookings")
@@ -87,6 +86,7 @@ export async function POST(request: NextRequest) {
   });
 
   const expiredEndpoints: string[] = [];
+  const deliveryErrors: string[] = [];
   let delivered = 0;
   await Promise.all((subscriptions ?? []).map(async (subscription) => {
     try {
@@ -101,15 +101,22 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       const statusCode = (error as { statusCode?: number }).statusCode;
       if (statusCode === 404 || statusCode === 410) expiredEndpoints.push(subscription.endpoint);
+      else deliveryErrors.push(error instanceof Error ? error.message : "Unknown push delivery error");
     }
   }));
 
   if (expiredEndpoints.length) {
     await admin.from("push_subscriptions").delete().in("endpoint", expiredEndpoints);
   }
+  await admin.from("notification_events").update({
+    push_delivery_count: delivered,
+    push_failure_count: expiredEndpoints.length + deliveryErrors.length,
+    push_last_error: deliveryErrors[0] ?? null,
+  }).eq("id", event.id);
 
   return NextResponse.json({
     delivered,
+    failed: expiredEndpoints.length + deliveryErrors.length,
     expiredSubscriptionsRemoved: expiredEndpoints.length,
   });
 }

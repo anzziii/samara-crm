@@ -24,6 +24,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
   const [pushState, setPushState] = useState<PushState>("checking");
   const [pushBusy, setPushBusy] = useState(false);
+  const [pushMessage, setPushMessage] = useState("");
   const [toast, setToast] = useState<NotificationEvent | null>(null);
   const unread = useMemo(
     () => events.filter((event) => !readIds.has(event.id)).length,
@@ -112,6 +113,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
 
   async function enablePush() {
     setPushBusy(true);
+    setPushMessage("");
     try {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
         setPushState("unsupported");
@@ -145,8 +147,10 @@ export function NotificationCenter({ userId }: { userId: string }) {
       }, { onConflict: "endpoint" });
       if (error) throw error;
       setPushState("enabled");
-    } catch {
+      setPushMessage("Phone notifications enabled. Send a test to verify this device.");
+    } catch (caught) {
       setPushState("unsupported");
+      setPushMessage(caught instanceof Error ? caught.message : "This device could not enable phone notifications.");
     } finally {
       setPushBusy(false);
     }
@@ -165,6 +169,22 @@ export function NotificationCenter({ userId }: { userId: string }) {
         await subscription.unsubscribe();
       }
       setPushState("disabled");
+      setPushMessage("");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function testPush() {
+    setPushBusy(true);
+    setPushMessage("");
+    try {
+      const response = await fetch("/api/notifications/test", { method: "POST" });
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(payload.error || "Test notification could not be sent.");
+      setPushMessage("Test sent. It should appear as a normal phone notification.");
+    } catch (caught) {
+      setPushMessage(caught instanceof Error ? caught.message : "Test notification could not be sent.");
     } finally {
       setPushBusy(false);
     }
@@ -202,9 +222,10 @@ export function NotificationCenter({ userId }: { userId: string }) {
               <span>{pushHelp(pushState)}</span>
             </div>
             {pushState === "enabled" ? (
-              <button type="button" className="text-button" onClick={disablePush} disabled={pushBusy}>
-                Disable
-              </button>
+              <span className="push-control-actions">
+                <button type="button" className="text-button" onClick={testPush} disabled={pushBusy}>Test</button>
+                <button type="button" className="text-button" onClick={disablePush} disabled={pushBusy}>Disable</button>
+              </span>
             ) : (
               <button type="button" className="button button-secondary" onClick={enablePush} disabled={pushBusy || pushState === "blocked"}>
                 {pushBusy ? <LoaderCircle className="spin" size={16} /> : <BellRing size={16} />}
@@ -212,6 +233,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
               </button>
             )}
           </div>
+          {pushMessage && <p className="push-message" role="status">{pushMessage}</p>}
 
           <div className="notification-list-head">
             <strong>{unread ? `${unread} unread` : "You’re all caught up"}</strong>

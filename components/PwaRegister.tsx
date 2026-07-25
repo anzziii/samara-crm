@@ -10,7 +10,7 @@ export function PwaRegister() {
     window.addEventListener("online", sync);
     window.addEventListener("offline", sync);
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").then((registration) => registration.update()).catch(() => undefined);
+      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then((registration) => registration.update()).catch(() => undefined);
     }
     return () => {
       window.removeEventListener("online", sync);

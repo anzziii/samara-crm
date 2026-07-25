@@ -346,6 +346,7 @@ export function BookingForm({
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ bookingId: created.id }),
+      keepalive: true,
     }).catch(() => undefined);
     resetForm();
     setSavedBooking({ id: created.id, reference: created.reference });

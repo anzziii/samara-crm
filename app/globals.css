@@ -1477,10 +1477,15 @@ textarea:focus-visible {
 }
 
 .booking-reference-actions {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 108px 31px;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   white-space: nowrap;
+}
+
+.booking-reference-actions .table-primary {
+  display: block;
 }
 
 .booking-confirmation-icon {
@@ -3335,6 +3340,8 @@ textarea:focus-visible {
 .push-control { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0 12px 8px; padding: 12px; border-radius: 11px; background: #eef6f0; }
 .push-control div { display: grid; gap: 3px; }
 .push-control span { color: var(--samara-text-secondary); font-size: .68rem; }
+.push-control-actions { display: flex !important; align-items: center; gap: 8px; }
+.push-message { margin: -2px 16px 12px; color: var(--samara-text-secondary); font-size: .7rem; line-height: 1.45; }
 .notification-list-head { border-top: 1px solid var(--samara-border); border-bottom: 1px solid var(--samara-border); font-size: .74rem; }
 .text-button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--samara-primary); cursor: pointer; font-weight: 700; }
 .notification-list { display: grid; }
