@@ -382,12 +382,53 @@ textarea:focus-visible {
   font-size: 0.7rem;
 }
 
+.live-sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .live-dot {
   width: 7px;
   height: 7px;
+  flex: 0 0 auto;
   border-radius: 50%;
   background: #75d091;
   box-shadow: 0 0 0 4px rgba(117, 208, 145, 0.12);
+}
+
+.live-sync-connecting .live-dot {
+  background: #e7a54d;
+  box-shadow: 0 0 0 4px rgba(231, 165, 77, 0.14);
+  animation: live-sync-pulse 1.4s ease-in-out infinite;
+}
+
+.live-sync-offline .live-dot {
+  background: #d96b6b;
+  box-shadow: 0 0 0 4px rgba(217, 107, 107, 0.13);
+}
+
+.mobile-live-sync {
+  display: none;
+  min-height: 30px;
+  align-items: center;
+  padding: 0 9px;
+  border: 1px solid var(--samara-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--samara-text-secondary);
+  font-size: 0.62rem;
+}
+
+@keyframes live-sync-pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
 }
 
 .app-main {
@@ -2155,6 +2196,10 @@ textarea:focus-visible {
 
   .mobile-only {
     display: inline-flex;
+  }
+
+  .mobile-live-sync {
+    display: flex;
   }
 
   .topbar {

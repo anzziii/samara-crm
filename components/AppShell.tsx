@@ -18,7 +18,9 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { REALTIME_SUBSCRIBE_STATES } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
+import { getBrowserSupabase } from "@/lib/supabase/client";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -37,12 +39,31 @@ const navigation = [
   { href: "/reports", label: "Owner reports", icon: BarChart3, ownerOnly: true },
 ];
 
+const liveSyncTables = [
+  "bookings",
+  "booking_units",
+  "guest_payment_transactions",
+  "commission_payment_transactions",
+  "agents",
+  "confirmation_versions",
+  "resort_settings",
+  "units",
+  "profiles",
+] as const;
+
+type LiveSyncStatus = "connecting" | "live" | "offline";
+
 export function AppShell({ children, profile }: AppShellProps) {
   const path = usePathname();
   const router = useRouter();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [pendingHref, setPendingHref] = useState("");
+  const [liveSyncStatus, setLiveSyncStatus] = useState<LiveSyncStatus>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      ? "connecting"
+      : "offline",
+  );
   const isOwner = profile.role !== "booking_staff";
   const isNavigating = Boolean(pendingHref && pendingHref !== path);
 
@@ -66,6 +87,58 @@ export function AppShell({ children, profile }: AppShellProps) {
     }, 150);
     return () => window.clearTimeout(timer);
   }, [isOwner, profile.role, router]);
+
+  useEffect(() => {
+    const supabase = getBrowserSupabase();
+    if (!supabase) return;
+
+    let refreshTimer: number | undefined;
+    const refreshSoon = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => router.refresh(), 350);
+    };
+    const channel = supabase.channel("samara-app-live-sync");
+    const fallbackPoll = window.setInterval(refreshSoon, 30000);
+
+    liveSyncTables.forEach((table) => {
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table },
+        refreshSoon,
+      );
+    });
+
+    channel.subscribe((status: REALTIME_SUBSCRIBE_STATES) => {
+      if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) setLiveSyncStatus("live");
+      if (
+        status === REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR
+        || status === REALTIME_SUBSCRIBE_STATES.TIMED_OUT
+        || status === REALTIME_SUBSCRIBE_STATES.CLOSED
+      ) {
+        setLiveSyncStatus(navigator.onLine ? "connecting" : "offline");
+      }
+    });
+
+    const handleOnline = () => setLiveSyncStatus("connecting");
+    const handleOffline = () => setLiveSyncStatus("offline");
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refreshSoon();
+      }
+    };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+      window.clearInterval(fallbackPoll);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      void supabase.removeChannel(channel);
+    };
+  }, [router]);
 
   function startNavigation(href: string) {
     if (href === path) return;
@@ -129,8 +202,7 @@ export function AppShell({ children, profile }: AppShellProps) {
           )}
         </nav>
         <div className="sidebar-foot">
-          <div className="live-dot" />
-          <span>Asia/Kolkata · Live</span>
+          <LiveSyncBadge status={liveSyncStatus} timezone />
         </div>
       </aside>
 
@@ -145,6 +217,9 @@ export function AppShell({ children, profile }: AppShellProps) {
             <h1 className="topbar-title">{pageTitle}</h1>
           </div>
           <div className="topbar-actions">
+            <div className="mobile-live-sync">
+              <LiveSyncBadge status={liveSyncStatus} />
+            </div>
             <Link className="button button-primary desktop-action" href="/bookings/new" prefetch onClick={() => startNavigation("/bookings/new")}>
               <Plus size={18} />
               New booking
@@ -213,6 +288,37 @@ export function AppShell({ children, profile }: AppShellProps) {
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+function LiveSyncBadge({
+  status,
+  timezone = false,
+}: {
+  status: LiveSyncStatus;
+  timezone?: boolean;
+}) {
+  const label =
+    status === "live"
+      ? "Live"
+      : status === "offline"
+        ? "Offline"
+        : "Connecting";
+  return (
+    <div
+      className={`live-sync-badge live-sync-${status}`}
+      role="status"
+      title={
+        status === "live"
+          ? "Changes from other devices update automatically"
+          : status === "offline"
+            ? "Live updates are paused until the connection returns"
+            : "Connecting to live updates"
+      }
+    >
+      <span className="live-dot" aria-hidden="true" />
+      <span>{timezone ? `Asia/Kolkata · ${label}` : label}</span>
     </div>
   );
 }
