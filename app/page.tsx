@@ -279,9 +279,9 @@ export default async function Home() {
         {blocksToday > 0 && <PulseMetric label="Active holds today" value={blocksToday} icon={TimerReset} tone="amber" />}
       </section>
 
-      <ActionCenter items={actionItems.slice(0, 10)} />
-
       <TodayOperations bookings={todayOperations} canEdit={profile.role !== "owner_viewer"} />
+
+      <ActionCenter items={actionItems.slice(0, 10)} />
 
       <section className="home-support-grid">
         <div className="panel">
