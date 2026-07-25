@@ -44,13 +44,18 @@ export const metadata: Metadata = {
     description: "Warm hospitality. Clean operations.",
     type: "website",
     siteName: "Samara CRM",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Samara CRM · Warm hospitality, clean operations" }],
+    images: [{
+      url: "/brand/app-icons/app-icon-forest-512x512.png?v=forest-2",
+      width: 512,
+      height: 512,
+      alt: "Samara CRM Forest S app icon",
+    }],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Samara CRM",
     description: "Warm hospitality. Clean operations.",
-    images: ["/og.png"],
+    images: ["/brand/app-icons/app-icon-forest-512x512.png?v=forest-2"],
   },
 };
 

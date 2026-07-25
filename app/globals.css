@@ -247,10 +247,14 @@ textarea:focus-visible {
 }
 
 .auth-mark {
-  width: 58px;
-  height: 74px;
-  object-fit: contain;
+  width: 66px;
+  height: 66px;
+  display: block;
+  object-fit: cover;
   margin-bottom: 26px;
+  border: 2px solid #eef1e8;
+  border-radius: 50%;
+  box-shadow: 0 10px 24px rgba(23, 63, 47, 0.18);
 }
 
 .auth-card h2 {
