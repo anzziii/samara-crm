@@ -1359,6 +1359,26 @@ textarea:focus-visible {
   gap: 10px;
 }
 
+.availability-share-action {
+  position: relative;
+}
+
+.availability-share-message {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 7px);
+  right: 0;
+  width: max-content;
+  max-width: min(290px, 80vw);
+  padding: 8px 10px;
+  border: 1px solid var(--samara-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--samara-text-secondary);
+  box-shadow: 0 8px 24px rgba(29, 47, 37, 0.12);
+  font-size: 0.72rem;
+}
+
 .data-table-wrap {
   overflow: auto;
   border: 1px solid var(--samara-border);

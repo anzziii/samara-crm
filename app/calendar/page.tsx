@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { AvailabilityPngShare } from "@/components/AvailabilityPngShare";
 import { FitSheet } from "@/components/FitSheet";
 import { requireProfile } from "@/lib/auth";
 import { dailyCategoryTag, dateInTimeZone, toISODate, type BookingCategory } from "@/lib/domain";
@@ -75,6 +76,25 @@ export default async function CalendarPage({
         <strong style={{ minWidth: 170, textAlign: "center", fontFamily: "var(--font-fraunces)", fontSize: "1.1rem" }}>{monthName}</strong>
         <Link className="icon-button" href={`/calendar?month=${monthKey(next)}`} aria-label="Next month"><ChevronRight size={19} /></Link>
         <div style={{ flex: 1 }} />
+        <AvailabilityPngShare
+          monthKey={monthParam}
+          monthName={monthName}
+          today={today}
+          units={units.map((unit) => unit.code)}
+          rows={rows.map((row) => ({
+            date: row.date,
+            day: row.day,
+            weekday: row.weekday,
+            type: row.type,
+            statuses: row.units.map(({ booking }) =>
+              booking
+                ? booking.status === "blocked"
+                  ? "Blocked" as const
+                  : "Sold" as const
+                : "Available" as const,
+            ),
+          }))}
+        />
         <Link href="/calendar/check" className="button button-secondary"><Search size={17} /> Quick check</Link>
       </div>
 
