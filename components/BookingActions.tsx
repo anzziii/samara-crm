@@ -16,6 +16,8 @@ type BookingActionsProps = {
   agentName?: string | null;
   guestBalance: number;
   commissionBalance: number;
+  reversiblePaymentId?: string | null;
+  reversiblePaymentAmount?: number;
   canEdit: boolean;
   canDelete: boolean;
   hasConfirmation?: boolean;
@@ -31,6 +33,8 @@ export function BookingActions({
   agentName,
   guestBalance,
   commissionBalance,
+  reversiblePaymentId = null,
+  reversiblePaymentAmount = 0,
   canEdit,
   canDelete,
   hasConfirmation = false,
@@ -112,6 +116,30 @@ export function BookingActions({
     }
   }
 
+  async function reversePayment() {
+    if (!reversiblePaymentId || reversiblePaymentAmount <= 0 || !canEdit) return;
+    const confirmed = window.confirm(
+      `Undo the last received payment of ${formatINR(reversiblePaymentAmount)}? The guest balance will increase by this amount.`,
+    );
+    if (!confirmed) return;
+
+    const supabase = getBrowserSupabase();
+    if (!supabase) return;
+    setBusy("reversal");
+    setMessage("");
+    const { error } = await supabase.rpc("reverse_guest_payment", {
+      p_payment_id: reversiblePaymentId,
+      p_note: "Payment receipt reversed from booking",
+    });
+    setBusy("");
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+    setMessage(`${formatINR(reversiblePaymentAmount)} payment receipt reversed. The guest balance has been restored.`);
+    router.refresh();
+  }
+
   async function generateConfirmation() {
     setBusy("confirmation");
     setMessage("");
@@ -178,6 +206,12 @@ export function BookingActions({
         {status === "cancelled" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
         {!["cancelled", "checked_out"].includes(status) && <button className="button button-secondary" onClick={() => changeStatus("cancelled")} disabled={Boolean(busy)}><XCircle size={17} /> Cancel</button>}
         <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Record guest payment</button>
+        {reversiblePaymentId && (
+          <button className="button button-secondary" onClick={reversePayment} disabled={Boolean(busy)}>
+            {busy === "reversal" ? <LoaderCircle className="spin" size={17} /> : <RotateCcw size={17} />}
+            Undo last payment · {formatINR(reversiblePaymentAmount)}
+          </button>
+        )}
         {agentId && <button className="button button-secondary" onClick={() => { setCommissionOpen(!commissionOpen); setPaymentOpen(false); }}><Banknote size={17} /> Record commission payment</button>}
         <button className="button button-primary" onClick={generateConfirmation} disabled={Boolean(busy)}>
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}

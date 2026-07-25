@@ -11,6 +11,7 @@ import {
   formatDateTime,
   formatINR,
   formatUnitSummaryWithRooms,
+  latestReversibleGuestPayment,
   paymentBalance,
   paymentDirectionLabel,
 } from "@/lib/domain";
@@ -44,6 +45,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
     booking.booking_units?.map((item: { units?: { code?: string } | null }) => item.units?.code).filter(Boolean) ?? [];
   const payments = paymentsResult.data ?? [];
   const financials = paymentBalance(Number(booking.total_amount), payments);
+  const reversiblePayment = latestReversibleGuestPayment(payments);
   const commissionPaid = (commissionResult.data ?? []).reduce((sum, payment) => sum + Number(payment.amount), 0);
   const outstandingCommission = Math.max(0, Number(booking.commission_fixed) - commissionPaid);
   const canEdit = profile.role !== "owner_viewer";
@@ -71,6 +73,8 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         agentName={booking.agents?.name}
         guestBalance={financials.balance}
         commissionBalance={outstandingCommission}
+        reversiblePaymentId={reversiblePayment?.id}
+        reversiblePaymentAmount={Number(reversiblePayment?.amount ?? 0)}
         canEdit={canEdit}
         canDelete={canDelete}
         hasConfirmation={(confirmationsResult.data ?? []).length > 0}
@@ -101,7 +105,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
               <div className="timeline">
                 {payments.map((payment) => (
                   <div className="timeline-row" key={payment.id}>
-                    <div className={`timeline-dot ${payment.direction === "refund" ? "danger" : ""}`} />
+                    <div className={`timeline-dot ${["refund", "reversal"].includes(payment.direction) ? "danger" : ""}`} />
                     <div><strong>{paymentDirectionLabel(payment.direction)} · {title(payment.payment_mode)}</strong><span>{formatDateTime(payment.paid_at)}{payment.note ? ` · ${payment.note}` : ""}</span></div>
                     <b className="money">{payment.direction === "payment" ? "+" : "−"}{formatINR(payment.amount)}</b>
                   </div>
@@ -133,6 +137,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
               {booking.pricing_type !== "custom" && <Detail label="Rate basis" value={booking.pricing_type === "per_room" ? "Per room" : "Per guest"} />}
               {booking.pricing_type !== "custom" && booking.rate_amount ? <Detail label="Rate" value={formatINR(booking.rate_amount)} /> : null}
               <Detail label="Payments received" value={formatINR(financials.received)} />
+              {financials.reversed > 0 && <Detail label="Payments reversed" value={formatINR(financials.reversed)} />}
               {financials.refunded > 0 && <Detail label="Refunds" value={formatINR(financials.refunded)} />}
               {financials.discounted > 0 && <Detail label="Discounts" value={formatINR(financials.discounted)} />}
               <Detail label="Guest balance" value={formatINR(financials.balance)} strong />

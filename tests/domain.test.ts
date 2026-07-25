@@ -10,6 +10,7 @@ import {
   formatUnitSummaryWithRooms,
   hasCategoryMix,
   nightsBetween,
+  latestReversibleGuestPayment,
   paymentBalance,
   paymentDirectionLabel,
   reverseRate,
@@ -80,10 +81,30 @@ test("payments, refunds and discounts all reduce the guest balance", () => {
       { amount: 2000, direction: "refund" },
       { amount: 500, direction: "adjustment" },
     ]),
-    { received: 10000, collected: 8000, refunded: 2000, discounted: 500, payable: 27500, balance: 17500 },
+    { received: 10000, collected: 8000, reversed: 0, refunded: 2000, discounted: 500, payable: 27500, balance: 17500 },
   );
   assert.equal(paymentBalance(12000, [{ amount: 12000, direction: "payment" }, { amount: 2000, direction: "refund" }]).balance, 0);
   assert.equal(paymentDirectionLabel("adjustment"), "Discount");
+});
+
+test("reversing a received payment restores the guest balance", () => {
+  assert.deepEqual(
+    paymentBalance(12000, [
+      { amount: 5000, direction: "payment" },
+      { amount: 5000, direction: "reversal" },
+    ]),
+    { received: 0, collected: 0, reversed: 5000, refunded: 0, discounted: 0, payable: 12000, balance: 12000 },
+  );
+  assert.equal(paymentDirectionLabel("reversal"), "Payment reversal");
+});
+
+test("only the latest unreversed payment receipt is offered for undo", () => {
+  const transactions = [
+    { id: "first", amount: 2000, direction: "payment", paid_at: "2026-07-25T08:00:00Z", reference: null },
+    { id: "second", amount: 3000, direction: "payment", paid_at: "2026-07-25T09:00:00Z", reference: null },
+    { id: "undo-second", amount: 3000, direction: "reversal", paid_at: "2026-07-25T09:05:00Z", reference: "second" },
+  ];
+  assert.equal(latestReversibleGuestPayment(transactions)?.id, "first");
 });
 
 test("commission and reference labels are deterministic", () => {

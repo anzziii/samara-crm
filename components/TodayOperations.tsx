@@ -12,6 +12,7 @@ import {
   LoaderCircle,
   LogOut,
   ReceiptIndianRupee,
+  RotateCcw,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -32,6 +33,8 @@ export type TodayOperationBooking = {
   agentName: string | null;
   guestBalance: number;
   commissionBalance: number;
+  reversiblePaymentId: string | null;
+  reversiblePaymentAmount: number;
   phase: "arrival" | "in_house" | "departure";
 };
 
@@ -103,6 +106,31 @@ export function TodayOperations({
       success: `${booking.agentName || "Agent"} commission is cleared.`,
       busyKey: "commission",
     });
+  }
+
+  async function reversePayment(booking: TodayOperationBooking) {
+    if (!booking.reversiblePaymentId || booking.reversiblePaymentAmount <= 0) return;
+    const confirmed = window.confirm(
+      `Undo the last received payment of ${formatINR(booking.reversiblePaymentAmount)} for ${booking.guestName}? The guest due will increase by this amount.`,
+    );
+    if (!confirmed) return;
+
+    const supabase = getBrowserSupabase();
+    if (!supabase || !canEdit) return;
+    setBusy(`${booking.id}:reversal`);
+    setError("");
+    setMessage("");
+    const { error: reversalError } = await supabase.rpc("reverse_guest_payment", {
+      p_payment_id: booking.reversiblePaymentId,
+      p_note: "Payment receipt reversed from Home",
+    });
+    setBusy("");
+    if (reversalError) {
+      setError(reversalError.message);
+      return;
+    }
+    setMessage(`${formatINR(booking.reversiblePaymentAmount)} payment receipt reversed for ${booking.guestName}.`);
+    router.refresh();
   }
 
   async function saveAdjustment() {
@@ -255,6 +283,15 @@ export function TodayOperations({
                             busy={busy === `${booking.id}:guest`}
                             disabled={Boolean(busy)}
                             onClick={() => settleGuestBalance(booking)}
+                          />
+                        )}
+                        {booking.reversiblePaymentId && (
+                          <ActionButton
+                            label={`Undo received ${formatINR(booking.reversiblePaymentAmount)}`}
+                            icon={RotateCcw}
+                            busy={busy === `${booking.id}:reversal`}
+                            disabled={Boolean(busy)}
+                            onClick={() => reversePayment(booking)}
                           />
                         )}
                         <ActionButton

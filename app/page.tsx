@@ -13,7 +13,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { AuthScreen } from "@/components/AuthScreen";
 import { TodayOperations, type TodayOperationBooking } from "@/components/TodayOperations";
-import { formatDate, paymentBalance } from "@/lib/domain";
+import { formatDate, latestReversibleGuestPayment, paymentBalance } from "@/lib/domain";
 import { getServerSupabase, hasSupabaseConfig } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -80,15 +80,30 @@ export default async function Home() {
       .order("checkin_date", { ascending: true })
       .limit(250),
     supabase.from("units").select("id, code").eq("is_active", true),
-    supabase.from("guest_payment_transactions").select("amount, direction, booking_id"),
+    supabase.from("guest_payment_transactions").select("id, amount, direction, booking_id, reference, paid_at"),
     supabase.from("commission_payment_transactions").select("amount, booking_id"),
   ]);
 
   const bookings = (bookingsResult.data ?? []) as DashboardBooking[];
-  const paymentsByBooking = new Map<string, Array<{ amount: number; direction: string }>>();
+  const paymentsByBooking = new Map<
+    string,
+    Array<{
+      id: string;
+      amount: number;
+      direction: string;
+      reference: string | null;
+      paid_at: string;
+    }>
+  >();
   (paymentResult.data ?? []).forEach((payment) => {
     const transactions = paymentsByBooking.get(payment.booking_id) ?? [];
-    transactions.push({ amount: Number(payment.amount), direction: payment.direction });
+    transactions.push({
+      id: payment.id,
+      amount: Number(payment.amount),
+      direction: payment.direction,
+      reference: payment.reference,
+      paid_at: payment.paid_at,
+    });
     paymentsByBooking.set(payment.booking_id, transactions);
   });
   const commissionPaidByBooking = new Map<string, number>();
@@ -107,7 +122,9 @@ export default async function Home() {
         booking.checkout_date >= today,
     )
     .map((booking): TodayOperationBooking => {
-      const financials = paymentBalance(Number(booking.total_amount), paymentsByBooking.get(booking.id) ?? []);
+      const bookingPayments = paymentsByBooking.get(booking.id) ?? [];
+      const financials = paymentBalance(Number(booking.total_amount), bookingPayments);
+      const reversiblePayment = latestReversibleGuestPayment(bookingPayments);
       const phase: TodayOperationBooking["phase"] =
         booking.checkout_date === today
           ? "departure"
@@ -127,6 +144,8 @@ export default async function Home() {
         agentId: booking.agent_id,
         agentName: booking.agents?.name ?? null,
         guestBalance: financials.balance,
+        reversiblePaymentId: reversiblePayment?.id ?? null,
+        reversiblePaymentAmount: Number(reversiblePayment?.amount ?? 0),
         commissionBalance: Math.max(
           0,
           Number(booking.commission_fixed) - (commissionPaidByBooking.get(booking.id) ?? 0),

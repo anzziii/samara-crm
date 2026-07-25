@@ -3,7 +3,7 @@ export const UNIT_CODES = ["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"] as const
 export type UnitCode = (typeof UNIT_CODES)[number];
 export type BookingCategory = "family" | "bachelors" | "couple" | "group" | "corporate";
 export type PricingType = "per_room" | "per_person" | "custom";
-export type PaymentDirection = "payment" | "refund" | "adjustment";
+export type PaymentDirection = "payment" | "refund" | "adjustment" | "reversal";
 
 export function formatINR(value: number | string | null | undefined) {
   const amount = Number(value ?? 0);
@@ -155,8 +155,12 @@ export function paymentBalance(
   total: number,
   transactions: Array<{ amount: number | string; direction: string }>,
 ) {
-  const received = transactions.reduce(
+  const grossReceived = transactions.reduce(
     (sum, transaction) => sum + (transaction.direction === "payment" ? Number(transaction.amount) : 0),
+    0,
+  );
+  const reversed = transactions.reduce(
+    (sum, transaction) => sum + (transaction.direction === "reversal" ? Number(transaction.amount) : 0),
     0,
   );
   const refunded = transactions.reduce(
@@ -167,9 +171,11 @@ export function paymentBalance(
     (sum, transaction) => sum + (transaction.direction === "adjustment" ? Number(transaction.amount) : 0),
     0,
   );
+  const received = Math.max(0, grossReceived - reversed);
   return {
     received,
     collected: Math.max(0, received - refunded),
+    reversed,
     refunded,
     discounted,
     payable: Math.max(0, total - refunded - discounted),
@@ -180,7 +186,36 @@ export function paymentBalance(
 export function paymentDirectionLabel(direction: string) {
   if (direction === "adjustment") return "Discount";
   if (direction === "refund") return "Refund";
+  if (direction === "reversal") return "Payment reversal";
   return "Payment";
+}
+
+export function latestReversibleGuestPayment<
+  T extends {
+    id: string;
+    amount: number | string;
+    direction: string;
+    reference?: string | null;
+    paid_at?: string | null;
+    created_at?: string | null;
+  },
+>(transactions: T[]) {
+  const reversedPaymentIds = new Set(
+    transactions
+      .filter((transaction) => transaction.direction === "reversal" && transaction.reference)
+      .map((transaction) => transaction.reference as string),
+  );
+
+  return transactions
+    .filter(
+      (transaction) =>
+        transaction.direction === "payment" && !reversedPaymentIds.has(transaction.id),
+    )
+    .sort((first, second) => {
+      const firstTime = first.paid_at ?? first.created_at ?? "";
+      const secondTime = second.paid_at ?? second.created_at ?? "";
+      return secondTime.localeCompare(firstTime);
+    })[0] ?? null;
 }
 
 export function commissionStatus(fixed: number, paid: number) {
