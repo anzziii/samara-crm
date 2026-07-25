@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { requireProfile } from "@/lib/auth";
-import { formatINR } from "@/lib/domain";
+import { formatINR, paymentBalance } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -15,24 +15,31 @@ export default async function ReportsPage() {
   const bookings = bookingsResult.data ?? [];
   const eligible = bookings.filter((booking) => ["confirmed", "checked_in", "checked_out"].includes(booking.status));
   const blocked = bookings.filter((booking) => booking.status === "blocked");
-  const paymentByBooking = new Map<string, number>();
+  const paymentByBooking = new Map<string, Array<{ amount: number; direction: string }>>();
   (paymentsResult.data ?? []).forEach((payment) => {
-    paymentByBooking.set(
-      payment.booking_id,
-      (paymentByBooking.get(payment.booking_id) ?? 0) +
-        (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)),
-    );
+    const transactions = paymentByBooking.get(payment.booking_id) ?? [];
+    transactions.push({ amount: Number(payment.amount), direction: payment.direction });
+    paymentByBooking.set(payment.booking_id, transactions);
   });
-  const gross = eligible.reduce((sum, booking) => sum + Number(booking.total_amount), 0);
-  const collected = eligible.reduce((sum, booking) => sum + (paymentByBooking.get(booking.id) ?? 0), 0);
+  const financials = eligible.reduce(
+    (summary, booking) => {
+      const bookingFinancials = paymentBalance(Number(booking.total_amount), paymentByBooking.get(booking.id) ?? []);
+      summary.collected += bookingFinancials.collected;
+      summary.balance += bookingFinancials.balance;
+      summary.payable += bookingFinancials.payable;
+      return summary;
+    },
+    { collected: 0, balance: 0, payable: 0 },
+  );
   const commissionFixed = eligible.reduce((sum, booking) => sum + Number(booking.commission_fixed), 0);
   const commissionPaid = (commissionPaymentsResult.data ?? []).reduce((sum, payment) => sum + Number(payment.amount), 0);
   const byMonth = new Map<string, { gross: number; net: number; count: number }>();
   eligible.forEach((booking) => {
     const month = booking.checkin_date.slice(0, 7);
     const current = byMonth.get(month) ?? { gross: 0, net: 0, count: 0 };
-    current.gross += Number(booking.total_amount);
-    current.net += Number(booking.total_amount) - Number(booking.commission_fixed);
+    const bookingFinancials = paymentBalance(Number(booking.total_amount), paymentByBooking.get(booking.id) ?? []);
+    current.gross += bookingFinancials.payable;
+    current.net += bookingFinancials.payable - Number(booking.commission_fixed);
     current.count += 1;
     byMonth.set(month, current);
   });
@@ -50,11 +57,11 @@ export default async function ReportsPage() {
       </div>
 
       <section className="money-hero report-hero">
-        <div><p className="eyebrow eyebrow-light">Net booking income</p><strong>{formatINR(gross - commissionFixed)}</strong><span>Booking value after fixed agent commission. This is not accounting profit.</span></div>
+        <div><p className="eyebrow eyebrow-light">Net booking income</p><strong>{formatINR(financials.payable - commissionFixed)}</strong><span>Adjusted booking value after refunds, discounts and fixed agent commission. This is not accounting profit.</span></div>
         <div className="money-hero-grid">
-          <div><span>Gross confirmed value</span><b>{formatINR(gross)}</b></div>
-          <div><span>Amount collected</span><b>{formatINR(collected)}</b></div>
-          <div><span>Guest balance pending</span><b>{formatINR(gross - collected)}</b></div>
+          <div><span>Adjusted booking value</span><b>{formatINR(financials.payable)}</b></div>
+          <div><span>Amount collected</span><b>{formatINR(financials.collected)}</b></div>
+          <div><span>Guest balance pending</span><b>{formatINR(financials.balance)}</b></div>
           <div><span>Blocked potential</span><b>{formatINR(blocked.reduce((sum, booking) => sum + Number(booking.total_amount), 0))}</b></div>
         </div>
       </section>
@@ -64,8 +71,8 @@ export default async function ReportsPage() {
         <ReportMetric label="Commission paid" value={formatINR(commissionPaid)} />
         <ReportMetric label="Commission outstanding" value={formatINR(commissionFixed - commissionPaid)} />
         <ReportMetric label="Booking count" value={eligible.length} />
-        <ReportMetric label="Average booking value" value={formatINR(eligible.length ? gross / eligible.length : 0)} />
-        <ReportMetric label="Guest balance" value={formatINR(gross - collected)} />
+        <ReportMetric label="Average booking value" value={formatINR(eligible.length ? financials.payable / eligible.length : 0)} />
+        <ReportMetric label="Guest balance" value={formatINR(financials.balance)} />
       </section>
 
       <div className="dashboard-grid">

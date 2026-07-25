@@ -1564,6 +1564,26 @@ textarea:focus-visible {
   line-height: 1.55;
 }
 
+.amount-quick-fill {
+  align-self: flex-start;
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--samara-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.amount-quick-fill:hover {
+  color: var(--samara-primary-hover);
+}
+
 .agent-modal {
   width: min(100%, 720px);
 }

@@ -11,6 +11,7 @@ import {
   hasCategoryMix,
   nightsBetween,
   paymentBalance,
+  paymentDirectionLabel,
   reverseRate,
   staysOverlap,
 } from "../lib/domain.ts";
@@ -72,15 +73,17 @@ test("forward and reverse pricing remain consistent", () => {
   assert.equal(calculatePrice({ type: "per_person", rate: 1500, roomCount: 1, guests: 4, nights: 2 }), 12000);
 });
 
-test("payment ledger is additive and refunds reduce collection", () => {
+test("payments, refunds and discounts all reduce the guest balance", () => {
   assert.deepEqual(
     paymentBalance(30000, [
       { amount: 10000, direction: "payment" },
       { amount: 2000, direction: "refund" },
       { amount: 500, direction: "adjustment" },
     ]),
-    { collected: 8500, balance: 21500 },
+    { received: 10000, collected: 8000, refunded: 2000, discounted: 500, payable: 27500, balance: 17500 },
   );
+  assert.equal(paymentBalance(12000, [{ amount: 12000, direction: "payment" }, { amount: 2000, direction: "refund" }]).balance, 0);
+  assert.equal(paymentDirectionLabel("adjustment"), "Discount");
 });
 
 test("commission and reference labels are deterministic", () => {

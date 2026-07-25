@@ -3,6 +3,7 @@ import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage 
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { confirmationPdfFilename, formatPdfAccommodation, formatPdfMoney } from "@/lib/pdf";
+import { paymentBalance } from "@/lib/domain";
 
 export const runtime = "nodejs";
 
@@ -250,10 +251,10 @@ async function createConfirmationPdf({
   drawField(page, bold, regular, "BREAKFAST", title(booking.breakfast), "Included only when specified", 360, 504);
 
   page.drawRectangle({ x: 42, y: 390, width: 511, height: 82, color: green });
-  const collected = payments.reduce((sum, payment) => sum + (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)), 0);
-  moneyField(page, regular, bold, "TOTAL BOOKING VALUE", Number(booking.total_amount), 62, 438);
-  moneyField(page, regular, bold, "ADVANCE RECEIVED", collected, 238, 438);
-  moneyField(page, regular, bold, "BALANCE DUE", Number(booking.total_amount) - collected, 402, 438);
+  const financials = paymentBalance(Number(booking.total_amount), payments);
+  moneyField(page, regular, bold, "TOTAL BOOKING VALUE", financials.payable, 62, 438);
+  moneyField(page, regular, bold, "ADVANCE RECEIVED", financials.collected, 238, 438);
+  moneyField(page, regular, bold, "BALANCE DUE", financials.balance, 402, 438);
   page.drawText("Balance must be settled before check-in.", { x: 62, y: 405, size: 8.5, font: regular, color: rgb(0.9, 0.95, 0.91) });
 
   page.drawText("INCLUDED AMENITIES", { x: 42, y: 354, size: 8, font: bold, color: green });

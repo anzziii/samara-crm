@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AuthScreen } from "@/components/AuthScreen";
-import { formatDate, formatINR } from "@/lib/domain";
+import { formatDate, formatINR, paymentBalance } from "@/lib/domain";
 import { getServerSupabase, hasSupabaseConfig } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -80,14 +80,24 @@ export default async function Home() {
   const activeRevenue = bookings.filter((booking) =>
     ["confirmed", "checked_in", "checked_out"].includes(booking.status),
   );
-  const gross = activeRevenue.reduce((sum, booking) => sum + Number(booking.total_amount), 0);
   const commissionFixed = (bookingsResult.data ?? [])
     .filter((booking) => ["confirmed", "checked_in", "checked_out"].includes(booking.status))
     .reduce((sum, booking) => sum + Number(booking.commission_fixed), 0);
-  const collected = (paymentResult.data ?? []).reduce(
-    (sum, payment) =>
-      sum + (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)),
-    0,
+  const paymentsByBooking = new Map<string, Array<{ amount: number; direction: string }>>();
+  (paymentResult.data ?? []).forEach((payment) => {
+    const transactions = paymentsByBooking.get(payment.booking_id) ?? [];
+    transactions.push({ amount: Number(payment.amount), direction: payment.direction });
+    paymentsByBooking.set(payment.booking_id, transactions);
+  });
+  const dashboardFinancials = activeRevenue.reduce(
+    (summary, booking) => {
+      const financials = paymentBalance(Number(booking.total_amount), paymentsByBooking.get(booking.id) ?? []);
+      summary.collected += financials.collected;
+      summary.balance += financials.balance;
+      summary.payable += financials.payable;
+      return summary;
+    },
+    { collected: 0, balance: 0, payable: 0 },
   );
   const commissionPaid = (commissionResult.data ?? []).reduce(
     (sum, payment) => sum + Number(payment.amount),
@@ -128,13 +138,13 @@ export default async function Home() {
         <section className="money-hero">
           <div>
             <p className="eyebrow eyebrow-light">Net booking income</p>
-            <strong>{formatINR(gross - commissionFixed)}</strong>
-            <span>Gross confirmed value minus fixed agent commission</span>
+            <strong>{formatINR(dashboardFinancials.payable - commissionFixed)}</strong>
+            <span>Adjusted booking value minus fixed agent commission</span>
           </div>
           <div className="money-hero-grid">
-            <div><span>Gross value</span><b>{formatINR(gross)}</b></div>
-            <div><span>Collected</span><b>{formatINR(collected)}</b></div>
-            <div><span>Guest balance</span><b>{formatINR(gross - collected)}</b></div>
+            <div><span>Booking value</span><b>{formatINR(dashboardFinancials.payable)}</b></div>
+            <div><span>Collected</span><b>{formatINR(dashboardFinancials.collected)}</b></div>
+            <div><span>Guest balance</span><b>{formatINR(dashboardFinancials.balance)}</b></div>
             <div><span>Commission outstanding</span><b>{formatINR(commissionFixed - commissionPaid)}</b></div>
           </div>
           <Link href="/reports" className="hero-link">Open owner reports <ArrowRight size={16} /></Link>
@@ -147,7 +157,7 @@ export default async function Home() {
         <Metric label="Occupied units" value={`${occupiedUnits.size} / ${unitsResult.data?.length ?? 5}`} icon={BedDouble} tone="ink" />
         <Metric label="Available now" value={(unitsResult.data?.length ?? 5) - occupiedUnits.size} icon={CalendarClock} tone="green" />
         <Metric label="Active blocks" value={blocks.length} icon={TimerReset} tone="amber" />
-        <Metric label="Guest balance" value={formatINR(gross - collected)} icon={WalletCards} tone="amber" compact />
+        <Metric label="Guest balance" value={formatINR(dashboardFinancials.balance)} icon={WalletCards} tone="amber" compact />
       </section>
 
       <section className="dashboard-grid">

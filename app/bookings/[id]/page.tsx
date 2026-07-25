@@ -5,7 +5,15 @@ import { AppShell } from "@/components/AppShell";
 import { BookingActions } from "@/components/BookingActions";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
-import { commissionStatus, formatDate, formatDateTime, formatINR, formatUnitSummaryWithRooms } from "@/lib/domain";
+import {
+  commissionStatus,
+  formatDate,
+  formatDateTime,
+  formatINR,
+  formatUnitSummaryWithRooms,
+  paymentBalance,
+  paymentDirectionLabel,
+} from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -35,12 +43,9 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
   const unitCodes =
     booking.booking_units?.map((item: { units?: { code?: string } | null }) => item.units?.code).filter(Boolean) ?? [];
   const payments = paymentsResult.data ?? [];
-  const collected = payments.reduce(
-    (sum, payment) =>
-      sum + (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)),
-    0,
-  );
+  const financials = paymentBalance(Number(booking.total_amount), payments);
   const commissionPaid = (commissionResult.data ?? []).reduce((sum, payment) => sum + Number(payment.amount), 0);
+  const outstandingCommission = Math.max(0, Number(booking.commission_fixed) - commissionPaid);
   const canEdit = profile.role !== "owner_viewer";
   const canDelete = profile.role === "owner_admin";
 
@@ -64,6 +69,8 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         status={booking.status}
         agentId={booking.agent_id}
         agentName={booking.agents?.name}
+        guestBalance={financials.balance}
+        commissionBalance={outstandingCommission}
         canEdit={canEdit}
         canDelete={canDelete}
         hasConfirmation={(confirmationsResult.data ?? []).length > 0}
@@ -95,8 +102,8 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                 {payments.map((payment) => (
                   <div className="timeline-row" key={payment.id}>
                     <div className={`timeline-dot ${payment.direction === "refund" ? "danger" : ""}`} />
-                    <div><strong>{title(payment.direction)} · {title(payment.payment_mode)}</strong><span>{formatDateTime(payment.paid_at)}{payment.note ? ` · ${payment.note}` : ""}</span></div>
-                    <b className="money">{payment.direction === "refund" ? "−" : "+"}{formatINR(payment.amount)}</b>
+                    <div><strong>{paymentDirectionLabel(payment.direction)} · {title(payment.payment_mode)}</strong><span>{formatDateTime(payment.paid_at)}{payment.note ? ` · ${payment.note}` : ""}</span></div>
+                    <b className="money">{payment.direction === "payment" ? "+" : "−"}{formatINR(payment.amount)}</b>
                   </div>
                 ))}
               </div>
@@ -125,8 +132,10 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             <dl className="detail-list">
               {booking.pricing_type !== "custom" && <Detail label="Rate basis" value={booking.pricing_type === "per_room" ? "Per room" : "Per guest"} />}
               {booking.pricing_type !== "custom" && booking.rate_amount ? <Detail label="Rate" value={formatINR(booking.rate_amount)} /> : null}
-              <Detail label="Collected" value={formatINR(collected)} />
-              <Detail label="Guest balance" value={formatINR(Number(booking.total_amount) - collected)} strong />
+              <Detail label="Payments received" value={formatINR(financials.received)} />
+              {financials.refunded > 0 && <Detail label="Refunds" value={formatINR(financials.refunded)} />}
+              {financials.discounted > 0 && <Detail label="Discounts" value={formatINR(financials.discounted)} />}
+              <Detail label="Guest balance" value={formatINR(financials.balance)} strong />
             </dl>
           </section>
 
@@ -136,7 +145,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             <dl className="detail-list">
               <Detail label="Commission fixed" value={formatINR(booking.commission_fixed)} />
               <Detail label="Commission paid" value={formatINR(commissionPaid)} />
-              <Detail label="Outstanding" value={formatINR(Number(booking.commission_fixed) - commissionPaid)} />
+              <Detail label="Outstanding" value={formatINR(outstandingCommission)} />
               <Detail label="Settlement status" value={commissionStatus(Number(booking.commission_fixed), commissionPaid)} />
             </dl>
           </section>

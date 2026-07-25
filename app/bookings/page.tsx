@@ -5,7 +5,7 @@ import { BookingConfirmationIcon } from "@/components/BookingConfirmationIcon";
 import { FitSheet } from "@/components/FitSheet";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
-import { formatDate, formatINR, formatUnitSummary } from "@/lib/domain";
+import { formatDate, formatINR, formatUnitSummary, paymentBalance } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -97,11 +97,7 @@ export default async function BookingsPage({
             </thead>
             <tbody>
               {bookings.map((booking) => {
-                const collected = (booking.guest_payment_transactions ?? []).reduce(
-                  (sum, payment) =>
-                    sum + (payment.direction === "refund" ? -Number(payment.amount) : Number(payment.amount)),
-                  0,
-                );
+                const financials = paymentBalance(Number(booking.total_amount), booking.guest_payment_transactions ?? []);
                 const unitCodes =
                   booking.booking_units?.map((item) => item.units?.code).filter((code): code is string => Boolean(code)) ?? [];
                 return (
@@ -119,8 +115,8 @@ export default async function BookingsPage({
                     <td>{formatUnitSummary(unitCodes)}</td>
                     <td><StatusBadge status={booking.status} /></td>
                     <td className="money">{formatINR(booking.total_amount)}</td>
-                    <td className="money">{formatINR(collected)}</td>
-                    <td className="money money-strong">{formatINR(Number(booking.total_amount) - collected)}</td>
+                    <td className="money">{formatINR(financials.collected)}</td>
+                    <td className="money money-strong">{formatINR(financials.balance)}</td>
                   </tr>
                 );
               })}

@@ -6,6 +6,7 @@ import { AlertTriangle, Banknote, CheckCircle2, FileDown, LoaderCircle, RotateCc
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
 import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
+import { formatINR } from "@/lib/domain";
 
 type BookingActionsProps = {
   bookingId: string;
@@ -13,6 +14,8 @@ type BookingActionsProps = {
   status: string;
   agentId?: string | null;
   agentName?: string | null;
+  guestBalance: number;
+  commissionBalance: number;
   canEdit: boolean;
   canDelete: boolean;
   hasConfirmation?: boolean;
@@ -26,6 +29,8 @@ export function BookingActions({
   status,
   agentId,
   agentName,
+  guestBalance,
+  commissionBalance,
   canEdit,
   canDelete,
   hasConfirmation = false,
@@ -197,11 +202,24 @@ export function BookingActions({
           <p className="ledger-help">
             {commissionOpen
               ? `Record commission already paid to ${agentName || "the agent selected for this booking"}. This does not send money.`
-              : "Record money actually received from or returned to the guest. This updates collected and balance amounts without changing the agreed booking total."}
+              : "Payments record money received. Refunds and discounts reduce the guest balance without changing the original agreed total."}
           </p>
           <div className="form-grid three">
-            <div className="field"><label>Amount</label><input type="number" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus /></div>
-            {!commissionOpen && <div className="field"><label>Direction</label><select value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}><option value="payment">Payment</option><option value="refund">Refund</option><option value="adjustment">Adjustment</option></select></div>}
+            <div className="field">
+              <label>Amount</label>
+              <input type="number" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus />
+              {!commissionOpen && payment.direction === "payment" && guestBalance > 0 && (
+                <button className="amount-quick-fill" type="button" onClick={() => setPayment({ ...payment, amount: String(guestBalance) })}>
+                  Receive current balance · {formatINR(guestBalance)}
+                </button>
+              )}
+              {commissionOpen && commissionBalance > 0 && (
+                <button className="amount-quick-fill" type="button" onClick={() => setPayment({ ...payment, amount: String(commissionBalance) })}>
+                  Use outstanding commission · {formatINR(commissionBalance)}
+                </button>
+              )}
+            </div>
+            {!commissionOpen && <div className="field"><label>Direction</label><select value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}><option value="payment">Payment</option><option value="refund">Refund</option><option value="adjustment">Discount</option></select></div>}
             <div className="field"><label>Mode</label><select value={payment.mode} onChange={(event) => setPayment({ ...payment, mode: event.target.value })}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
             <div className="field"><label>Note / reference</label><input value={payment.note} onChange={(event) => setPayment({ ...payment, note: event.target.value })} placeholder="Optional" /></div>
           </div>

@@ -153,13 +153,34 @@ export function reverseRate(input: {
 
 export function paymentBalance(
   total: number,
-  transactions: Array<{ amount: number; direction: PaymentDirection }>,
+  transactions: Array<{ amount: number | string; direction: string }>,
 ) {
-  const collected = transactions.reduce((sum, transaction) => {
-    if (transaction.direction === "refund") return sum - transaction.amount;
-    return sum + transaction.amount;
-  }, 0);
-  return { collected, balance: total - collected };
+  const received = transactions.reduce(
+    (sum, transaction) => sum + (transaction.direction === "payment" ? Number(transaction.amount) : 0),
+    0,
+  );
+  const refunded = transactions.reduce(
+    (sum, transaction) => sum + (transaction.direction === "refund" ? Number(transaction.amount) : 0),
+    0,
+  );
+  const discounted = transactions.reduce(
+    (sum, transaction) => sum + (transaction.direction === "adjustment" ? Number(transaction.amount) : 0),
+    0,
+  );
+  return {
+    received,
+    collected: Math.max(0, received - refunded),
+    refunded,
+    discounted,
+    payable: Math.max(0, total - refunded - discounted),
+    balance: Math.max(0, total - received - refunded - discounted),
+  };
+}
+
+export function paymentDirectionLabel(direction: string) {
+  if (direction === "adjustment") return "Discount";
+  if (direction === "refund") return "Refund";
+  return "Payment";
 }
 
 export function commissionStatus(fixed: number, paid: number) {
