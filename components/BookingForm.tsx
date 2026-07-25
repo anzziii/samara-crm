@@ -19,21 +19,26 @@ import { DateInput } from "@/components/DateInput";
 type Unit = { id: string; code: string; capacity: number; unit_type: string };
 type Agent = { id: string; name: string };
 
-function createInitialForm() {
+function createInitialForm(initial?: { checkin?: string; checkout?: string }) {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const dayAfter = new Date(tomorrow);
-  dayAfter.setDate(dayAfter.getDate() + 1);
   const iso = (date: Date) => date.toISOString().slice(0, 10);
+
+  const defaultCheckin = validIsoDate(initial?.checkin) ? initial!.checkin! : iso(tomorrow);
+  const requestedCheckout = validIsoDate(initial?.checkout) ? initial!.checkout! : "";
+  const defaultCheckout =
+    requestedCheckout && nightsBetween(defaultCheckin, requestedCheckout) > 0
+      ? requestedCheckout
+      : addDays(defaultCheckin, 1);
 
   return {
     guestName: "",
     phone: "",
     city: "",
     category: "family",
-    checkin: iso(tomorrow),
-    checkout: iso(dayAfter),
-    nights: 1,
+    checkin: defaultCheckin,
+    checkout: defaultCheckout,
+    nights: Math.max(1, nightsBetween(defaultCheckin, defaultCheckout)),
     adults: 2,
     children: 0,
     pricingType: "custom",
@@ -53,10 +58,20 @@ function createInitialForm() {
   };
 }
 
-export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] }) {
+export function BookingForm({
+  units,
+  agents,
+  initial,
+}: {
+  units: Unit[];
+  agents: Agent[];
+  initial?: { checkin?: string; checkout?: string; unit?: string };
+}) {
   const router = useRouter();
-  const [form, setForm] = useState(createInitialForm);
-  const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
+  const [form, setForm] = useState(() => createInitialForm(initial));
+  const [selectedUnits, setSelectedUnits] = useState<string[]>(() =>
+    initial?.unit && units.some((unit) => unit.code === initial.unit) ? [initial.unit] : [],
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [mixWarning, setMixWarning] = useState(false);
@@ -259,6 +274,11 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
       return;
     }
     const created = Array.isArray(data) ? data[0] : data;
+    void fetch("/api/notifications/dispatch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ bookingId: created.id }),
+    }).catch(() => undefined);
     resetForm();
     setSavedBooking({ id: created.id, reference: created.reference });
     setConfirmationPromptOpen(true);
@@ -463,6 +483,10 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
       )}
     </div>
   );
+}
+
+function validIsoDate(value?: string) {
+  return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
 }
 
 function Field({ label, required, children, className = "" }: { label: string; required?: boolean; children: React.ReactNode; className?: string }) {

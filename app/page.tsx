@@ -13,6 +13,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { AuthScreen } from "@/components/AuthScreen";
 import { TodayOperations, type TodayOperationBooking } from "@/components/TodayOperations";
+import { ActionCenter, type ActionItem } from "@/components/ActionCenter";
 import { formatDate, latestReversibleGuestPayment, paymentBalance } from "@/lib/domain";
 import { getServerSupabase, hasSupabaseConfig } from "@/lib/supabase/server";
 
@@ -30,6 +31,7 @@ type DashboardBooking = {
   status: string;
   total_amount: number;
   commission_fixed: number;
+  block_expires_at: string | null;
   agent_id: string | null;
   agents?: { name?: string | null } | null;
   booking_units?: Array<{ units?: { code?: string } | null }>;
@@ -49,7 +51,7 @@ export default async function Home() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("email, full_name, role, is_active")
+    .select("id, email, full_name, role, is_active")
     .eq("id", userId)
     .maybeSingle();
 
@@ -72,16 +74,17 @@ export default async function Home() {
   weekEnd.setDate(weekEnd.getDate() + 7);
   const weekEndIso = weekEnd.toISOString().slice(0, 10);
 
-  const [bookingsResult, unitsResult, paymentResult, commissionResult] = await Promise.all([
+  const [bookingsResult, unitsResult, paymentResult, commissionResult, confirmationsResult] = await Promise.all([
     supabase
       .from("bookings")
-      .select("id, reference, guest_name, phone_display, checkin_date, checkout_date, adults, children, status, total_amount, commission_fixed, agent_id, agents(name), booking_units(units(code))")
+      .select("id, reference, guest_name, phone_display, checkin_date, checkout_date, adults, children, status, total_amount, commission_fixed, agent_id, block_expires_at, agents(name), booking_units(units(code))")
       .neq("status", "cancelled")
       .order("checkin_date", { ascending: true })
       .limit(250),
     supabase.from("units").select("id, code").eq("is_active", true),
     supabase.from("guest_payment_transactions").select("id, amount, direction, booking_id, reference, paid_at"),
     supabase.from("commission_payment_transactions").select("amount, booking_id"),
+    supabase.from("confirmation_versions").select("booking_id"),
   ]);
 
   const bookings = (bookingsResult.data ?? []) as DashboardBooking[];
@@ -191,6 +194,69 @@ export default async function Home() {
   const upcoming = bookings
     .filter((booking) => booking.checkin_date > today && booking.checkin_date <= weekEndIso)
     .slice(0, 6);
+  const confirmedBookingIds = new Set((confirmationsResult.data ?? []).map((row) => row.booking_id));
+  const actionItems: ActionItem[] = [];
+  for (const booking of bookings) {
+    const financials = paymentBalance(Number(booking.total_amount), paymentsByBooking.get(booking.id) ?? []);
+    if (booking.status === "confirmed" && booking.checkin_date < today) {
+      actionItems.push({
+        id: `late-${booking.id}`,
+        title: `${booking.reference} is past check-in`,
+        detail: `${booking.guest_name} was due ${formatDate(booking.checkin_date)}.`,
+        href: `/bookings/${booking.id}`,
+        action: "Review",
+        tone: "urgent",
+      });
+    } else if (booking.status === "checked_in" && booking.checkout_date < today) {
+      actionItems.push({
+        id: `checkout-${booking.id}`,
+        title: `${booking.reference} is past check-out`,
+        detail: `${booking.guest_name} should have departed ${formatDate(booking.checkout_date)}.`,
+        href: `/bookings/${booking.id}`,
+        action: "Check out",
+        tone: "urgent",
+      });
+    }
+    if (booking.checkin_date === today && ["confirmed", "checked_in"].includes(booking.status) && financials.balance > 0) {
+      actionItems.push({
+        id: `balance-${booking.id}`,
+        title: `${booking.reference} has a guest balance`,
+        detail: `${booking.guest_name} · ₹${financials.balance.toLocaleString("en-IN")} due.`,
+        href: `/bookings/${booking.id}`,
+        action: "Settle",
+        tone: "warning",
+      });
+    }
+    if (booking.status === "blocked" && booking.block_expires_at) {
+      const hours = (new Date(booking.block_expires_at).getTime() - now.getTime()) / 3_600_000;
+      if (hours <= 24) {
+        actionItems.push({
+          id: `block-${booking.id}`,
+          title: `${booking.reference} hold ${hours <= 0 ? "expired" : "expires soon"}`,
+          detail: `${booking.guest_name} · ${hours <= 0 ? "Review immediately" : `${Math.max(1, Math.ceil(hours))} hours remaining`}.`,
+          href: `/bookings/${booking.id}`,
+          action: "Review hold",
+          tone: hours <= 0 ? "urgent" : "warning",
+        });
+      }
+    }
+    if (
+      booking.status === "confirmed" &&
+      booking.checkin_date >= today &&
+      booking.checkin_date <= weekEndIso &&
+      !confirmedBookingIds.has(booking.id)
+    ) {
+      actionItems.push({
+        id: `confirmation-${booking.id}`,
+        title: `${booking.reference} needs confirmation`,
+        detail: `${booking.guest_name} arrives ${formatDate(booking.checkin_date)}.`,
+        href: `/bookings/${booking.id}`,
+        action: "Generate",
+        tone: "info",
+      });
+    }
+  }
+  actionItems.sort((a, b) => ({ urgent: 0, warning: 1, info: 2 }[a.tone] - { urgent: 0, warning: 1, info: 2 }[b.tone]));
 
   return (
     <AppShell profile={profile}>
@@ -212,6 +278,8 @@ export default async function Home() {
         <PulseMetric label="Available today" value={`${Math.max(0, totalUnits - reservedUnits.size)} / ${totalUnits}`} icon={BedDouble} tone="green" />
         {blocksToday > 0 && <PulseMetric label="Active holds today" value={blocksToday} icon={TimerReset} tone="amber" />}
       </section>
+
+      <ActionCenter items={actionItems.slice(0, 10)} />
 
       <TodayOperations bookings={todayOperations} canEdit={profile.role !== "owner_viewer"} />
 

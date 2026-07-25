@@ -1,8 +1,8 @@
-const CACHE = "samara-shell-v1";
-const SHELL = ["/", "/brand/favicons/favicon.svg", "/brand/app-icons/android-chrome-192x192.png"];
+const CACHE = "samara-static-v2";
+const STATIC_ASSETS = ["/brand/favicons/favicon.svg", "/brand/app-icons/android-chrome-192x192.png"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(STATIC_ASSETS)));
   self.skipWaiting();
 });
 
@@ -12,16 +12,38 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET" || event.request.url.includes("/api/")) return;
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && new URL(event.request.url).origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/"))),
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith("/brand/")) return;
+  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data?.json() || {};
+  } catch {
+    payload = { body: event.data?.text() || "A new booking was created." };
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title || "New Samara booking", {
+      body: payload.body || "Open Samara CRM to view the booking.",
+      icon: "/brand/app-icons/android-chrome-192x192.png",
+      badge: "/brand/app-icons/android-chrome-192x192.png",
+      tag: payload.notificationId || "samara-new-booking",
+      data: { url: payload.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const existing = windows.find((client) => client.url === target);
+      if (existing) return existing.focus();
+      return clients.openWindow(target);
+    }),
   );
 });

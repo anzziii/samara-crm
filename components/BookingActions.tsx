@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Banknote, CheckCircle2, FileDown, LoaderCircle, RotateCcw, Share2, Trash2, X, XCircle } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, FileDown, LoaderCircle, MoreHorizontal, RotateCcw, Share2, Trash2, X, XCircle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
 import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
@@ -193,41 +193,34 @@ export function BookingActions({
 
   return (
     <div>
-      <div className="form-actions" style={{ flexWrap: "wrap", justifyContent: "flex-start" }}>
-        {status === "confirmed" && <button className="button button-secondary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check in</button>}
+      <div className="booking-action-bar">
+        {status === "confirmed" && <button className="button button-primary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check in</button>}
         {status === "checked_in" && (
-          <>
-            <button className="button button-undo" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>
-            <button className="button button-secondary" onClick={() => changeStatus("checked_out")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check out</button>
-          </>
+          <button className="button button-primary" onClick={() => changeStatus("checked_out")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check out</button>
         )}
-        {status === "checked_out" && <button className="button button-undo" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
-        {status === "blocked" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Confirm block</button>}
-        {status === "cancelled" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
-        {!["cancelled", "checked_out"].includes(status) && <button className="button button-secondary" onClick={() => changeStatus("cancelled")} disabled={Boolean(busy)}><XCircle size={17} /> Cancel</button>}
-        <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Record guest payment</button>
-        {reversiblePaymentId && (
-          <button className="button button-undo" onClick={reversePayment} disabled={Boolean(busy)}>
-            {busy === "reversal" ? <LoaderCircle className="spin" size={17} /> : <RotateCcw size={17} />}
-            Undo last payment · {formatINR(reversiblePaymentAmount)}
-          </button>
-        )}
-        {agentId && <button className="button button-secondary" onClick={() => { setCommissionOpen(!commissionOpen); setPaymentOpen(false); }}><Banknote size={17} /> Record commission payment</button>}
-        <button className="button button-primary" onClick={generateConfirmation} disabled={Boolean(busy)}>
+        {status === "blocked" && <button className="button button-primary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Confirm block</button>}
+        {status === "cancelled" && <button className="button button-primary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
+        <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Payment</button>
+        <button className="button button-secondary" onClick={generateConfirmation} disabled={Boolean(busy)}>
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
           {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate confirmation" : "Generate confirmation"}
         </button>
         <button className="button button-secondary" onClick={shareBooking}><Share2 size={17} /> Share</button>
-        {canDelete && (
-          <button
-            className="button button-danger"
-            type="button"
-            onClick={() => { setDeleteConfirmation(""); setDeleteOpen(true); }}
-            disabled={Boolean(busy)}
-          >
-            <Trash2 size={17} /> Delete booking
-          </button>
-        )}
+        <details className="booking-more">
+          <summary className="button button-secondary"><MoreHorizontal size={18} /> More actions <ChevronDown size={15} /></summary>
+          <div className="booking-more-menu">
+            {status === "checked_in" && <button className="button button-undo" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>}
+            {status === "checked_out" && <button className="button button-undo" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
+            {reversiblePaymentId && (
+              <button className="button button-undo" onClick={reversePayment} disabled={Boolean(busy)}>
+                {busy === "reversal" ? <LoaderCircle className="spin" size={17} /> : <RotateCcw size={17} />} Undo last payment · {formatINR(reversiblePaymentAmount)}
+              </button>
+            )}
+            {agentId && <button className="button button-secondary" onClick={() => { setCommissionOpen(!commissionOpen); setPaymentOpen(false); }}><Banknote size={17} /> Record commission payment</button>}
+            {!["cancelled", "checked_out"].includes(status) && <button className="button button-secondary" onClick={() => changeStatus("cancelled")} disabled={Boolean(busy)}><XCircle size={17} /> Cancel booking</button>}
+            {canDelete && <button className="button button-danger" type="button" onClick={() => { setDeleteConfirmation(""); setDeleteOpen(true); }} disabled={Boolean(busy)}><Trash2 size={17} /> Delete booking</button>}
+          </div>
+        </details>
       </div>
 
       {(paymentOpen || commissionOpen) && (

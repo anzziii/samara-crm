@@ -44,6 +44,12 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
   const unitCodes =
     booking.booking_units?.map((item: { units?: { code?: string } | null }) => item.units?.code).filter(Boolean) ?? [];
   const payments = paymentsResult.data ?? [];
+  const reversedPaymentIds = new Set(
+    payments.filter((payment) => payment.direction === "reversal" && payment.reference).map((payment) => payment.reference),
+  );
+  const activePayments = payments.filter(
+    (payment) => payment.direction !== "reversal" && !reversedPaymentIds.has(payment.id),
+  );
   const financials = paymentBalance(Number(booking.total_amount), payments);
   const reversiblePayment = latestReversibleGuestPayment(payments);
   const commissionPaid = (commissionResult.data ?? []).reduce((sum, payment) => sum + Number(payment.amount), 0);
@@ -101,9 +107,9 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
           <section className="content-card">
             <p className="card-label">Guest payment timeline</p>
             <h3>Transactions</h3>
-            {payments.length ? (
+            {activePayments.length ? (
               <div className="timeline">
-                {payments.map((payment) => (
+                {activePayments.map((payment) => (
                   <div className="timeline-row" key={payment.id}>
                     <div className={`timeline-dot ${["refund", "reversal"].includes(payment.direction) ? "danger" : ""}`} />
                     <div><strong>{paymentDirectionLabel(payment.direction)} · {title(payment.payment_mode)}</strong><span>{formatDateTime(payment.paid_at)}{payment.note ? ` · ${payment.note}` : ""}</span></div>
@@ -111,7 +117,21 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                   </div>
                 ))}
               </div>
-            ) : <div className="empty-state" style={{ minHeight: 120 }}><strong>No payments recorded</strong><span>Use Record guest payment to add the first transaction.</span></div>}
+            ) : <div className="empty-state" style={{ minHeight: 120 }}><strong>No active payments recorded</strong><span>Use Record guest payment to add the first transaction.</span></div>}
+            {payments.length !== activePayments.length && (
+              <details className="ledger-audit">
+                <summary>View complete audit ledger ({payments.length} entries)</summary>
+                <div className="timeline">
+                  {payments.map((payment) => (
+                    <div className="timeline-row" key={`audit-${payment.id}`}>
+                      <div className={`timeline-dot ${["refund", "reversal"].includes(payment.direction) ? "danger" : ""}`} />
+                      <div><strong>{paymentDirectionLabel(payment.direction)} · {title(payment.payment_mode)}</strong><span>{formatDateTime(payment.paid_at)}{payment.note ? ` · ${payment.note}` : ""}</span></div>
+                      <b className="money">{payment.direction === "payment" ? "+" : "−"}{formatINR(payment.amount)}</b>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
           </section>
 
           <section className="content-card">
@@ -132,12 +152,12 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
           <section className="content-card">
             <p className="card-label">Booking money</p>
             <h3>Financial summary</h3>
-            <div className="summary-total">{formatINR(booking.total_amount)}</div>
+            <div className="summary-total">{formatINR(financials.payable)}</div>
             <dl className="detail-list">
+              <Detail label="Original agreed total" value={formatINR(booking.total_amount)} />
               {booking.pricing_type !== "custom" && <Detail label="Rate basis" value={booking.pricing_type === "per_room" ? "Per room" : "Per guest"} />}
               {booking.pricing_type !== "custom" && booking.rate_amount ? <Detail label="Rate" value={formatINR(booking.rate_amount)} /> : null}
-              <Detail label="Payments received" value={formatINR(financials.received)} />
-              {financials.reversed > 0 && <Detail label="Payments reversed" value={formatINR(financials.reversed)} />}
+              <Detail label="Net collected" value={formatINR(financials.collected)} />
               {financials.refunded > 0 && <Detail label="Refunds" value={formatINR(financials.refunded)} />}
               {financials.discounted > 0 && <Detail label="Discounts" value={formatINR(financials.discounted)} />}
               <Detail label="Guest balance" value={formatINR(financials.balance)} strong />

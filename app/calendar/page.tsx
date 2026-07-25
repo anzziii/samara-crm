@@ -140,7 +140,19 @@ export default async function CalendarPage({
               </div>,
               ...row.units.map(({ unit, booking }) => (
                 <div className={`calendar-cell ${booking ? (booking.status === "blocked" ? "blocked" : "sold") : "available"}`} key={`${row.date}-${unit.id}`}>
-                  {booking ? <Link href={`/bookings/${booking.id}`} title={`${booking.reference} · ${booking.guest_name}`}>{booking.status === "blocked" ? "Blocked" : "Sold"}</Link> : "Available"}
+                  {booking ? (
+                    <Link href={`/bookings/${booking.id}`} title={`${booking.reference} · ${booking.guest_name}`}>
+                      {booking.status === "blocked" ? "Blocked" : "Sold"}
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/bookings/new?checkin=${row.date}&checkout=${addDays(row.date, 1)}&unit=${unit.code}`}
+                      aria-label={`Book ${unit.code} from ${row.fullDate}`}
+                      title={`Create booking for ${unit.code}`}
+                    >
+                      Available
+                    </Link>
+                  )}
                 </div>
               )),
               <div className="calendar-cell" key={`${row.date}-type`}>

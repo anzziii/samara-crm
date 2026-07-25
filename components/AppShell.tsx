@@ -20,10 +20,12 @@ import {
 import { REALTIME_SUBSCRIBE_STATES } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { NotificationCenter } from "@/components/NotificationCenter";
 
 type AppShellProps = {
   children: React.ReactNode;
   profile: {
+    id: string;
     full_name?: string | null;
     email: string;
     role: "owner_admin" | "booking_staff" | "owner_viewer";
@@ -149,6 +151,7 @@ export function AppShell({ children, profile }: AppShellProps) {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar" aria-label="Primary navigation">
         <Link href="/" className="sidebar-logo" aria-label="Samara CRM home">
           <img
@@ -219,6 +222,7 @@ export function AppShell({ children, profile }: AppShellProps) {
             <div className="mobile-live-sync">
               <LiveSyncBadge status={liveSyncStatus} />
             </div>
+            <NotificationCenter userId={profile.id} />
             <Link className="button button-primary desktop-action" href="/bookings/new" prefetch onClick={() => startNavigation("/bookings/new")}>
               <Plus size={18} />
               New booking
@@ -241,7 +245,7 @@ export function AppShell({ children, profile }: AppShellProps) {
             </div>
           </div>
         </header>
-        <main className="page-content">{children}</main>
+        <main className="page-content" id="main-content" tabIndex={-1}>{children}</main>
       </div>
 
       <nav className="bottom-nav" aria-label="Mobile navigation">
@@ -339,7 +343,13 @@ function MobileNavLink({
   onNavigate: (href: string) => void;
 }) {
   return (
-    <Link href={href} prefetch className={active || pending ? "bottom-link active" : "bottom-link"} onClick={() => onNavigate(href)}>
+    <Link
+      href={href}
+      prefetch
+      aria-current={active ? "page" : undefined}
+      className={active || pending ? "bottom-link active" : "bottom-link"}
+      onClick={() => onNavigate(href)}
+    >
       <Icon size={21} />
       <span>{label}</span>
     </Link>

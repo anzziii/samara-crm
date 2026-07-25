@@ -55,6 +55,7 @@ export function FitSheet({
           type="button"
           className="button button-secondary fit-sheet-button"
           aria-pressed={isFit}
+          aria-label={isFit ? "Switch to actual size view" : "Fit the full sheet to the screen"}
           onClick={() => setIsFit((current) => !current)}
         >
           {isFit ? <Maximize2 size={16} /> : <Minimize2 size={16} />}

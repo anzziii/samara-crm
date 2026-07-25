@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 export type ActiveProfile = {
+  id: string;
   email: string;
   full_name: string | null;
   role: "owner_admin" | "booking_staff" | "owner_viewer";
@@ -17,7 +18,7 @@ export async function requireProfile(allowedRoles?: ActiveProfile["role"][]) {
   if (!userId) redirect("/");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("email, full_name, role, is_active")
+    .select("id, email, full_name, role, is_active")
     .eq("id", userId)
     .maybeSingle();
   if (!profile?.is_active) redirect("/");
