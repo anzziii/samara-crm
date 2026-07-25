@@ -3,6 +3,7 @@ import { Download, Plus, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BookingConfirmationIcon } from "@/components/BookingConfirmationIcon";
 import { FitSheet } from "@/components/FitSheet";
+import { RecordTableRow } from "@/components/RecordTableRow";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatINR, formatUnitSummary, paymentBalance } from "@/lib/domain";
@@ -101,7 +102,11 @@ export default async function BookingsPage({
                 const unitCodes =
                   booking.booking_units?.map((item) => item.units?.code).filter((code): code is string => Boolean(code)) ?? [];
                 return (
-                  <tr key={booking.id}>
+                  <RecordTableRow
+                    key={booking.id}
+                    href={`/bookings/${booking.id}`}
+                    label={`Open booking ${booking.reference} for ${booking.guest_name}`}
+                  >
                     <td>
                       <span className="booking-reference-actions">
                         <Link className="table-primary" href={`/bookings/${booking.id}`}>{booking.reference}</Link>
@@ -117,7 +122,7 @@ export default async function BookingsPage({
                     <td className="money">{formatINR(booking.total_amount)}</td>
                     <td className="money">{formatINR(financials.collected)}</td>
                     <td className="money money-strong">{formatINR(financials.balance)}</td>
-                  </tr>
+                  </RecordTableRow>
                 );
               })}
               {!bookings.length && (

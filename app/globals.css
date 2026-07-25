@@ -851,6 +851,23 @@ textarea:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
+.record-card-link {
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.record-card-link:hover {
+  border-color: rgba(45, 90, 61, 0.42);
+  box-shadow: 0 10px 24px rgba(31, 29, 26, 0.09);
+  transform: translateY(-1px);
+}
+
+.record-card-link:focus-visible {
+  border-color: var(--samara-primary);
+  outline: 3px solid rgba(45, 90, 61, 0.22);
+  outline-offset: 2px;
+}
+
 .today-booking-head {
   display: flex;
   align-items: flex-start;
@@ -1369,6 +1386,22 @@ textarea:focus-visible {
 
 .data-table tbody tr:hover {
   background: #fdfbf7;
+}
+
+.data-table tbody .record-row-link {
+  cursor: pointer;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.data-table tbody .record-row-link:hover {
+  background: #f4f8f4;
+  box-shadow: inset 3px 0 0 var(--samara-primary);
+}
+
+.data-table tbody .record-row-link:focus-visible {
+  background: #f4f8f4;
+  outline: 3px solid rgba(45, 90, 61, 0.25);
+  outline-offset: -3px;
 }
 
 .table-primary {

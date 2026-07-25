@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { CheckCircle2, Plus, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AgentForm } from "@/components/AgentForm";
+import { RecordTableRow } from "@/components/RecordTableRow";
 import { commissionStatus, formatINR } from "@/lib/domain";
 
 type AgentRollup = {
@@ -78,11 +78,11 @@ export function AgentsClient({ agents, canEdit }: { agents: AgentRollup[]; canEd
       </div>
       <div className="data-table-wrap">
         <table className="data-table mobile-card-table agents-table"><thead><tr><th>Agent</th><th>Bookings</th><th>Earned</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead>
-          <tbody>{filteredAgents.map((agent) => <tr key={agent.id}>
-            <td data-label="Agent"><Link className="table-primary" href={`/agents/${agent.id}`}>{agent.name}</Link><br /><span className="muted">{agent.phone || agent.email || "No contact added"}</span></td>
+          <tbody>{filteredAgents.map((agent) => <RecordTableRow key={agent.id} href={`/agents/${agent.id}`} label={`Open agent ${agent.name}`}>
+            <td data-label="Agent"><strong className="table-primary">{agent.name}</strong><br /><span className="muted">{agent.phone || agent.email || "No contact added"}</span></td>
             <td data-label="Bookings">{agent.bookings_count}</td><td className="money" data-label="Earned">{formatINR(agent.earned)}</td><td className="money" data-label="Paid">{formatINR(agent.paid)}</td>
             <td className="money money-strong" data-label="Outstanding">{formatINR(agent.outstanding)}</td><td data-label="Status"><span className={`status-badge ${Number(agent.outstanding) <= 0 ? "status-confirmed" : Number(agent.paid) > 0 ? "status-blocked" : "status-cancelled"}`}>{commissionStatus(Number(agent.earned), Number(agent.paid))}</span></td>
-          </tr>)}
+          </RecordTableRow>)}
           {!filteredAgents.length && <tr><td className="mobile-card-empty" colSpan={6}><div className="empty-state"><strong>{query ? "No matching agents" : "No agents yet"}</strong><span>{query ? "Try a different name, phone or email." : "Create one here or while entering an agent booking."}</span></div></td></tr>}
           </tbody>
         </table>

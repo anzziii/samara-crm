@@ -231,7 +231,23 @@ export function TodayOperations({
               </div>
               <div className="operation-card-list">
                 {sectionBookings.map((booking) => (
-                  <article className="today-booking-card" key={booking.id}>
+                  <article
+                    className="today-booking-card record-card-link"
+                    key={booking.id}
+                    role="link"
+                    tabIndex={0}
+                    aria-label={`Open booking ${booking.reference} for ${booking.guestName}`}
+                    onMouseEnter={() => router.prefetch(`/bookings/${booking.id}`)}
+                    onClick={(event) => {
+                      if (isInteractiveTarget(event.target) || window.getSelection()?.toString()) return;
+                      router.push(`/bookings/${booking.id}`);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+                      event.preventDefault();
+                      router.push(`/bookings/${booking.id}`);
+                    }}
+                  >
                     <div className="today-booking-head">
                       <div>
                         <Link href={`/bookings/${booking.id}`}>{booking.guestName}</Link>
@@ -399,4 +415,8 @@ function ActionButton({
 
 function statusLabel(status: string) {
   return status.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function isInteractiveTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest("a, button, input, select, textarea, [role='button']"));
 }
