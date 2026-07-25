@@ -1368,6 +1368,10 @@ textarea:focus-visible {
   margin-top: 20px;
 }
 
+.booking-form-primary-action {
+  order: 3;
+}
+
 .optional-field-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2031,24 +2035,106 @@ textarea:focus-visible {
     padding: 17px;
   }
 
+  .booking-entry-layout {
+    gap: 14px;
+  }
+
+  .booking-form {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .booking-form .form-section {
+    margin-bottom: 12px;
+    padding: 16px;
+    border: 1px solid var(--samara-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .booking-form .form-section:first-child {
+    padding-top: 16px;
+  }
+
+  .booking-form .form-section:last-child {
+    border-bottom: 1px solid var(--samara-border);
+  }
+
+  .booking-form .form-section-heading {
+    margin-bottom: 13px;
+  }
+
+  .booking-form .form-section-heading h3 {
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .booking-form .form-section-heading p {
+    max-width: 32rem;
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  .booking-form .form-grid {
+    gap: 12px;
+  }
+
+  .booking-form .field {
+    gap: 5px;
+  }
+
+  .booking-form .field label {
+    font-size: 0.7rem;
+  }
+
+  .booking-form .field input,
+  .booking-form .field select,
+  .booking-form .field textarea {
+    min-height: 48px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  .booking-form .booking-stay-grid,
+  .booking-form .booking-price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .unit-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .form-actions {
-    position: sticky;
-    bottom: calc(66px + env(safe-area-inset-bottom));
-    z-index: 10;
-    margin-inline: 0;
-    padding: 10px;
+  .booking-form-actions {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 12px 0 0;
+    padding: 12px;
     border: 1px solid var(--samara-border);
-    border-radius: 12px;
+    border-radius: 14px;
     background: #fff;
-    box-shadow: 0 -8px 24px rgba(31, 29, 26, 0.08);
+    box-shadow: var(--shadow-sm);
   }
 
-  .form-actions .button {
-    min-height: 44px;
+  .booking-form-actions .button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .booking-form-actions .button-primary {
+    order: 0;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  body:has(.booking-form input:focus, .booking-form select:focus, .booking-form textarea:focus) .bottom-nav {
+    display: none;
+  }
+
+  body:has(.booking-form input:focus, .booking-form select:focus, .booking-form textarea:focus) .app-main {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
   .detail-item {
@@ -2207,6 +2293,12 @@ textarea:focus-visible {
   .confirmation-file-actions .button {
     width: 100%;
     min-height: 48px;
+  }
+}
+
+@media (max-width: 360px) {
+  .booking-form .booking-date-field {
+    grid-column: 1 / -1;
   }
 }
 

@@ -291,8 +291,8 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
         </div>
       )}
 
-      <div className="detail-grid">
-        <form className="form-card" onSubmit={(event) => { event.preventDefault(); submit(false); }}>
+      <div className="detail-grid booking-entry-layout">
+        <form className="form-card booking-form" onSubmit={(event) => { event.preventDefault(); submit(false); }}>
           <section className="form-section">
             <div className="form-section-heading"><h3>1. Guest details</h3><p>Required identity and contact information.</p></div>
             <div className="form-grid">
@@ -310,10 +310,10 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
 
           <section className="form-section">
             <div className="form-section-heading"><h3>2. Stay details</h3><p>Checkout day remains available for the next guest.</p></div>
-            <div className="form-grid three">
-              <Field label="Check-in" required><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateStay("checkin", value)} /></Field>
+            <div className="form-grid three booking-stay-grid">
+              <Field label="Check-in" required className="booking-date-field"><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateStay("checkin", value)} /></Field>
               <Field label="Nights" required><input type="number" min="1" max="90" value={form.nights} onChange={(e) => updateStay("nights", Number(e.target.value))} /></Field>
-              <Field label="Check-out" required><DateInput ariaLabel="Check-out date" required value={form.checkout} onChange={(value) => updateStay("checkout", value)} /></Field>
+              <Field label="Check-out" required className="booking-date-field"><DateInput ariaLabel="Check-out date" required value={form.checkout} onChange={(value) => updateStay("checkout", value)} /></Field>
               <Field label="Adults"><input type="number" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
               <Field label="Children"><input type="number" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
               <Field label="Total guests"><input readOnly value={guests} /></Field>
@@ -337,7 +337,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
 
           <section className="form-section">
             <div className="form-section-heading"><h3>4. Pricing & guest payments</h3><p>Enter the agreed total. Add rate or payment details only when they matter.</p></div>
-            <div className="form-grid three">
+            <div className="form-grid three booking-price-grid">
               <Field label="Total amount" required><input type="number" min="0" value={form.total || ""} placeholder="0" onChange={(e) => updateTotal(e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
               <Field label="Advance received"><input type="number" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
               <Field label="Breakfast">
@@ -425,14 +425,14 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
             </div>
           )}
           {error && <div className="notice notice-error" role="alert"><AlertTriangle size={18} /> {error}</div>}
-          <div className="form-actions">
+          <div className="form-actions booking-form-actions">
+            {mixWarning ? (
+              <button type="button" className="button button-primary booking-form-primary-action" disabled={submitting} onClick={() => submit(true)}><AlertTriangle size={18} /> Confirm exception & save</button>
+            ) : (
+              <button className="button button-primary booking-form-primary-action" disabled={submitting}><Save size={18} /> {submitting ? "Saving…" : "Save booking"}</button>
+            )}
             <Link href="/bookings" className="button button-secondary">Cancel</Link>
             <button type="button" className="button button-secondary" disabled={submitting} onClick={() => { resetForm(); setSavedBooking(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}><RotateCcw size={17} /> Clear form</button>
-            {mixWarning ? (
-              <button type="button" className="button button-primary" disabled={submitting} onClick={() => submit(true)}><AlertTriangle size={18} /> Confirm exception & save</button>
-            ) : (
-              <button className="button button-primary" disabled={submitting}><Save size={18} /> {submitting ? "Saving…" : "Save booking"}</button>
-            )}
           </div>
         </form>
 
