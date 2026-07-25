@@ -1532,6 +1532,26 @@ textarea:focus-visible {
   text-underline-offset: 3px;
 }
 
+.confirmation-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.confirmation-file-actions > small {
+  flex-basis: 100%;
+  color: var(--samara-text-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.confirmation-file-modal {
+  width: min(100%, 610px);
+}
+
 .agent-modal {
   width: min(100%, 720px);
 }
@@ -2149,6 +2169,15 @@ textarea:focus-visible {
 
   .modal-actions .button {
     width: 100%;
+  }
+
+  .confirmation-file-actions {
+    display: grid;
+  }
+
+  .confirmation-file-actions .button {
+    width: 100%;
+    min-height: 48px;
   }
 }
 

@@ -3,11 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, FileDown, LoaderCircle, X } from "lucide-react";
-import {
-  openPreparingConfirmationWindow,
-  requestBookingConfirmation,
-  type ConfirmationResult,
-} from "@/lib/confirmation-client";
+import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
+import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
 
 type BookingConfirmationDialogProps = {
   booking: { id: string; reference: string };
@@ -33,15 +30,12 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
   }, [busy, onClose]);
 
   async function generate() {
-    const popup = openPreparingConfirmationWindow();
     setBusy(true);
     setError("");
     try {
       const result = await requestBookingConfirmation(booking.id);
       setConfirmation(result);
-      if (popup && !popup.closed) popup.location.replace(result.url);
     } catch (caught) {
-      popup?.close();
       setError(caught instanceof Error ? caught.message : "Confirmation generation failed. Please try again.");
     } finally {
       setBusy(false);
@@ -74,7 +68,12 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
             <CheckCircle2 size={18} />
             <div>
               <strong>Confirmation version {confirmation.version} is ready.</strong>
-              <a href={confirmation.url} target="_blank" rel="noreferrer">Open PDF again</a>
+              <ConfirmationFileActions
+                key={confirmation.url}
+                confirmation={confirmation}
+                bookingReference={booking.reference}
+                onMessage={(message, isError) => isError ? setError(message) : undefined}
+              />
             </div>
           </div>
         )}
@@ -82,7 +81,7 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
         <div className="modal-actions">
           <button className="button button-primary" type="button" onClick={generate} disabled={busy}>
             {busy ? <LoaderCircle className="spin" size={18} /> : <FileDown size={18} />}
-            {busy ? "Preparing PDF…" : confirmation ? "Generate a new version" : "Generate & open confirmation"}
+            {busy ? "Preparing PDF…" : confirmation ? "Generate a new version" : "Generate confirmation"}
           </button>
           <Link className="button button-secondary" href={`/bookings/${booking.id}`}>
             <ExternalLink size={17} /> Open saved booking

@@ -4,11 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Banknote, CheckCircle2, FileDown, LoaderCircle, Share2, Trash2, X, XCircle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import {
-  openPreparingConfirmationWindow,
-  requestBookingConfirmation,
-  type ConfirmationResult,
-} from "@/lib/confirmation-client";
+import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
+import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
 
 type BookingActionsProps = {
   bookingId: string;
@@ -103,7 +100,6 @@ export function BookingActions({
   }
 
   async function generateConfirmation() {
-    const popup = openPreparingConfirmationWindow();
     setBusy("confirmation");
     setMessage("");
     setConfirmation(null);
@@ -111,10 +107,8 @@ export function BookingActions({
       const result = await requestBookingConfirmation(bookingId);
       setConfirmation(result);
       setMessage(`Confirmation version ${result.version} is ready.`);
-      if (popup && !popup.closed) popup.location.replace(result.url);
       router.refresh();
     } catch (caught) {
-      popup?.close();
       setMessage(caught instanceof Error ? caught.message : "Confirmation generation failed. Please try again.");
     } finally {
       setBusy("");
@@ -200,8 +194,15 @@ export function BookingActions({
       )}
       {message && (
         <div className={message.toLowerCase().includes("failed") || message.toLowerCase().includes("too long") ? "notice notice-error" : "notice notice-success"} style={{ marginTop: 12 }}>
-          <span>{message}</span>
-          {confirmation && <a href={confirmation.url} target="_blank" rel="noreferrer">Open PDF</a>}
+          <strong>{message}</strong>
+          {confirmation && (
+            <ConfirmationFileActions
+              key={confirmation.url}
+              confirmation={confirmation}
+              bookingReference={bookingReference}
+              onMessage={(nextMessage) => setMessage(nextMessage)}
+            />
+          )}
         </div>
       )}
       {deleteOpen && (

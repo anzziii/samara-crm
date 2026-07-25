@@ -70,10 +70,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     guestName = guestName ?? booking?.guest_name;
   }
   const filename = confirmationPdfFilename(reference ?? "Samara-booking", guestName ?? "Guest");
+  const disposition = request.nextUrl.searchParams.get("download") === "1" ? "attachment" : "inline";
   return new NextResponse(await file.arrayBuffer(), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${filename}"`,
+      "Content-Disposition": `${disposition}; filename="${filename}"`,
       "Cache-Control": "private, no-store, max-age=0",
       "X-Content-Type-Options": "nosniff",
     },
@@ -150,7 +151,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       await admin.storage.from("confirmations").remove([storagePath]);
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
-    return NextResponse.json({ version, url: `/api/bookings/${id}/confirmation?version=${version}` });
+    return NextResponse.json({
+      version,
+      url: `/api/bookings/${id}/confirmation?version=${version}`,
+      filename,
+    });
   } catch (error) {
     console.error("Booking confirmation generation failed", error);
     return NextResponse.json(

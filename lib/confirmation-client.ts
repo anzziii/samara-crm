@@ -1,6 +1,7 @@
 export type ConfirmationResult = {
   version: number;
   url: string;
+  filename: string;
 };
 
 export async function requestBookingConfirmation(bookingId: string): Promise<ConfirmationResult> {
@@ -21,11 +22,11 @@ export async function requestBookingConfirmation(bookingId: string): Promise<Con
       // The server should return JSON, but a platform error page must not trap the UI in a loading state.
     }
 
-    if (!response.ok || !result.url || !result.version) {
+    if (!response.ok || !result.url || !result.version || !result.filename) {
       throw new Error(result.error || "Confirmation generation failed. Please try again.");
     }
 
-    return { version: result.version, url: result.url };
+    return { version: result.version, url: result.url, filename: result.filename };
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new Error("Confirmation generation took too long. Please try again.");
@@ -34,15 +35,4 @@ export async function requestBookingConfirmation(bookingId: string): Promise<Con
   } finally {
     window.clearTimeout(timeout);
   }
-}
-
-export function openPreparingConfirmationWindow() {
-  const popup = window.open("about:blank", "_blank");
-  if (!popup) return null;
-  popup.opener = null;
-  popup.document.title = "Preparing booking confirmation…";
-  popup.document.body.style.cssText =
-    "margin:0;display:grid;place-items:center;min-height:100vh;background:#f6f2e9;color:#1f1d1a;font:16px system-ui,sans-serif";
-  popup.document.body.textContent = "Preparing your Samara booking confirmation…";
-  return popup;
 }

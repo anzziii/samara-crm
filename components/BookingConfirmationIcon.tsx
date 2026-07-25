@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileDown, LoaderCircle } from "lucide-react";
-import {
-  openPreparingConfirmationWindow,
-  requestBookingConfirmation,
-} from "@/lib/confirmation-client";
+import { CheckCircle2, FileDown, LoaderCircle, X } from "lucide-react";
+import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
+import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
 
 export function BookingConfirmationIcon({
   bookingId,
@@ -17,18 +15,19 @@ export function BookingConfirmationIcon({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
+  const [error, setError] = useState("");
 
   async function generateConfirmation() {
-    const popup = openPreparingConfirmationWindow();
     setBusy(true);
+    setError("");
+    setConfirmation(null);
     try {
       const result = await requestBookingConfirmation(bookingId);
-      if (popup && !popup.closed) popup.location.replace(result.url);
-      else window.location.assign(result.url);
+      setConfirmation(result);
       router.refresh();
     } catch (caught) {
-      popup?.close();
-      window.alert(caught instanceof Error ? caught.message : "Confirmation generation failed. Please try again.");
+      setError(caught instanceof Error ? caught.message : "Confirmation generation failed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -37,15 +36,45 @@ export function BookingConfirmationIcon({
   const label = `Regenerate booking confirmation for ${bookingReference}`;
 
   return (
-    <button
-      type="button"
-      className="booking-confirmation-icon"
-      onClick={generateConfirmation}
-      disabled={busy}
-      aria-label={label}
-      title={label}
-    >
-      {busy ? <LoaderCircle className="spin" size={16} /> : <FileDown size={16} />}
-    </button>
+    <>
+      <button
+        type="button"
+        className="booking-confirmation-icon"
+        onClick={generateConfirmation}
+        disabled={busy}
+        aria-label={label}
+        title={label}
+      >
+        {busy ? <LoaderCircle className="spin" size={16} /> : <FileDown size={16} />}
+      </button>
+      {(confirmation || error) && (
+        <div className="modal-backdrop" role="presentation">
+          <section className="modal-card confirmation-file-modal" role="dialog" aria-modal="true" aria-labelledby={`confirmation-${bookingId}`}>
+            <button className="modal-close" type="button" onClick={() => { setConfirmation(null); setError(""); }} aria-label="Close">
+              <X size={20} />
+            </button>
+            <div className="modal-icon modal-icon-success"><CheckCircle2 size={25} /></div>
+            <p className="eyebrow">Booking confirmation</p>
+            <h2 id={`confirmation-${bookingId}`}>
+              {confirmation ? `${bookingReference} PDF is ready` : "Confirmation could not be generated"}
+            </h2>
+            {error && <div className="notice notice-error" role="alert">{error}</div>}
+            {confirmation && (
+              <ConfirmationFileActions
+                key={confirmation.url}
+                confirmation={confirmation}
+                bookingReference={bookingReference}
+                onMessage={(message, isError) => isError && setError(message)}
+              />
+            )}
+            <div className="modal-actions">
+              <button className="button button-quiet" type="button" onClick={() => { setConfirmation(null); setError(""); }}>
+                Done
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
   );
 }
