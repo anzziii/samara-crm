@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Banknote, CheckCircle2, FileDown, LoaderCircle, Share2, Trash2, X, XCircle } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, FileDown, LoaderCircle, RotateCcw, Share2, Trash2, X, XCircle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
 import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
@@ -12,6 +12,7 @@ type BookingActionsProps = {
   bookingReference: string;
   status: string;
   agentId?: string | null;
+  agentName?: string | null;
   canEdit: boolean;
   canDelete: boolean;
   hasConfirmation?: boolean;
@@ -24,6 +25,7 @@ export function BookingActions({
   bookingReference,
   status,
   agentId,
+  agentName,
   canEdit,
   canDelete,
   hasConfirmation = false,
@@ -55,7 +57,13 @@ export function BookingActions({
     setBusy("");
     if (error) setMessage(error.message);
     else {
-      setMessage("Status updated.");
+      const statusMessage =
+        status === "checked_in" && nextStatus === "confirmed"
+          ? "Check-in reverted. The booking is confirmed again."
+          : status === "checked_out" && nextStatus === "checked_in"
+            ? "Check-out reverted. The guest is checked in again."
+            : "Status updated.";
+      setMessage(statusMessage);
       router.refresh();
     }
   }
@@ -154,12 +162,18 @@ export function BookingActions({
     <div>
       <div className="form-actions" style={{ flexWrap: "wrap", justifyContent: "flex-start" }}>
         {status === "confirmed" && <button className="button button-secondary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check in</button>}
-        {status === "checked_in" && <button className="button button-secondary" onClick={() => changeStatus("checked_out")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check out</button>}
+        {status === "checked_in" && (
+          <>
+            <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>
+            <button className="button button-secondary" onClick={() => changeStatus("checked_out")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check out</button>
+          </>
+        )}
+        {status === "checked_out" && <button className="button button-secondary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
         {status === "blocked" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Confirm block</button>}
         {status === "cancelled" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
         {!["cancelled", "checked_out"].includes(status) && <button className="button button-secondary" onClick={() => changeStatus("cancelled")} disabled={Boolean(busy)}><XCircle size={17} /> Cancel</button>}
-        <button className="button button-secondary" onClick={() => setPaymentOpen(!paymentOpen)}><Banknote size={17} /> Record guest payment</button>
-        {agentId && <button className="button button-secondary" onClick={() => setCommissionOpen(!commissionOpen)}><Banknote size={17} /> Pay commission</button>}
+        <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Record guest payment</button>
+        {agentId && <button className="button button-secondary" onClick={() => { setCommissionOpen(!commissionOpen); setPaymentOpen(false); }}><Banknote size={17} /> Record commission payment</button>}
         <button className="button button-primary" onClick={generateConfirmation} disabled={Boolean(busy)}>
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
           {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate confirmation" : "Generate confirmation"}
@@ -180,6 +194,11 @@ export function BookingActions({
       {(paymentOpen || commissionOpen) && (
         <div className="content-card" style={{ marginTop: 14 }}>
           <p className="eyebrow">{commissionOpen ? "Commission ledger" : "Guest payment ledger"}</p>
+          <p className="ledger-help">
+            {commissionOpen
+              ? `Record commission already paid to ${agentName || "the agent selected for this booking"}. This does not send money.`
+              : "Record money actually received from or returned to the guest. This updates collected and balance amounts without changing the agreed booking total."}
+          </p>
           <div className="form-grid three">
             <div className="field"><label>Amount</label><input type="number" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus /></div>
             {!commissionOpen && <div className="field"><label>Direction</label><select value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}><option value="payment">Payment</option><option value="refund">Refund</option><option value="adjustment">Adjustment</option></select></div>}

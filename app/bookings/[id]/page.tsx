@@ -63,6 +63,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         bookingReference={booking.reference}
         status={booking.status}
         agentId={booking.agent_id}
+        agentName={booking.agents?.name}
         canEdit={canEdit}
         canDelete={canDelete}
         hasConfirmation={(confirmationsResult.data ?? []).length > 0}

@@ -42,7 +42,7 @@ export function BookingConfirmationIcon({
   };
 
   const modal = (confirmation || error) ? (
-    <div className="modal-backdrop" role="presentation" onMouseDown={closeModal}>
+    <div className="modal-backdrop confirmation-file-backdrop" role="presentation" onMouseDown={closeModal}>
       <section
         className="modal-card confirmation-file-modal"
         role="dialog"
