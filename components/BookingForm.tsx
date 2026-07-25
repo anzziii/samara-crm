@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, Check, ChevronLeft, FileDown, Plus, RotateCcw, Save } from "lucide-react";
@@ -80,11 +80,15 @@ export function BookingForm({
   const [showPaymentDetails, setShowPaymentDetails] = useState(false);
   const [savedBooking, setSavedBooking] = useState<{ id: string; reference: string } | null>(null);
   const [confirmationPromptOpen, setConfirmationPromptOpen] = useState(false);
+  const [unavailableUnitIds, setUnavailableUnitIds] = useState<Set<string>>(new Set());
+  const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [availabilityError, setAvailabilityError] = useState("");
 
   const guests = form.adults + form.children;
   const multiplier = form.pricingType === "per_room" ? selectedUnits.length : guests;
   const balance = form.total - form.initialPayment;
   const commissionBalance = form.commissionFixed - form.commissionPaid;
+  const fullPropertyAvailable = unavailableUnitIds.size === 0;
 
   const capacity = useMemo(
     () =>
@@ -94,6 +98,66 @@ export function BookingForm({
     [selectedUnits, units],
   );
 
+  useEffect(() => {
+    let active = true;
+    const datesValid =
+      validIsoDate(form.checkin) &&
+      validIsoDate(form.checkout) &&
+      nightsBetween(form.checkin, form.checkout) >= 1;
+    const timer = window.setTimeout(async () => {
+      if (!datesValid) {
+        setUnavailableUnitIds(new Set());
+        setAvailabilityLoading(false);
+        return;
+      }
+      setAvailabilityLoading(true);
+      setAvailabilityError("");
+      const supabase = getBrowserSupabase();
+      if (!supabase) {
+        if (active) {
+          setAvailabilityLoading(false);
+          setAvailabilityError("Availability could not be checked.");
+        }
+        return;
+      }
+      const { data, error: availabilityQueryError } = await supabase
+        .from("booking_units")
+        .select("unit_id")
+        .lt("checkin_date", form.checkout)
+        .gt("checkout_date", form.checkin)
+        .in("status", ["confirmed", "blocked", "checked_in"]);
+      if (!active) return;
+      setAvailabilityLoading(false);
+      if (availabilityQueryError) {
+        setUnavailableUnitIds(new Set());
+        setAvailabilityError("Availability could not be checked. Booking conflicts will still be prevented when saving.");
+        return;
+      }
+      const occupiedIds = new Set<string>((data ?? []).map((row: { unit_id: string }) => row.unit_id));
+      setUnavailableUnitIds(occupiedIds);
+      const unavailableCodes = new Set(
+        units.filter((unit) => occupiedIds.has(unit.id)).map((unit) => unit.code),
+      );
+      setSelectedUnits((current) => {
+        const next = current.filter((code) => !unavailableCodes.has(code));
+        if (next.length !== current.length) {
+          setForm((existing) => ({
+            ...existing,
+            total:
+              existing.pricingType === "per_room" && existing.rate > 0
+                ? existing.rate * next.length * existing.nights
+                : existing.total,
+          }));
+        }
+        return next;
+      });
+    }, datesValid ? 180 : 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [form.checkin, form.checkout, units]);
+
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
@@ -101,6 +165,7 @@ export function BookingForm({
   function resetForm() {
     setForm(createInitialForm());
     setSelectedUnits([]);
+    setAvailabilityLoading(true);
     setError("");
     setMixWarning(false);
     setMixReason("");
@@ -119,6 +184,7 @@ export function BookingForm({
   }
 
   function updateStay(key: "checkin" | "checkout" | "nights", value: string | number) {
+    setAvailabilityLoading(true);
     setForm((current) => {
       if (key === "nights") {
         const nights = Math.max(1, Number(value));
@@ -165,6 +231,8 @@ export function BookingForm({
   }
 
   function toggleUnit(code: string) {
+    const unit = units.find((candidate) => candidate.code === code);
+    if (!unit || unavailableUnitIds.has(unit.id) || availabilityLoading) return;
     setSelectedUnits((current) => {
       const next = current.includes(code)
         ? current.filter((unit) => unit !== code)
@@ -341,17 +409,35 @@ export function BookingForm({
           </section>
 
           <section className="form-section">
-            <div className="form-section-heading"><h3>3. Unit selection</h3><p>Capacity selected: {capacity || 0} guests.</p></div>
-            <button type="button" className="button button-secondary" onClick={() => setSelectedUnits(selectedUnits.length === units.length ? [] : units.map((unit) => unit.code))}>
-              <Check size={17} /> {selectedUnits.length === units.length ? "Clear full property" : "Select full property"}
+            <div className="form-section-heading">
+              <h3>3. Unit selection</h3>
+              <p>
+                Capacity selected: {capacity || 0} guests.
+                {availabilityLoading ? " Checking availability…" : unavailableUnitIds.size ? ` ${unavailableUnitIds.size} unit${unavailableUnitIds.size === 1 ? " is" : "s are"} sold for these dates.` : " All units are available."}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={availabilityLoading || !fullPropertyAvailable}
+              onClick={() => setSelectedUnits(selectedUnits.length === units.length ? [] : units.map((unit) => unit.code))}
+              title={!fullPropertyAvailable ? "Full property cannot be selected because one or more units are sold for these dates." : undefined}
+            >
+              <Check size={17} /> {!fullPropertyAvailable ? "Full property unavailable" : selectedUnits.length === units.length ? "Clear full property" : "Select full property"}
             </button>
+            {availabilityError && <p className="field-error" role="status">{availabilityError}</p>}
             <div className="unit-selector" style={{ marginTop: 12 }}>
-              {units.map((unit) => (
-                <div className="unit-option" key={unit.id}>
-                  <input id={`unit-${unit.id}`} type="checkbox" checked={selectedUnits.includes(unit.code)} onChange={() => toggleUnit(unit.code)} />
-                  <label htmlFor={`unit-${unit.id}`}>{unit.code}<small>{unit.unit_type} · {unit.capacity} pax</small></label>
+              {units.map((unit) => {
+                const unavailable = unavailableUnitIds.has(unit.id);
+                return (
+                <div className={`unit-option${unavailable ? " is-unavailable" : ""}`} key={unit.id}>
+                  <input id={`unit-${unit.id}`} type="checkbox" checked={selectedUnits.includes(unit.code)} disabled={unavailable || availabilityLoading} onChange={() => toggleUnit(unit.code)} />
+                  <label htmlFor={`unit-${unit.id}`}>
+                    {unit.code}
+                    <small>{unavailable ? "Sold for selected dates" : `${unit.unit_type} · ${unit.capacity} pax`}</small>
+                  </label>
                 </div>
-              ))}
+              )})}
             </div>
           </section>
 

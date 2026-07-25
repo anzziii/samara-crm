@@ -1770,6 +1770,19 @@ textarea:focus-visible {
   color: var(--samara-primary);
 }
 
+.unit-option input:disabled + label {
+  border-color: #d8d6d0;
+  background: #e8e7e3;
+  color: #8b8982;
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
+.unit-option.is-unavailable label small {
+  color: #9a4c47;
+  font-weight: 750;
+}
+
 .form-summary {
   position: sticky;
   top: 96px;
