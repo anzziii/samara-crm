@@ -34,6 +34,8 @@ export default async function BookingsPage({
   const params = await searchParams;
   const status = typeof params.status === "string" ? params.status : "";
   const queryText = typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
+  const requestedMonth = typeof params.month === "string" ? params.month : "";
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : "";
 
   let query = supabase
     .from("bookings")
@@ -41,8 +43,32 @@ export default async function BookingsPage({
     .order("checkin_date", { ascending: false })
     .limit(100);
   if (status) query = query.eq("status", status);
-  const { data, error } = await query;
+  if (month) {
+    query = query
+      .gte("checkin_date", `${month}-01`)
+      .lt("checkin_date", `${nextMonth(month)}-01`);
+  }
+  const [
+    { data, error },
+    { data: bookingDateRows },
+  ] = await Promise.all([
+    query,
+    supabase
+      .from("bookings")
+      .select("checkin_date")
+      .order("checkin_date", { ascending: false })
+      .limit(1000),
+  ]);
   let bookings = (data ?? []) as BookingRow[];
+  const availableMonths = Array.from(
+    new Set(
+      (bookingDateRows ?? [])
+        .map((booking) => String(booking.checkin_date).slice(0, 7))
+        .filter((value) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)),
+    ),
+  );
+  if (month && !availableMonths.includes(month)) availableMonths.push(month);
+  availableMonths.sort((a, b) => b.localeCompare(a));
   if (queryText) {
     bookings = bookings.filter((booking) =>
       [
@@ -75,16 +101,24 @@ export default async function BookingsPage({
           <Search size={18} />
           <input name="q" defaultValue={queryText} placeholder="Reference, guest, phone or agent" aria-label="Search bookings" />
         </label>
-        <select className="filter-select" name="status" defaultValue={status} aria-label="Filter by status">
-          <option value="">All statuses</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="blocked">Blocked</option>
-          <option value="checked_in">Checked in</option>
-          <option value="checked_out">Checked out</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
-        <button className="button button-secondary">Apply filters</button>
-        <a className="button button-secondary" href="/api/exports/bookings"><Download size={17} /> CSV</a>
+        <div className="booking-filter-controls">
+          <select className="filter-select" name="status" defaultValue={status} aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="blocked">Blocked</option>
+            <option value="checked_in">Checked in</option>
+            <option value="checked_out">Checked out</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <select className="filter-select" name="month" defaultValue={month} aria-label="Filter by check-in month">
+            <option value="">All months</option>
+            {availableMonths.map((value) => (
+              <option value={value} key={value}>{monthLabel(value)}</option>
+            ))}
+          </select>
+          <button className="button button-secondary">Apply filters</button>
+          <a className="button button-secondary" href="/api/exports/bookings"><Download size={17} /> CSV</a>
+        </div>
       </form>
 
       <FitSheet label="Bookings sheet">
@@ -135,4 +169,19 @@ export default async function BookingsPage({
       {error && <div className="notice notice-error" style={{ marginTop: 16 }}>Could not load bookings: {error.message}</div>}
     </AppShell>
   );
+}
+
+function nextMonth(month: string) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return monthNumber === 12
+    ? `${year + 1}-01`
+    : `${year}-${String(monthNumber + 1).padStart(2, "0")}`;
+}
+
+function monthLabel(month: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
 }

@@ -11,7 +11,6 @@ import {
   CircleUserRound,
   House,
   Menu,
-  MoreHorizontal,
   Plus,
   Settings,
   ShieldCheck,
@@ -252,10 +251,11 @@ export function AppShell({ children, profile }: AppShellProps) {
           <Plus size={26} />
         </Link>
         <MobileNavLink href="/bookings" label="Bookings" icon={BedDouble} active={path.startsWith("/bookings") && !path.includes("/new")} pending={pendingHref === "/bookings"} onNavigate={startNavigation} />
-        <button className="bottom-link" onClick={() => setMobileMenu(true)}>
-          <MoreHorizontal size={21} />
-          <span>More</span>
-        </button>
+        {isOwner ? (
+          <MobileNavLink href="/reports" label="Owner report" icon={BarChart3} active={path.startsWith("/reports")} pending={pendingHref === "/reports"} onNavigate={startNavigation} />
+        ) : (
+          <MobileNavLink href="/agents" label="Agents" icon={Users} active={path.startsWith("/agents")} pending={pendingHref === "/agents"} onNavigate={startNavigation} />
+        )}
       </nav>
 
       {mobileMenu && (

@@ -1353,6 +1353,12 @@ textarea:focus-visible {
   color: var(--samara-text);
 }
 
+.booking-filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .data-table-wrap {
   overflow: auto;
   border: 1px solid var(--samara-border);
@@ -2519,6 +2525,18 @@ textarea:focus-visible {
 
   .toolbar .filter-select {
     min-width: 0;
+  }
+
+  .booking-filter-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .booking-filter-controls .filter-select,
+  .booking-filter-controls .button {
+    width: 100%;
   }
 
   .form-grid,
