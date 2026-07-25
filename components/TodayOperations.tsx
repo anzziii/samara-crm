@@ -289,6 +289,7 @@ export function TodayOperations({
                           <ActionButton
                             label={`Undo received ${formatINR(booking.reversiblePaymentAmount)}`}
                             icon={RotateCcw}
+                            danger
                             busy={busy === `${booking.id}:reversal`}
                             disabled={Boolean(busy)}
                             onClick={() => reversePayment(booking)}
@@ -375,6 +376,7 @@ function ActionButton({
   label,
   icon: Icon,
   primary = false,
+  danger = false,
   busy = false,
   disabled = false,
   onClick,
@@ -382,12 +384,13 @@ function ActionButton({
   label: string;
   icon: typeof CheckCircle2;
   primary?: boolean;
+  danger?: boolean;
   busy?: boolean;
   disabled?: boolean;
   onClick: () => void;
 }) {
   return (
-    <button className={`today-action${primary ? " primary" : ""}`} type="button" onClick={onClick} disabled={disabled}>
+    <button className={`today-action${primary ? " primary" : ""}${danger ? " danger" : ""}`} type="button" onClick={onClick} disabled={disabled}>
       {busy ? <LoaderCircle className="spin" size={16} /> : <Icon size={16} />}
       <span>{label}</span>
     </button>

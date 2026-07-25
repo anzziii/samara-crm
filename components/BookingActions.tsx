@@ -197,17 +197,17 @@ export function BookingActions({
         {status === "confirmed" && <button className="button button-secondary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check in</button>}
         {status === "checked_in" && (
           <>
-            <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>
+            <button className="button button-undo" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>
             <button className="button button-secondary" onClick={() => changeStatus("checked_out")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check out</button>
           </>
         )}
-        {status === "checked_out" && <button className="button button-secondary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
+        {status === "checked_out" && <button className="button button-undo" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
         {status === "blocked" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Confirm block</button>}
         {status === "cancelled" && <button className="button button-secondary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
         {!["cancelled", "checked_out"].includes(status) && <button className="button button-secondary" onClick={() => changeStatus("cancelled")} disabled={Boolean(busy)}><XCircle size={17} /> Cancel</button>}
         <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Record guest payment</button>
         {reversiblePaymentId && (
-          <button className="button button-secondary" onClick={reversePayment} disabled={Boolean(busy)}>
+          <button className="button button-undo" onClick={reversePayment} disabled={Boolean(busy)}>
             {busy === "reversal" ? <LoaderCircle className="spin" size={17} /> : <RotateCcw size={17} />}
             Undo last payment · {formatINR(reversiblePaymentAmount)}
           </button>

@@ -139,6 +139,18 @@ textarea:focus-visible {
   color: #fff;
 }
 
+.button-undo {
+  border-color: rgba(180, 58, 58, 0.42);
+  background: #fff1f1;
+  color: var(--samara-danger);
+}
+
+.button-undo:hover {
+  border-color: var(--samara-danger);
+  background: var(--samara-danger);
+  color: #fff;
+}
+
 .button-quiet {
   border-color: transparent;
   background: transparent;
@@ -959,6 +971,12 @@ textarea:focus-visible {
   color: #fff;
 }
 
+.today-action.danger {
+  border-color: rgba(180, 58, 58, 0.42);
+  background: #fff1f1;
+  color: var(--samara-danger);
+}
+
 .today-action:hover:not(:disabled) {
   border-color: var(--samara-primary);
   color: var(--samara-primary);
@@ -966,6 +984,12 @@ textarea:focus-visible {
 
 .today-action.primary:hover:not(:disabled) {
   background: var(--samara-primary-hover);
+  color: #fff;
+}
+
+.today-action.danger:hover:not(:disabled) {
+  border-color: var(--samara-danger);
+  background: var(--samara-danger);
   color: #fff;
 }
 
