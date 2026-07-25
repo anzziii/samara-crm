@@ -176,10 +176,10 @@ export function BookingEditForm({
             <div className="form-section-heading"><h3>Stay</h3></div>
             <div className="form-grid three">
               <Field label="Check-in"><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateDate("checkin", value)} /></Field>
-              <Field label="Nights"><input type="number" min="1" value={form.nights} onChange={(e) => updateDate("nights", Number(e.target.value))} /></Field>
+              <Field label="Nights"><input type="number" inputMode="numeric" min="1" value={form.nights} onChange={(e) => updateDate("nights", Number(e.target.value))} /></Field>
               <Field label="Check-out"><DateInput ariaLabel="Check-out date" required value={form.checkout} onChange={(value) => updateDate("checkout", value)} /></Field>
-              <Field label="Adults"><input type="number" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
-              <Field label="Children"><input type="number" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
+              <Field label="Adults"><input type="number" inputMode="numeric" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
+              <Field label="Children"><input type="number" inputMode="numeric" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
             </div>
             <div className="unit-selector" style={{ marginTop: 16 }}>
               {units.map((unit) => <div className="unit-option" key={unit.id}><input id={unit.id} type="checkbox" checked={selectedUnits.includes(unit.code)} onChange={() => setSelectedUnits((current) => current.includes(unit.code) ? current.filter((code) => code !== unit.code) : [...current, unit.code])} /><label htmlFor={unit.id}>{unit.code}</label></div>)}
@@ -189,9 +189,9 @@ export function BookingEditForm({
             <div className="form-section-heading"><h3>Pricing & payments</h3><p>Correct the agreed price and the original advance recorded when this booking was created.</p></div>
             <div className="form-grid">
               <Field label="Rate breakdown"><select value={form.pricingType} onChange={(e) => set("pricingType", e.target.value)}><option value="custom">No rate breakdown</option><option value="per_room">Per room</option><option value="per_person">Per guest</option></select></Field>
-              {form.pricingType !== "custom" && <Field label="Rate"><input type="number" min="0" value={form.rate} onChange={(e) => set("rate", Number(e.target.value))} /></Field>}
-              <Field label="Total"><input type="number" min="0" value={form.total || ""} placeholder="0" onChange={(e) => set("total", e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
-              <Field label="Advance received"><input type="number" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Edits the original advance. Later ledger entries remain separate.</span></Field>
+              {form.pricingType !== "custom" && <Field label="Rate"><input type="number" inputMode="decimal" min="0" value={form.rate} onChange={(e) => set("rate", Number(e.target.value))} /></Field>}
+              <Field label="Total"><input type="number" inputMode="decimal" min="0" value={form.total || ""} placeholder="0" onChange={(e) => set("total", e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
+              <Field label="Advance received"><input type="number" inputMode="decimal" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Edits the original advance. Later ledger entries remain separate.</span></Field>
               <Field label="Advance payment mode"><select value={form.paymentMode} onChange={(e) => set("paymentMode", e.target.value)}><option value="upi">Online / UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cash">Cash</option><option value="other">Other</option></select></Field>
               <Field label="Breakfast"><select value={form.breakfast} onChange={(e) => set("breakfast", e.target.value)}><option value="included">Included</option><option value="not_included">Not included</option></select></Field>
             </div>
@@ -200,7 +200,7 @@ export function BookingEditForm({
             <div className="form-section-heading"><h3>Source, commission & notes</h3><p>Changing these values updates the booking and its original commission record together.</p></div>
             <div className="form-grid">
               <Field label="Source"><select value={form.source} onChange={(e) => set("source", e.target.value)}><option value="direct">Direct</option><option value="agent">Agent</option></select></Field>
-              {form.source === "agent" && <><Field label="Agent"><select value={form.agentId} onChange={(e) => set("agentId", e.target.value)}><option value="">Choose agent…</option>{agents.map((agent) => <option value={agent.id} key={agent.id}>{agent.name}</option>)}</select></Field><Field label="Commission fixed"><input type="number" min="0" value={form.commissionFixed || ""} placeholder="0" onChange={(e) => set("commissionFixed", e.target.value === "" ? 0 : Number(e.target.value))} /></Field><Field label="Commission paid initially"><input type="number" min="0" value={form.commissionPaid || ""} placeholder="0" onChange={(e) => set("commissionPaid", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Edits only the commission recorded with the original booking.</span></Field></>}
+              {form.source === "agent" && <><Field label="Agent"><select value={form.agentId} onChange={(e) => set("agentId", e.target.value)}><option value="">Choose agent…</option>{agents.map((agent) => <option value={agent.id} key={agent.id}>{agent.name}</option>)}</select></Field><Field label="Commission fixed"><input type="number" inputMode="decimal" min="0" value={form.commissionFixed || ""} placeholder="0" onChange={(e) => set("commissionFixed", e.target.value === "" ? 0 : Number(e.target.value))} /></Field><Field label="Commission paid initially"><input type="number" inputMode="decimal" min="0" value={form.commissionPaid || ""} placeholder="0" onChange={(e) => set("commissionPaid", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Edits only the commission recorded with the original booking.</span></Field></>}
               <Field label="Notes" className="span-2"><textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} /></Field>
             </div>
           </section>

@@ -207,7 +207,7 @@ export function BookingActions({
           <div className="form-grid three">
             <div className="field">
               <label>Amount</label>
-              <input type="number" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus />
+              <input type="number" inputMode="decimal" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus />
               {!commissionOpen && payment.direction === "payment" && guestBalance > 0 && (
                 <button className="amount-quick-fill" type="button" onClick={() => setPayment({ ...payment, amount: String(guestBalance) })}>
                   Receive current balance · {formatINR(guestBalance)}

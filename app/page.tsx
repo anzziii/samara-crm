@@ -3,16 +3,17 @@ import {
   ArrowRight,
   BedDouble,
   CalendarClock,
-  IndianRupee,
+  CheckCircle2,
   LogIn,
   LogOut,
   Plus,
   TimerReset,
-  WalletCards,
+  UsersRound,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AuthScreen } from "@/components/AuthScreen";
-import { formatDate, formatINR, paymentBalance } from "@/lib/domain";
+import { TodayOperations, type TodayOperationBooking } from "@/components/TodayOperations";
+import { formatDate, paymentBalance } from "@/lib/domain";
 import { getServerSupabase, hasSupabaseConfig } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +22,16 @@ type DashboardBooking = {
   id: string;
   reference: string;
   guest_name: string;
+  phone_display: string;
   checkin_date: string;
   checkout_date: string;
+  adults: number;
+  children: number;
   status: string;
   total_amount: number;
+  commission_fixed: number;
+  agent_id: string | null;
+  agents?: { name?: string | null } | null;
   booking_units?: Array<{ units?: { code?: string } | null }>;
 };
 
@@ -50,16 +57,17 @@ export default async function Home() {
     return <AuthScreen configured denied email={typeof claims?.email === "string" ? claims.email : undefined} />;
   }
 
+  const now = new Date();
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).format(now);
   const weekday = new Intl.DateTimeFormat("en", {
     weekday: "long",
     timeZone: "Asia/Kolkata",
-  }).format(new Date());
+  }).format(now);
   const weekEnd = new Date(`${today}T00:00:00`);
   weekEnd.setDate(weekEnd.getDate() + 7);
   const weekEndIso = weekEnd.toISOString().slice(0, 10);
@@ -67,100 +75,128 @@ export default async function Home() {
   const [bookingsResult, unitsResult, paymentResult, commissionResult] = await Promise.all([
     supabase
       .from("bookings")
-      .select("id, reference, guest_name, checkin_date, checkout_date, status, total_amount, commission_fixed, booking_units(units(code))")
+      .select("id, reference, guest_name, phone_display, checkin_date, checkout_date, adults, children, status, total_amount, commission_fixed, agent_id, agents(name), booking_units(units(code))")
       .neq("status", "cancelled")
       .order("checkin_date", { ascending: true })
-      .limit(200),
+      .limit(250),
     supabase.from("units").select("id, code").eq("is_active", true),
     supabase.from("guest_payment_transactions").select("amount, direction, booking_id"),
     supabase.from("commission_payment_transactions").select("amount, booking_id"),
   ]);
 
   const bookings = (bookingsResult.data ?? []) as DashboardBooking[];
-  const activeRevenue = bookings.filter((booking) =>
-    ["confirmed", "checked_in", "checked_out"].includes(booking.status),
-  );
-  const commissionFixed = (bookingsResult.data ?? [])
-    .filter((booking) => ["confirmed", "checked_in", "checked_out"].includes(booking.status))
-    .reduce((sum, booking) => sum + Number(booking.commission_fixed), 0);
   const paymentsByBooking = new Map<string, Array<{ amount: number; direction: string }>>();
   (paymentResult.data ?? []).forEach((payment) => {
     const transactions = paymentsByBooking.get(payment.booking_id) ?? [];
     transactions.push({ amount: Number(payment.amount), direction: payment.direction });
     paymentsByBooking.set(payment.booking_id, transactions);
   });
-  const dashboardFinancials = activeRevenue.reduce(
-    (summary, booking) => {
+  const commissionPaidByBooking = new Map<string, number>();
+  (commissionResult.data ?? []).forEach((payment) => {
+    commissionPaidByBooking.set(
+      payment.booking_id,
+      (commissionPaidByBooking.get(payment.booking_id) ?? 0) + Number(payment.amount),
+    );
+  });
+
+  const todayOperations = bookings
+    .filter(
+      (booking) =>
+        booking.status !== "blocked" &&
+        booking.checkin_date <= today &&
+        booking.checkout_date >= today,
+    )
+    .map((booking): TodayOperationBooking => {
       const financials = paymentBalance(Number(booking.total_amount), paymentsByBooking.get(booking.id) ?? []);
-      summary.collected += financials.collected;
-      summary.balance += financials.balance;
-      summary.payable += financials.payable;
-      return summary;
-    },
-    { collected: 0, balance: 0, payable: 0 },
-  );
-  const commissionPaid = (commissionResult.data ?? []).reduce(
-    (sum, payment) => sum + Number(payment.amount),
-    0,
-  );
-  const todayArrivals = bookings.filter((booking) => booking.checkin_date === today);
-  const todayDepartures = bookings.filter((booking) => booking.checkout_date === today);
-  const occupied = bookings.filter(
+      const phase: TodayOperationBooking["phase"] =
+        booking.checkout_date === today
+          ? "departure"
+          : booking.checkin_date === today
+            ? "arrival"
+            : "in_house";
+      return {
+        id: booking.id,
+        reference: booking.reference,
+        guestName: booking.guest_name,
+        phone: booking.phone_display,
+        checkinDate: booking.checkin_date,
+        checkoutDate: booking.checkout_date,
+        status: booking.status,
+        units: unitSummaryFromBooking(booking),
+        guests: Number(booking.adults) + Number(booking.children),
+        agentId: booking.agent_id,
+        agentName: booking.agents?.name ?? null,
+        guestBalance: financials.balance,
+        commissionBalance: Math.max(
+          0,
+          Number(booking.commission_fixed) - (commissionPaidByBooking.get(booking.id) ?? 0),
+        ),
+        phase,
+      };
+    });
+
+  const checkedIn = bookings.filter(
     (booking) =>
+      booking.status === "checked_in" &&
       booking.checkin_date <= today &&
-      booking.checkout_date > today &&
-      ["confirmed", "checked_in"].includes(booking.status),
+      booking.checkout_date >= today,
   );
-  const occupiedUnits = new Set(
-    occupied.flatMap((booking) =>
+  const reservedToday = bookings.filter(
+    (booking) =>
+      ["confirmed", "blocked", "checked_in"].includes(booking.status) &&
+      booking.checkin_date <= today &&
+      booking.checkout_date > today,
+  );
+  const reservedUnits = new Set(
+    reservedToday.flatMap((booking) =>
       booking.booking_units?.map((item) => item.units?.code).filter(Boolean) ?? [],
     ),
   );
+  const totalUnits = unitsResult.data?.length ?? 5;
+  const pendingArrivals = bookings.filter(
+    (booking) => booking.checkin_date === today && booking.status === "confirmed",
+  ).length;
+  const pendingDepartures = bookings.filter(
+    (booking) => booking.checkout_date === today && booking.status === "checked_in",
+  ).length;
+  const guestsInHouse = checkedIn.reduce(
+    (sum, booking) => sum + Number(booking.adults) + Number(booking.children),
+    0,
+  );
+  const blocksToday = bookings.filter(
+    (booking) =>
+      booking.status === "blocked" &&
+      booking.checkin_date <= today &&
+      booking.checkout_date > today,
+  ).length;
   const upcoming = bookings
-    .filter((booking) => booking.checkin_date >= today && booking.checkin_date <= weekEndIso)
+    .filter((booking) => booking.checkin_date > today && booking.checkin_date <= weekEndIso)
     .slice(0, 6);
-  const blocks = bookings.filter((booking) => booking.status === "blocked");
 
   return (
     <AppShell profile={profile}>
-      <div className="dashboard-heading">
+      <div className="dashboard-heading home-operations-heading">
         <div>
-          <p className="eyebrow">{weekday} operations overview</p>
-          <h2>Good day, {profile.full_name?.split(" ")[0] || "Samara"}.</h2>
-          <p className="muted">Here’s what needs attention across the resort.</p>
+          <p className="eyebrow">{weekday} · {formatDate(today)}</p>
+          <h2>Today at the property</h2>
+          <p className="muted">Arrivals, stays, departures and essential settlements in one place.</p>
         </div>
         <Link href="/bookings/new" className="button button-primary mobile-dashboard-action">
           <Plus size={18} /> New booking
         </Link>
       </div>
 
-      {profile.role !== "booking_staff" && (
-        <section className="money-hero">
-          <div>
-            <p className="eyebrow eyebrow-light">Net booking income</p>
-            <strong>{formatINR(dashboardFinancials.payable - commissionFixed)}</strong>
-            <span>Adjusted booking value minus fixed agent commission</span>
-          </div>
-          <div className="money-hero-grid">
-            <div><span>Booking value</span><b>{formatINR(dashboardFinancials.payable)}</b></div>
-            <div><span>Collected</span><b>{formatINR(dashboardFinancials.collected)}</b></div>
-            <div><span>Guest balance</span><b>{formatINR(dashboardFinancials.balance)}</b></div>
-            <div><span>Commission outstanding</span><b>{formatINR(commissionFixed - commissionPaid)}</b></div>
-          </div>
-          <Link href="/reports" className="hero-link">Open owner reports <ArrowRight size={16} /></Link>
-        </section>
-      )}
-
-      <section className="metric-grid">
-        <Metric label="Today's arrivals" value={todayArrivals.length} icon={LogIn} tone="green" />
-        <Metric label="Today's departures" value={todayDepartures.length} icon={LogOut} tone="blue" />
-        <Metric label="Occupied units" value={`${occupiedUnits.size} / ${unitsResult.data?.length ?? 5}`} icon={BedDouble} tone="ink" />
-        <Metric label="Available now" value={(unitsResult.data?.length ?? 5) - occupiedUnits.size} icon={CalendarClock} tone="green" />
-        <Metric label="Active blocks" value={blocks.length} icon={TimerReset} tone="amber" />
-        <Metric label="Guest balance" value={formatINR(dashboardFinancials.balance)} icon={WalletCards} tone="amber" compact />
+      <section className="property-pulse" aria-label="Current property situation">
+        <PulseMetric label="Pending arrivals" value={pendingArrivals} icon={LogIn} tone="green" />
+        <PulseMetric label="Guests in house" value={guestsInHouse} icon={UsersRound} tone="ink" />
+        <PulseMetric label="Pending departures" value={pendingDepartures} icon={LogOut} tone="blue" />
+        <PulseMetric label="Available today" value={`${Math.max(0, totalUnits - reservedUnits.size)} / ${totalUnits}`} icon={BedDouble} tone="green" />
+        {blocksToday > 0 && <PulseMetric label="Active holds today" value={blocksToday} icon={TimerReset} tone="amber" />}
       </section>
 
-      <section className="dashboard-grid">
+      <TodayOperations bookings={todayOperations} canEdit={profile.role !== "owner_viewer"} />
+
+      <section className="home-support-grid">
         <div className="panel">
           <div className="panel-heading">
             <div>
@@ -193,14 +229,14 @@ export default async function Home() {
         <div className="panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Quick actions</p>
-              <h3>Keep operations moving</h3>
+              <p className="eyebrow">Shortcuts</p>
+              <h3>Go anywhere</h3>
             </div>
           </div>
           <div className="quick-actions">
             <Link href="/bookings/new"><Plus size={20} /><span><b>Create booking</b><small>Fast one-page entry</small></span><ArrowRight size={17} /></Link>
             <Link href="/calendar"><CalendarClock size={20} /><span><b>Check availability</b><small>Dates, units and daily type</small></span><ArrowRight size={17} /></Link>
-            <Link href="/bookings?balance=outstanding"><IndianRupee size={20} /><span><b>Pending balances</b><small>Follow up before arrival</small></span><ArrowRight size={17} /></Link>
+            <Link href="/bookings"><CheckCircle2 size={20} /><span><b>Manage all bookings</b><small>Search, edit and confirm</small></span><ArrowRight size={17} /></Link>
           </div>
         </div>
       </section>
@@ -208,24 +244,22 @@ export default async function Home() {
   );
 }
 
-function Metric({
+function PulseMetric({
   label,
   value,
   icon: Icon,
   tone,
-  compact = false,
 }: {
   label: string;
   value: string | number;
   icon: typeof LogIn;
   tone: string;
-  compact?: boolean;
 }) {
   return (
-    <div className={`metric-card tone-${tone}`}>
-      <div className="metric-icon"><Icon size={20} /></div>
+    <div className={`pulse-card tone-${tone}`}>
+      <div className="metric-icon"><Icon size={19} /></div>
       <span>{label}</span>
-      <strong className={compact ? "metric-compact" : ""}>{value}</strong>
+      <strong>{value}</strong>
     </div>
   );
 }
@@ -239,7 +273,12 @@ function unitSummaryFromBooking(booking: DashboardBooking) {
   const codes =
     booking.booking_units?.map((item) => item.units?.code).filter((code): code is string => Boolean(code)) ?? [];
   if (codes.length === 5) return "Full Property";
-  return codes.join(", ") || `${formatDate(booking.checkin_date)} stay`;
+  const oneBedroom = codes.filter((code) => code.startsWith("1BH")).length;
+  const twoBedroom = codes.filter((code) => code.startsWith("2BH")).length;
+  return [
+    twoBedroom ? `2BH × ${twoBedroom}` : "",
+    oneBedroom ? `1BH × ${oneBedroom}` : "",
+  ].filter(Boolean).join(", ") || "No unit selected";
 }
 
 function EmptyState({ title, copy }: { title: string; copy: string }) {

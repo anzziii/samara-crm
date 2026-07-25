@@ -312,10 +312,10 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
             <div className="form-section-heading"><h3>2. Stay details</h3><p>Checkout day remains available for the next guest.</p></div>
             <div className="form-grid three booking-stay-grid">
               <Field label="Check-in" required className="booking-date-field"><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateStay("checkin", value)} /></Field>
-              <Field label="Nights" required><input type="number" min="1" max="90" value={form.nights} onChange={(e) => updateStay("nights", Number(e.target.value))} /></Field>
+              <Field label="Nights" required><input type="number" inputMode="numeric" min="1" max="90" value={form.nights} onChange={(e) => updateStay("nights", Number(e.target.value))} /></Field>
               <Field label="Check-out" required className="booking-date-field"><DateInput ariaLabel="Check-out date" required value={form.checkout} onChange={(value) => updateStay("checkout", value)} /></Field>
-              <Field label="Adults"><input type="number" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
-              <Field label="Children"><input type="number" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
+              <Field label="Adults"><input type="number" inputMode="numeric" min="0" value={form.adults} onChange={(e) => set("adults", Number(e.target.value))} /></Field>
+              <Field label="Children"><input type="number" inputMode="numeric" min="0" value={form.children} onChange={(e) => set("children", Number(e.target.value))} /></Field>
               <Field label="Total guests"><input readOnly value={guests} /></Field>
             </div>
           </section>
@@ -338,8 +338,8 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
           <section className="form-section">
             <div className="form-section-heading"><h3>4. Pricing & guest payments</h3><p>Enter the agreed total. Add rate or payment details only when they matter.</p></div>
             <div className="form-grid three booking-price-grid">
-              <Field label="Total amount" required><input type="number" min="0" value={form.total || ""} placeholder="0" onChange={(e) => updateTotal(e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
-              <Field label="Advance received"><input type="number" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
+              <Field label="Total amount" required><input type="number" inputMode="decimal" min="0" value={form.total || ""} placeholder="0" onChange={(e) => updateTotal(e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
+              <Field label="Advance received"><input type="number" inputMode="decimal" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
               <Field label="Breakfast">
                 <select value={form.breakfast} onChange={(e) => set("breakfast", e.target.value)}>
                   <option value="included">Included</option><option value="not_included">Not included</option>
@@ -352,7 +352,7 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
                       <option value="per_room">Per room</option><option value="per_person">Per guest</option>
                     </select>
                   </Field>
-                  <Field label={form.pricingType === "per_room" ? "Rate / room / night" : "Rate / guest / night"}><input type="number" min="0" value={form.rate} onChange={(e) => updateRate(Number(e.target.value))} /></Field>
+                  <Field label={form.pricingType === "per_room" ? "Rate / room / night" : "Rate / guest / night"}><input type="number" inputMode="decimal" min="0" value={form.rate} onChange={(e) => updateRate(Number(e.target.value))} /></Field>
                 </>
               )}
               {showPaymentDetails && (
@@ -394,8 +394,8 @@ export function BookingForm({ units, agents }: { units: Unit[]; agents: Agent[] 
                     </select>
                   </Field>
                   {!form.agentId && <Field label="New agent name"><input value={form.agentName} onChange={(e) => set("agentName", e.target.value)} placeholder="Exact agent name" /></Field>}
-                  <Field label="Commission fixed"><input type="number" min="0" value={form.commissionFixed} onChange={(e) => set("commissionFixed", Number(e.target.value))} /></Field>
-                  <Field label="Commission paid now"><input type="number" min="0" max={form.commissionFixed} value={form.commissionPaid} onChange={(e) => set("commissionPaid", Number(e.target.value))} /></Field>
+                  <Field label="Commission fixed"><input type="number" inputMode="decimal" min="0" value={form.commissionFixed} onChange={(e) => set("commissionFixed", Number(e.target.value))} /></Field>
+                  <Field label="Commission paid now"><input type="number" inputMode="decimal" min="0" max={form.commissionFixed} value={form.commissionPaid} onChange={(e) => set("commissionPaid", Number(e.target.value))} /></Field>
                 </>
               )}
             </div>

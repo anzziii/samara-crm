@@ -1,0 +1,362 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  BadgeIndianRupee,
+  BanknoteArrowDown,
+  CheckCircle2,
+  ChevronRight,
+  CircleDollarSign,
+  DoorOpen,
+  LoaderCircle,
+  LogOut,
+  ReceiptIndianRupee,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+import { getBrowserSupabase } from "@/lib/supabase/client";
+import { formatDate, formatINR } from "@/lib/domain";
+
+export type TodayOperationBooking = {
+  id: string;
+  reference: string;
+  guestName: string;
+  phone: string;
+  checkinDate: string;
+  checkoutDate: string;
+  status: string;
+  units: string;
+  guests: number;
+  agentId: string | null;
+  agentName: string | null;
+  guestBalance: number;
+  commissionBalance: number;
+  phase: "arrival" | "in_house" | "departure";
+};
+
+type AdjustmentDraft = {
+  booking: TodayOperationBooking;
+  direction: "adjustment" | "refund";
+  amount: string;
+  note: string;
+} | null;
+
+export function TodayOperations({
+  bookings,
+  canEdit,
+}: {
+  bookings: TodayOperationBooking[];
+  canEdit: boolean;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [adjustment, setAdjustment] = useState<AdjustmentDraft>(null);
+
+  async function changeStatus(booking: TodayOperationBooking, nextStatus: "checked_in" | "checked_out") {
+    const supabase = getBrowserSupabase();
+    if (!supabase || !canEdit) return;
+    setBusy(`${booking.id}:${nextStatus}`);
+    setError("");
+    setMessage("");
+    const { error: updateError } = await supabase.rpc("change_booking_status", {
+      p_booking_id: booking.id,
+      p_new_status: nextStatus,
+      p_reason: null,
+    });
+    setBusy("");
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setMessage(`${booking.guestName} ${nextStatus === "checked_in" ? "checked in" : "checked out"}.`);
+    router.refresh();
+  }
+
+  async function settleGuestBalance(booking: TodayOperationBooking) {
+    if (booking.guestBalance <= 0) return;
+    await recordTransaction({
+      booking,
+      amount: booking.guestBalance,
+      table: "guest_payment_transactions",
+      row: {
+        direction: "payment",
+        note: "Current guest balance received from Home",
+      },
+      success: `${booking.guestName}'s guest balance is cleared.`,
+      busyKey: "guest",
+    });
+  }
+
+  async function settleCommission(booking: TodayOperationBooking) {
+    if (!booking.agentId || booking.commissionBalance <= 0) return;
+    await recordTransaction({
+      booking,
+      amount: booking.commissionBalance,
+      table: "commission_payment_transactions",
+      row: {
+        agent_id: booking.agentId,
+        note: "Outstanding agent commission recorded from Home",
+      },
+      success: `${booking.agentName || "Agent"} commission is cleared.`,
+      busyKey: "commission",
+    });
+  }
+
+  async function saveAdjustment() {
+    if (!adjustment) return;
+    const amount = Number(adjustment.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError("Enter a valid refund or discount amount.");
+      return;
+    }
+    const draft = adjustment;
+    await recordTransaction({
+      booking: draft.booking,
+      amount,
+      table: "guest_payment_transactions",
+      row: {
+        direction: draft.direction,
+        note: draft.note.trim() || (draft.direction === "refund" ? "Refund recorded from Home" : "Discount recorded from Home"),
+      },
+      success: `${draft.direction === "refund" ? "Refund" : "Discount"} recorded for ${draft.booking.guestName}.`,
+      busyKey: "adjustment",
+    });
+    setAdjustment(null);
+  }
+
+  async function recordTransaction({
+    booking,
+    amount,
+    table,
+    row,
+    success,
+    busyKey,
+  }: {
+    booking: TodayOperationBooking;
+    amount: number;
+    table: "guest_payment_transactions" | "commission_payment_transactions";
+    row: Record<string, string>;
+    success: string;
+    busyKey: string;
+  }) {
+    const supabase = getBrowserSupabase();
+    if (!supabase || !canEdit) return;
+    setBusy(`${booking.id}:${busyKey}`);
+    setError("");
+    setMessage("");
+    const { data: userData } = await supabase.auth.getUser();
+    const { error: insertError } = await supabase.from(table).insert({
+      booking_id: booking.id,
+      amount,
+      payment_mode: "upi",
+      recorded_by: userData.user?.id,
+      ...row,
+    });
+    setBusy("");
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    setMessage(success);
+    router.refresh();
+  }
+
+  const sections: Array<{
+    phase: TodayOperationBooking["phase"];
+    eyebrow: string;
+    title: string;
+    empty: string;
+  }> = [
+    { phase: "arrival", eyebrow: "Arriving today", title: "Arrivals", empty: "No arrivals scheduled today." },
+    { phase: "in_house", eyebrow: "At the property", title: "In house", empty: "No continuing stays today." },
+    { phase: "departure", eyebrow: "Leaving today", title: "Departures", empty: "No departures scheduled today." },
+  ];
+
+  return (
+    <section className="today-operations" aria-labelledby="today-operations-title">
+      <div className="operations-heading">
+        <div>
+          <p className="eyebrow">Today at Samara</p>
+          <h3 id="today-operations-title">Property operations</h3>
+          <p>Complete today’s essential work without opening each booking.</p>
+        </div>
+        <Link href="/bookings" className="button button-secondary">All bookings <ChevronRight size={17} /></Link>
+      </div>
+
+      {message && <div className="notice notice-success operations-notice" role="status"><CheckCircle2 size={18} />{message}</div>}
+      {error && <div className="notice notice-error operations-notice" role="alert">{error}</div>}
+
+      <div className="operations-columns">
+        {sections.map((section) => {
+          const sectionBookings = bookings.filter((booking) => booking.phase === section.phase);
+          return (
+            <div className={`operation-lane operation-lane-${section.phase}`} key={section.phase}>
+              <div className="operation-lane-heading">
+                <div>
+                  <span>{section.eyebrow}</span>
+                  <h4>{section.title}</h4>
+                </div>
+                <strong>{sectionBookings.length}</strong>
+              </div>
+              <div className="operation-card-list">
+                {sectionBookings.map((booking) => (
+                  <article className="today-booking-card" key={booking.id}>
+                    <div className="today-booking-head">
+                      <div>
+                        <Link href={`/bookings/${booking.id}`}>{booking.guestName}</Link>
+                        <span>{booking.reference} · {booking.phone}</span>
+                      </div>
+                      <span className={`status-badge status-${booking.status}`}>{statusLabel(booking.status)}</span>
+                    </div>
+                    <div className="today-booking-stay">
+                      <span><DoorOpen size={15} /> {booking.units}</span>
+                      <span>{booking.guests} guest{booking.guests === 1 ? "" : "s"}</span>
+                    </div>
+                    <div className="today-booking-dates">
+                      <span>{formatDate(booking.checkinDate)}</span>
+                      <ChevronRight size={14} />
+                      <span>{formatDate(booking.checkoutDate)}</span>
+                    </div>
+                    {(booking.guestBalance > 0 || booking.commissionBalance > 0) && (
+                      <div className="today-money-flags">
+                        {booking.guestBalance > 0 && <span><ReceiptIndianRupee size={14} /> Guest due {formatINR(booking.guestBalance)}</span>}
+                        {booking.commissionBalance > 0 && <span><BadgeIndianRupee size={14} /> Agent due {formatINR(booking.commissionBalance)}</span>}
+                      </div>
+                    )}
+                    {canEdit && (
+                      <div className="today-action-grid">
+                        {booking.status === "confirmed" && (
+                          <ActionButton
+                            label="Check in"
+                            icon={CheckCircle2}
+                            primary
+                            busy={busy === `${booking.id}:checked_in`}
+                            disabled={Boolean(busy)}
+                            onClick={() => changeStatus(booking, "checked_in")}
+                          />
+                        )}
+                        {booking.status === "checked_in" && (
+                          <ActionButton
+                            label="Check out"
+                            icon={LogOut}
+                            primary
+                            busy={busy === `${booking.id}:checked_out`}
+                            disabled={Boolean(busy)}
+                            onClick={() => changeStatus(booking, "checked_out")}
+                          />
+                        )}
+                        {booking.guestBalance > 0 && (
+                          <ActionButton
+                            label={`Receive ${formatINR(booking.guestBalance)}`}
+                            icon={CircleDollarSign}
+                            busy={busy === `${booking.id}:guest`}
+                            disabled={Boolean(busy)}
+                            onClick={() => settleGuestBalance(booking)}
+                          />
+                        )}
+                        <ActionButton
+                          label="Refund / discount"
+                          icon={BanknoteArrowDown}
+                          disabled={Boolean(busy)}
+                          onClick={() => {
+                            setError("");
+                            setAdjustment({ booking, direction: "adjustment", amount: "", note: "" });
+                          }}
+                        />
+                        {booking.agentId && booking.commissionBalance > 0 && (
+                          <ActionButton
+                            label={`Pay agent ${formatINR(booking.commissionBalance)}`}
+                            icon={BadgeIndianRupee}
+                            busy={busy === `${booking.id}:commission`}
+                            disabled={Boolean(busy)}
+                            onClick={() => settleCommission(booking)}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </article>
+                ))}
+                {!sectionBookings.length && <div className="operation-empty">{section.empty}</div>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {adjustment && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={() => !busy && setAdjustment(null)}>
+          <section className="modal-card home-adjustment-modal" role="dialog" aria-modal="true" aria-labelledby="home-adjustment-title" onMouseDown={(event) => event.stopPropagation()}>
+            <button className="modal-close" type="button" onClick={() => setAdjustment(null)} disabled={Boolean(busy)} aria-label="Close">
+              <X size={20} />
+            </button>
+            <p className="eyebrow">Guest amount adjustment</p>
+            <h2 id="home-adjustment-title">{adjustment.booking.guestName}</h2>
+            <p className="muted">Both options reduce the remaining guest balance. A refund records money returned; a discount records money waived.</p>
+            <div className="form-grid">
+              <div className="field">
+                <label>Type</label>
+                <select value={adjustment.direction} onChange={(event) => setAdjustment({ ...adjustment, direction: event.target.value as "adjustment" | "refund" })}>
+                  <option value="adjustment">Discount</option>
+                  <option value="refund">Refund</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Amount</label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="1"
+                  value={adjustment.amount}
+                  onChange={(event) => setAdjustment({ ...adjustment, amount: event.target.value })}
+                  placeholder="0"
+                  autoFocus
+                />
+              </div>
+              <div className="field span-2">
+                <label>Note</label>
+                <input value={adjustment.note} onChange={(event) => setAdjustment({ ...adjustment, note: event.target.value })} placeholder="Optional reason" />
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button className="button button-secondary" type="button" onClick={() => setAdjustment(null)} disabled={Boolean(busy)}>Cancel</button>
+              <button className="button button-primary" type="button" onClick={saveAdjustment} disabled={Boolean(busy)}>
+                {busy.endsWith(":adjustment") ? <LoaderCircle className="spin" size={18} /> : <BanknoteArrowDown size={18} />}
+                Save {adjustment.direction === "refund" ? "refund" : "discount"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ActionButton({
+  label,
+  icon: Icon,
+  primary = false,
+  busy = false,
+  disabled = false,
+  onClick,
+}: {
+  label: string;
+  icon: typeof CheckCircle2;
+  primary?: boolean;
+  busy?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button className={`today-action${primary ? " primary" : ""}`} type="button" onClick={onClick} disabled={disabled}>
+      {busy ? <LoaderCircle className="spin" size={16} /> : <Icon size={16} />}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function statusLabel(status: string) {
+  return status.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
