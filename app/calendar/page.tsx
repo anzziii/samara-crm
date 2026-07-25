@@ -4,7 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { AvailabilityPngShare } from "@/components/AvailabilityPngShare";
 import { FitSheet } from "@/components/FitSheet";
 import { requireProfile } from "@/lib/auth";
-import { dailyCategoryTag, dateInTimeZone, toISODate, type BookingCategory } from "@/lib/domain";
+import { addDays, dailyCategoryTag, dateInTimeZone, toISODate, type BookingCategory } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,10 @@ export default async function CalendarPage({
   const end = new Date(year, month, 1);
   const endDate = toISODate(end);
   const daysInMonth = new Date(year, month, 0).getDate();
+  const shareLastDate = addDays(today, 30);
+  const shareEndExclusive = addDays(today, 31);
 
-  const [unitsResult, bookingsResult] = await Promise.all([
+  const [unitsResult, bookingsResult, shareBookingsResult] = await Promise.all([
     supabase.from("units").select("id, code, sort_order").eq("is_active", true).order("sort_order"),
     supabase
       .from("bookings")
@@ -33,9 +35,16 @@ export default async function CalendarPage({
       .lt("checkin_date", endDate)
       .gt("checkout_date", firstDate)
       .in("status", ["confirmed", "blocked", "checked_in"]),
+    supabase
+      .from("bookings")
+      .select("category, status, checkin_date, checkout_date, booking_units(unit_id)")
+      .lt("checkin_date", shareEndExclusive)
+      .gt("checkout_date", today)
+      .in("status", ["confirmed", "blocked", "checked_in"]),
   ]);
   const units = unitsResult.data ?? [];
   const bookings = bookingsResult.data ?? [];
+  const shareBookings = shareBookingsResult.data ?? [];
   const previous = new Date(year, month - 2, 1);
   const next = new Date(year, month, 1);
   const monthName = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
@@ -63,6 +72,31 @@ export default async function CalendarPage({
       }),
     };
   });
+  const shareRows = Array.from({ length: 31 }, (_, index) => {
+    const date = addDays(today, index);
+    const dayBookings = shareBookings.filter(
+      (booking) => booking.checkin_date <= date && booking.checkout_date > date,
+    );
+    const categories = dayBookings
+      .filter((booking) => booking.status !== "blocked")
+      .map((booking) => booking.category as BookingCategory);
+    return {
+      date,
+      day: date.slice(8, 10),
+      weekday: new Intl.DateTimeFormat("en", { weekday: "short" }).format(new Date(`${date}T00:00:00`)),
+      type: dailyCategoryTag(categories),
+      statuses: units.map((unit) => {
+        const booking = dayBookings.find((candidate) =>
+          candidate.booking_units?.some((join: { unit_id?: string }) => join.unit_id === unit.id),
+        );
+        return booking
+          ? booking.status === "blocked"
+            ? "Blocked" as const
+            : "Sold" as const
+          : "Available" as const;
+      }),
+    };
+  });
 
   return (
     <AppShell profile={profile}>
@@ -76,25 +110,15 @@ export default async function CalendarPage({
         <strong style={{ minWidth: 170, textAlign: "center", fontFamily: "var(--font-fraunces)", fontSize: "1.1rem" }}>{monthName}</strong>
         <Link className="icon-button" href={`/calendar?month=${monthKey(next)}`} aria-label="Next month"><ChevronRight size={19} /></Link>
         <div style={{ flex: 1 }} />
-        <AvailabilityPngShare
-          monthKey={monthParam}
-          monthName={monthName}
-          today={today}
-          units={units.map((unit) => unit.code)}
-          rows={rows.map((row) => ({
-            date: row.date,
-            day: row.day,
-            weekday: row.weekday,
-            type: row.type,
-            statuses: row.units.map(({ booking }) =>
-              booking
-                ? booking.status === "blocked"
-                  ? "Blocked" as const
-                  : "Sold" as const
-                : "Available" as const,
-            ),
-          }))}
-        />
+        {!shareBookingsResult.error && (
+          <AvailabilityPngShare
+            rangeKey={`${today}-to-${shareLastDate}`}
+            rangeLabel={availabilityRangeLabel(today, shareLastDate)}
+            today={today}
+            units={units.map((unit) => unit.code)}
+            rows={shareRows}
+          />
+        )}
         <Link href="/calendar/check" className="button button-secondary"><Search size={17} /> Quick check</Link>
       </div>
 
@@ -139,4 +163,15 @@ export default async function CalendarPage({
 
 function monthKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function availabilityRangeLabel(from: string, to: string) {
+  const format = (value: string) =>
+    new Intl.DateTimeFormat("en", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${value}T00:00:00Z`));
+  return `${format(from)} – ${format(to)}`;
 }

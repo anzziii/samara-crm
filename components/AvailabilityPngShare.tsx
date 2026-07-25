@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 type AvailabilityStatus = "Available" | "Sold" | "Blocked";
 
 type AvailabilityPngShareProps = {
-  monthKey: string;
-  monthName: string;
+  rangeKey: string;
+  rangeLabel: string;
   today: string;
   units: string[];
   rows: Array<{
@@ -36,28 +36,28 @@ const palette = {
 };
 
 export function AvailabilityPngShare({
-  monthKey,
-  monthName,
+  rangeKey,
+  rangeLabel,
   today,
   units,
   rows,
 }: AvailabilityPngShareProps) {
-  const [prepared, setPrepared] = useState<{ monthKey: string; file: File } | null>(null);
+  const [prepared, setPrepared] = useState<{ rangeKey: string; file: File } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const file = prepared?.monthKey === monthKey ? prepared.file : null;
+  const file = prepared?.rangeKey === rangeKey ? prepared.file : null;
 
   useEffect(() => {
     let cancelled = false;
 
-    void createAvailabilityPng({ monthName, today, units, rows })
+    void createAvailabilityPng({ rangeLabel, today, units, rows })
       .then((blob) => {
         if (cancelled) return;
         setPrepared({
-          monthKey,
+          rangeKey,
           file: new File(
             [blob],
-            `Samara-Availability-${monthKey}.png`,
+            `Samara-Availability-${rangeKey}.png`,
             { type: "image/png" },
           ),
         });
@@ -69,7 +69,7 @@ export function AvailabilityPngShare({
     return () => {
       cancelled = true;
     };
-  }, [monthKey, monthName, rows, today, units]);
+  }, [rangeKey, rangeLabel, rows, today, units]);
 
   async function shareOrDownload() {
     if (!file) return;
@@ -79,10 +79,10 @@ export function AvailabilityPngShare({
     try {
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] });
-        setMessage("Monthly availability image shared.");
+        setMessage("Next 31 days availability shared.");
       } else {
         downloadFile(file);
-        setMessage("Monthly availability PNG downloaded.");
+        setMessage("Next 31 days availability PNG downloaded.");
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -107,7 +107,7 @@ export function AvailabilityPngShare({
         {!file || busy
           ? <LoaderCircle className="spin" size={17} />
           : <ImageDown size={17} />}
-        Share month PNG
+        Share next 31 days
       </button>
       {message && <span className="availability-share-message" role="status">{message}</span>}
     </div>
@@ -115,15 +115,16 @@ export function AvailabilityPngShare({
 }
 
 async function createAvailabilityPng({
-  monthName,
+  rangeLabel,
   today,
   units,
   rows,
-}: Omit<AvailabilityPngShareProps, "monthKey">) {
+}: Omit<AvailabilityPngShareProps, "rangeKey">) {
   const width = 1600;
   const margin = 58;
   const headerHeight = 156;
   const tableHeaderHeight = 66;
+  const monthDividerHeight = 44;
   const rowHeight = 52;
   const footerHeight = 104;
   const dateWidth = 220;
@@ -131,7 +132,14 @@ async function createAvailabilityPng({
   const tableWidth = width - margin * 2;
   const unitWidth = (tableWidth - dateWidth - typeWidth) / Math.max(units.length, 1);
   const tableY = margin + headerHeight;
-  const height = tableY + tableHeaderHeight + rows.length * rowHeight + footerHeight + margin;
+  const monthCount = rows.reduce(
+    (count, row, index) =>
+      index === 0 || row.date.slice(0, 7) !== rows[index - 1].date.slice(0, 7)
+        ? count + 1
+        : count,
+    0,
+  );
+  const height = tableY + tableHeaderHeight + monthCount * monthDividerHeight + rows.length * rowHeight + footerHeight + margin;
   const generatedAt = new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -154,15 +162,37 @@ async function createAvailabilityPng({
     svgText("GUEST TYPE", width - margin - typeWidth / 2, tableY + 43, 21, palette.surface, 800, "middle"),
   ].join("");
 
-  const bodyRows = rows.map((row, rowIndex) => {
-    const y = tableY + tableHeaderHeight + rowIndex * rowHeight;
+  let bodyY = tableY + tableHeaderHeight;
+  let previousMonth = "";
+  let bodyRows = "";
+  rows.forEach((row, rowIndex) => {
+    const rowMonth = row.date.slice(0, 7);
+    if (rowMonth !== previousMonth) {
+      const dividerLabel = new Intl.DateTimeFormat("en", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${rowMonth}-01T00:00:00Z`));
+      bodyRows += [
+        `<rect x="${margin}" y="${bodyY}" width="${tableWidth}" height="${monthDividerHeight}" fill="#e4eee7"/>`,
+        svgText(dividerLabel.toUpperCase(), margin + 22, bodyY + 29, 18, palette.primaryDark, 800),
+      ].join("");
+      bodyY += monthDividerHeight;
+      previousMonth = rowMonth;
+    }
+
+    const y = bodyY;
     const rowFill = rowIndex % 2 === 0 ? palette.surface : "#fbfaf7";
     const isToday = row.date === today;
     const dateX = margin;
     const typeX = margin + dateWidth + unitWidth * units.length;
-    const dateLabel = `${row.day} ${monthName.split(" ")[0].slice(0, 3).toUpperCase()} · ${row.weekday.toUpperCase()}`;
+    const monthShort = new Intl.DateTimeFormat("en", {
+      month: "short",
+      timeZone: "UTC",
+    }).format(new Date(`${row.date}T00:00:00Z`));
+    const dateLabel = `${row.day} ${monthShort.toUpperCase()} · ${row.weekday.toUpperCase()}`;
 
-    return [
+    bodyRows += [
       `<rect x="${margin}" y="${y}" width="${tableWidth}" height="${rowHeight}" fill="${rowFill}"/>`,
       isToday
         ? `<rect x="${margin + 2}" y="${y + 2}" width="${tableWidth - 4}" height="${rowHeight - 4}" rx="6" fill="none" stroke="${palette.primary}" stroke-width="4"/>`
@@ -184,9 +214,10 @@ async function createAvailabilityPng({
         : svgText("—", typeX + typeWidth / 2, y + 33, 18, palette.muted, 600, "middle"),
       `<line x1="${margin}" y1="${y + rowHeight}" x2="${width - margin}" y2="${y + rowHeight}" stroke="${palette.border}" stroke-width="1"/>`,
     ].join("");
-  }).join("");
+    bodyY += rowHeight;
+  });
 
-  const tableBottom = tableY + tableHeaderHeight + rows.length * rowHeight;
+  const tableBottom = bodyY;
   const legendY = tableBottom + 58;
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
@@ -195,8 +226,8 @@ async function createAvailabilityPng({
     `<rect x="${margin}" y="${margin}" width="${tableWidth}" height="${headerHeight}" rx="22" fill="${palette.primaryDark}"/>`,
     `<rect x="${margin}" y="${margin + headerHeight - 22}" width="${tableWidth}" height="22" fill="${palette.primaryDark}"/>`,
     svgText("SAMARA", margin + 38, margin + 65, 46, palette.surface, 800),
-    svgText("MONTHLY AVAILABILITY", margin + 40, margin + 106, 18, "#cfe4d7", 800),
-    svgText(monthName, width - margin - 38, margin + 67, 38, palette.surface, 800, "end"),
+    svgText("NEXT 31 DAYS AVAILABILITY", margin + 40, margin + 106, 18, "#cfe4d7", 800),
+    svgText(rangeLabel, width - margin - 38, margin + 67, 34, palette.surface, 800, "end"),
     svgText(`Snapshot generated ${generatedAt} IST`, width - margin - 38, margin + 106, 17, "#cfe4d7", 600, "end"),
     `<rect x="${margin}" y="${tableY}" width="${tableWidth}" height="${tableHeaderHeight}" fill="${palette.primary}"/>`,
     headerCells,
