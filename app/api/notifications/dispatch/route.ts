@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     url: event.href,
     notificationId: event.id,
     icon: "/brand/app-icons/android-chrome-192x192.png",
-    badge: "/brand/favicons/favicon.svg",
+    badge: "/brand/png/transparent/monogram-s/white/monogram-s-white-128w.png",
   });
 
   const expiredEndpoints: string[] = [];

@@ -1,6 +1,6 @@
 {
-  "package": "Samara CRM Brand Asset Pack",
-  "source": "SAMARA WHITE.png",
+  "package": "Samara CRM Brand Asset Pack v2 \u2014 Forest App Icon",
+  "source": "SAMARA WHITE.png + approved forest S app icon",
   "palette": {
     "background": "#F6F2E9",
     "surface": "#FFFFFF",
@@ -10,298 +10,274 @@
     "text": "#1F1D1A",
     "text_secondary": "#69635B",
     "border": "#DED6C9",
-    "confirmed": "#2D6A46",
-    "pending": "#C2762C",
-    "cancelled_conflict": "#B43A3A",
-    "checked_in": "#315F8C",
-    "checked_out": "#6B6B68"
+    "app_icon_theme": "#173F2F"
   },
-  "fileCount": 201,
+  "fileCount": 199,
   "files": [
     {
       "path": "CODEX_INTEGRATION_PROMPT.md",
-      "bytes": 2209,
+      "bytes": 2199,
       "extension": "md"
     },
     {
       "path": "README.md",
-      "bytes": 2739,
+      "bytes": 1612,
       "extension": "md"
     },
     {
+      "path": "app-icons/android/mipmap-hdpi/ic_launcher.png",
+      "bytes": 7811,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 7811,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-mdpi/ic_launcher.png",
+      "bytes": 4052,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 4052,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 12394,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 12394,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 23910,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 23910,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 39085,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 39085,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/android/play-store-icon-512.png",
+      "bytes": 268193,
+      "extension": "png"
+    },
+    {
       "path": "app-icons/android-adaptive-background-432x432.png",
-      "bytes": 1174,
+      "bytes": 1719,
       "extension": "png"
     },
     {
       "path": "app-icons/android-adaptive-foreground-432x432.png",
-      "bytes": 6552,
+      "bytes": 142567,
       "extension": "png"
     },
     {
       "path": "app-icons/android-adaptive-icon.xml",
-      "bytes": 215,
+      "bytes": 268,
       "extension": "xml"
     },
     {
       "path": "app-icons/android-chrome-192x192.png",
-      "bytes": 6166,
+      "bytes": 39085,
       "extension": "png"
     },
     {
       "path": "app-icons/android-chrome-512x512.png",
-      "bytes": 16319,
+      "bytes": 268193,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-1024x1024.png",
-      "bytes": 32048,
+      "path": "app-icons/android-colors.xml",
+      "bytes": 121,
+      "extension": "xml"
+    },
+    {
+      "path": "app-icons/app-icon-forest-1024x1024.png",
+      "bytes": 1099871,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-128x128.png",
-      "bytes": 6700,
+      "path": "app-icons/app-icon-forest-1024x1024.webp",
+      "bytes": 92262,
+      "extension": "webp"
+    },
+    {
+      "path": "app-icons/app-icon-forest-128x128.png",
+      "bytes": 19821,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-180x180.png",
-      "bytes": 9474,
+      "path": "app-icons/app-icon-forest-180x180.png",
+      "bytes": 34863,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-192x192.png",
-      "bytes": 10263,
+      "path": "app-icons/app-icon-forest-192x192.png",
+      "bytes": 39085,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-256x256.png",
-      "bytes": 13676,
+      "path": "app-icons/app-icon-forest-192x192.webp",
+      "bytes": 6190,
+      "extension": "webp"
+    },
+    {
+      "path": "app-icons/app-icon-forest-256x256.png",
+      "bytes": 65546,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-512x512.png",
-      "bytes": 28461,
+      "path": "app-icons/app-icon-forest-512x512.png",
+      "bytes": 268193,
       "extension": "png"
     },
     {
-      "path": "app-icons/app-icon-cream-64x64.png",
-      "bytes": 3172,
+      "path": "app-icons/app-icon-forest-512x512.webp",
+      "bytes": 25182,
+      "extension": "webp"
+    },
+    {
+      "path": "app-icons/app-icon-forest-64x64.png",
+      "bytes": 6485,
       "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-cream.svg",
-      "bytes": 6304,
-      "extension": "svg"
-    },
-    {
-      "path": "app-icons/app-icon-dark-1024x1024.png",
-      "bytes": 33197,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark-128x128.png",
-      "bytes": 6666,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark-180x180.png",
-      "bytes": 9563,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark-192x192.png",
-      "bytes": 10291,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark-256x256.png",
-      "bytes": 13675,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark-512x512.png",
-      "bytes": 28121,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark-64x64.png",
-      "bytes": 3176,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-dark.svg",
-      "bytes": 6302,
-      "extension": "svg"
     },
     {
       "path": "app-icons/app-icon-maskable-1024x1024.png",
-      "bytes": 16499,
+      "bytes": 1099871,
       "extension": "png"
     },
     {
       "path": "app-icons/app-icon-maskable-192x192.png",
-      "bytes": 4983,
+      "bytes": 39085,
       "extension": "png"
     },
     {
       "path": "app-icons/app-icon-maskable-512x512.png",
-      "bytes": 13767,
+      "bytes": 268193,
       "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-maskable.svg",
-      "bytes": 6308,
-      "extension": "svg"
-    },
-    {
-      "path": "app-icons/app-icon-platform-1024x1024.png",
-      "bytes": 21377,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-platform-180x180.png",
-      "bytes": 5677,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-platform-192x192.png",
-      "bytes": 6166,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-platform-512x512.png",
-      "bytes": 16319,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-platform.svg",
-      "bytes": 6301,
-      "extension": "svg"
-    },
-    {
-      "path": "app-icons/app-icon-primary-1024x1024.png",
-      "bytes": 33232,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary-128x128.png",
-      "bytes": 6473,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary-180x180.png",
-      "bytes": 9135,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary-192x192.png",
-      "bytes": 9836,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary-256x256.png",
-      "bytes": 13152,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary-512x512.png",
-      "bytes": 27145,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary-64x64.png",
-      "bytes": 3091,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-primary.svg",
-      "bytes": 6308,
-      "extension": "svg"
-    },
-    {
-      "path": "app-icons/app-icon-white-1024x1024.png",
-      "bytes": 29869,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white-128x128.png",
-      "bytes": 5370,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white-180x180.png",
-      "bytes": 7751,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white-192x192.png",
-      "bytes": 8266,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white-256x256.png",
-      "bytes": 11138,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white-512x512.png",
-      "bytes": 23156,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white-64x64.png",
-      "bytes": 2539,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-icon-white.svg",
-      "bytes": 6304,
-      "extension": "svg"
-    },
-    {
-      "path": "app-icons/app-mark-adaptive.svg",
-      "bytes": 6236,
-      "extension": "svg"
-    },
-    {
-      "path": "app-icons/app-mark-primary-1024x1024.png",
-      "bytes": 20756,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-mark-primary-128x128.png",
-      "bytes": 4658,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-mark-primary-256x256.png",
-      "bytes": 9409,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-mark-primary-512x512.png",
-      "bytes": 19056,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-mark-primary-64x64.png",
-      "bytes": 2283,
-      "extension": "png"
-    },
-    {
-      "path": "app-icons/app-mark-primary.svg",
-      "bytes": 6231,
-      "extension": "svg"
     },
     {
       "path": "app-icons/app-store-icon-1024x1024.png",
-      "bytes": 21377,
+      "bytes": 1099871,
       "extension": "png"
     },
     {
       "path": "app-icons/apple-touch-icon.png",
-      "bytes": 5677,
+      "bytes": 34863,
       "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ios-marketing-1024x1024-1x.png",
+      "bytes": 1099871,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-20x20-1x.png",
+      "bytes": 1000,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-20x20-2x.png",
+      "bytes": 3049,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-29x29-1x.png",
+      "bytes": 1823,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-29x29-2x.png",
+      "bytes": 5531,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-40x40-1x.png",
+      "bytes": 3049,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-40x40-2x.png",
+      "bytes": 9225,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-76x76-1x.png",
+      "bytes": 8530,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-76x76-2x.png",
+      "bytes": 26269,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-ipad-83_5x83_5-2x.png",
+      "bytes": 30680,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-20x20-2x.png",
+      "bytes": 3049,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-20x20-3x.png",
+      "bytes": 5820,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-29x29-2x.png",
+      "bytes": 5531,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-29x29-3x.png",
+      "bytes": 10554,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-40x40-2x.png",
+      "bytes": 9225,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-40x40-3x.png",
+      "bytes": 17781,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-60x60-2x.png",
+      "bytes": 17781,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/AppIcon-iphone-60x60-3x.png",
+      "bytes": 34863,
+      "extension": "png"
+    },
+    {
+      "path": "app-icons/ios/AppIcon.appiconset/Contents.json",
+      "bytes": 2411,
+      "extension": "json"
     },
     {
       "path": "code/SamaraLogo.tsx",
@@ -310,12 +286,12 @@
     },
     {
       "path": "code/head-snippet.html",
-      "bytes": 347,
+      "bytes": 472,
       "extension": "html"
     },
     {
       "path": "code/manifest.webmanifest",
-      "bytes": 802,
+      "bytes": 850,
       "extension": "webmanifest"
     },
     {
@@ -340,48 +316,43 @@
     },
     {
       "path": "favicons/favicon-128x128.png",
-      "bytes": 6365,
+      "bytes": 19821,
       "extension": "png"
     },
     {
       "path": "favicons/favicon-16x16.png",
-      "bytes": 659,
+      "bytes": 703,
       "extension": "png"
     },
     {
       "path": "favicons/favicon-256x256.png",
-      "bytes": 7411,
+      "bytes": 65546,
       "extension": "png"
     },
     {
       "path": "favicons/favicon-32x32.png",
-      "bytes": 1352,
+      "bytes": 2116,
       "extension": "png"
     },
     {
       "path": "favicons/favicon-48x48.png",
-      "bytes": 2130,
+      "bytes": 4052,
       "extension": "png"
     },
     {
       "path": "favicons/favicon-64x64.png",
-      "bytes": 2939,
+      "bytes": 6485,
       "extension": "png"
     },
     {
       "path": "favicons/favicon-96x96.png",
-      "bytes": 4779,
+      "bytes": 12394,
       "extension": "png"
     },
     {
       "path": "favicons/favicon.ico",
-      "bytes": 20713,
+      "bytes": 102365,
       "extension": "ico"
-    },
-    {
-      "path": "favicons/favicon.svg",
-      "bytes": 6279,
-      "extension": "svg"
     },
     {
       "path": "png/transparent/logo-full/ink/logo-full-ink-1024w.png",
@@ -619,6 +590,11 @@
       "extension": "png"
     },
     {
+      "path": "preview/samara-forest-app-icon-sheet.png",
+      "bytes": 533245,
+      "extension": "png"
+    },
+    {
       "path": "source/SAMARA-WHITE-original.png",
       "bytes": 95290,
       "extension": "png"
@@ -626,6 +602,16 @@
     {
       "path": "source/SAMARA-logo-clean-transparent.png",
       "bytes": 58273,
+      "extension": "png"
+    },
+    {
+      "path": "source/app-icon-approved-visual-original.png",
+      "bytes": 1625435,
+      "extension": "png"
+    },
+    {
+      "path": "source/app-icon-platform-master-1024.png",
+      "bytes": 1099871,
       "extension": "png"
     },
     {

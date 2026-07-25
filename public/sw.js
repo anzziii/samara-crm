@@ -1,5 +1,5 @@
-const CACHE = "samara-static-v2";
-const STATIC_ASSETS = ["/brand/favicons/favicon.svg", "/brand/app-icons/android-chrome-192x192.png"];
+const CACHE = "samara-static-v3-forest-icon";
+const STATIC_ASSETS = ["/brand/favicons/favicon-32x32.png", "/brand/app-icons/android-chrome-192x192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(STATIC_ASSETS)));
@@ -29,7 +29,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(payload.title || "New Samara booking", {
       body: payload.body || "Open Samara CRM to view the booking.",
       icon: "/brand/app-icons/android-chrome-192x192.png",
-      badge: "/brand/app-icons/app-mark-primary-128x128.png",
+      badge: "/brand/png/transparent/monogram-s/white/monogram-s-white-128w.png",
       tag: payload.notificationId || "samara-new-booking",
       renotify: true,
       silent: false,

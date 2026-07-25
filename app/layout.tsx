@@ -34,7 +34,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/brand/favicons/favicon.ico", sizes: "any" },
-      { url: "/brand/favicons/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/favicons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
     apple: "/brand/app-icons/apple-touch-icon.png",
   },
@@ -57,7 +58,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#2D5A3D",
+  themeColor: "#173F2F",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

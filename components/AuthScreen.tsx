@@ -61,7 +61,7 @@ export function AuthScreen({ configured, denied = false, email }: AuthScreenProp
         <div className="auth-card">
           <img
             className="auth-mark"
-            src="/brand/app-icons/app-mark-primary.svg"
+            src="/brand/app-icons/app-icon-forest-128x128.png"
             alt=""
             aria-hidden="true"
           />
