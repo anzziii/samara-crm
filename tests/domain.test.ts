@@ -4,6 +4,7 @@ import {
   bookingReference,
   calculatePrice,
   commissionStatus,
+  dateInTimeZone,
   dailyCategoryTag,
   formatUnitSummary,
   formatUnitSummaryWithRooms,
@@ -23,6 +24,10 @@ test("checkout is exclusive for overlap checks", () => {
 
 test("nights are derived from dates", () => {
   assert.equal(nightsBetween("2026-08-01", "2026-08-04"), 3);
+});
+
+test("current calendar date follows the resort timezone", () => {
+  assert.equal(dateInTimeZone(new Date("2026-07-24T19:00:00Z")), "2026-07-25");
 });
 
 test("daily type catches family and bachelors mixing", () => {

@@ -53,6 +53,17 @@ export function toISODate(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+export function dateInTimeZone(date = new Date(), timeZone = "Asia/Kolkata") {
+  const parts = new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).formatToParts(date);
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
+
 export function addDays(isoDate: string, days: number) {
   const date = new Date(`${isoDate}T12:00:00`);
   date.setDate(date.getDate() + days);

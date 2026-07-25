@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { FitSheet } from "@/components/FitSheet";
 import { requireProfile } from "@/lib/auth";
-import { dailyCategoryTag, toISODate, type BookingCategory } from "@/lib/domain";
+import { dailyCategoryTag, dateInTimeZone, toISODate, type BookingCategory } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +14,10 @@ export default async function CalendarPage({
 }) {
   const { supabase, profile } = await requireProfile();
   const params = await searchParams;
-  const now = new Date();
+  const today = dateInTimeZone();
   const monthParam = typeof params.month === "string" && /^\d{4}-\d{2}$/.test(params.month)
     ? params.month
-    : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    : today.slice(0, 7);
   const [year, month] = monthParam.split("-").map(Number);
   const firstDate = `${monthParam}-01`;
   const end = new Date(year, month, 1);
@@ -39,8 +39,6 @@ export default async function CalendarPage({
   const next = new Date(year, month, 1);
   const monthName = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
   const monthShort = new Intl.DateTimeFormat("en", { month: "short" }).format(new Date(year, month - 1, 1));
-  const today = toISODate(new Date());
-
   const rows = Array.from({ length: daysInMonth }, (_, index) => {
     const date = `${monthParam}-${String(index + 1).padStart(2, "0")}`;
     const dayBookings = bookings.filter(
