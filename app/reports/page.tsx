@@ -82,11 +82,19 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <a className="button button-secondary" href="/api/exports/bookings"><Download size={17} /> CSV</a>
       </div>
       <form className="panel report-filter" method="get">
-        <label>From<input type="date" name="from" defaultValue={from} /></label>
-        <label>To<input type="date" name="to" defaultValue={to} /></label>
-        <button className="button button-primary" type="submit"><Filter size={16} /> Apply period</button>
-        {(from || to) && <Link className="button button-secondary" href="/reports">All time</Link>}
-        <span>{from || to ? `${from ? formatDate(from) : "Beginning"} – ${to ? formatDate(to) : "Today"}` : "All booking dates"}</span>
+        <div className="report-filter-fields">
+          <label>From<input type="date" name="from" defaultValue={from} /></label>
+          <label>To<input type="date" name="to" defaultValue={to} /></label>
+          <button className="button button-primary" type="submit"><Filter size={16} /> Apply period</button>
+          <Link
+            className={`button button-secondary report-all-button${!from && !to ? " is-active" : ""}`}
+            href="/reports"
+            aria-current={!from && !to ? "page" : undefined}
+          >
+            All
+          </Link>
+        </div>
+        <span className="report-filter-summary">{from || to ? `${from ? formatDate(from) : "Beginning"} – ${to ? formatDate(to) : "Today"}` : "Showing all booking dates"}</span>
       </form>
 
       <section className="money-hero report-hero">
@@ -114,7 +122,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <section className="panel">
           <div className="panel-heading"><div><p className="eyebrow">Check-in month</p><h3>Net income trend</h3></div></div>
           <div className="bar-chart">{trend.length ? trend.map(([month, value]) => (
-            <div className="bar-column" key={month}><span className="bar-value">{formatINR(value.net)}</span><div className="bar-track"><div className="bar-fill" style={{ height: `${Math.max(5, (Math.max(0, value.net) / maxNet) * 100)}%` }} /></div><strong>{month}</strong></div>
+            <div className="bar-column" key={month}><span className="bar-value">{formatINR(value.net)}</span><div className="bar-track"><div className="bar-fill" style={{ height: `${Math.max(5, (Math.max(0, value.net) / maxNet) * 100)}%` }} /></div><strong>{monthLabel(month)}</strong></div>
           )) : <p className="muted">No bookings in this period.</p>}</div>
         </section>
         <section className="panel">
@@ -145,3 +153,6 @@ function Rollup({ title, values }: { title: string; values: Array<[string, { cou
   return <div><p className="card-label">{title}</p>{values.map(([label, item]) => <div className="rollup-row" key={label}><span>{label.replaceAll("_", " ")} <small>({item.count})</small></span><b>{formatINR(item.value)}</b></div>)}</div>;
 }
 function isoDate(value?: string) { return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value)); }
+function monthLabel(month: string) {
+  return new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
+}
