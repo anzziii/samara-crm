@@ -199,7 +199,6 @@ export function BookingActions({
             <ConfirmationFileActions
               key={confirmation.url}
               confirmation={confirmation}
-              bookingReference={bookingReference}
               onMessage={(nextMessage) => setMessage(nextMessage)}
             />
           )}

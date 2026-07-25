@@ -6,11 +6,9 @@ import type { ConfirmationResult } from "@/lib/confirmation-client";
 
 export function ConfirmationFileActions({
   confirmation,
-  bookingReference,
   onMessage,
 }: {
   confirmation: ConfirmationResult;
-  bookingReference: string;
   onMessage?: (message: string, isError?: boolean) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
@@ -64,10 +62,7 @@ export function ConfirmationFileActions({
       return;
     }
 
-    const shareData: ShareData = {
-      title: `${bookingReference} booking confirmation`,
-      files: [file],
-    };
+    const shareData: ShareData = { files: [file] };
     const canShareFile = Boolean(navigator.share)
       && typeof navigator.canShare === "function"
       && navigator.canShare(shareData);

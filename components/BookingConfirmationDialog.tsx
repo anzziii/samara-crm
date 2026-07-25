@@ -71,7 +71,6 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
               <ConfirmationFileActions
                 key={confirmation.url}
                 confirmation={confirmation}
-                bookingReference={booking.reference}
                 onMessage={(message, isError) => isError ? setError(message) : undefined}
               />
             </div>
