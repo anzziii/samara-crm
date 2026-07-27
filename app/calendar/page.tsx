@@ -134,7 +134,7 @@ export default async function CalendarPage({
               <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} key={`${row.date}-date`}>
                 <time className="calendar-date" dateTime={row.date} title={row.fullDate} aria-current={isToday ? "date" : undefined}>
                   <strong>{row.day}</strong>
-                  <span><b>{row.monthShort}</b><small>{row.weekday}</small></span>
+                  <span><b>{row.weekday}</b><small>{row.monthShort}</small></span>
                   {isToday && <em className="today-badge">Today</em>}
                 </time>
               </div>,
