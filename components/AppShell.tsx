@@ -252,7 +252,7 @@ export function AppShell({ children, profile }: AppShellProps) {
               New booking
             </Link>
             <div className="account-wrap">
-              <button className="account-button" onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-haspopup="menu">
+              <button className="account-button" onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-haspopup="menu" aria-label="Open account menu">
                 <CircleUserRound size={24} />
                 <span>
                   <strong>{profile.full_name || profile.email.split("@")[0]}</strong>

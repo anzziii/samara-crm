@@ -582,11 +582,18 @@ function Field({ label, required, children, className = "" }: { label: string; r
     (child) => isValidElement(child) && typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type),
   );
   const controlId = isValidElement<{ id?: string }>(control) ? control.props.id || generatedId : "";
-  const labelledChildren = Children.map(children, (child) =>
-    child === control && isValidElement<{ id?: string }>(child)
-      ? cloneElement(child, { id: controlId })
-      : child,
-  );
+  let controlAssigned = false;
+  const labelledChildren = Children.map(children, (child) => {
+    const isNativeControl =
+      isValidElement<{ id?: string }>(child)
+      && typeof child.type === "string"
+      && ["input", "select", "textarea"].includes(child.type);
+    if (!controlAssigned && isNativeControl) {
+      controlAssigned = true;
+      return cloneElement(child, { id: child.props.id || controlId });
+    }
+    return child;
+  });
   return (
     <div className={`field ${className}`}>
       {controlId
