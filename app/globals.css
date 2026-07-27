@@ -2095,8 +2095,10 @@ textarea:focus-visible {
 
 .calendar-cell.date.today-date {
   position: relative;
-  background: #e6f2e9;
-  box-shadow: inset 4px 0 0 var(--samara-primary);
+  background: linear-gradient(90deg, #edf5ef 0%, #f6f9f6 100%);
+  box-shadow:
+    inset 3px 0 0 var(--samara-primary),
+    inset 0 0 0 1px rgba(38, 96, 63, 0.14);
 }
 
 .calendar-date {
@@ -2116,25 +2118,21 @@ textarea:focus-visible {
 }
 
 .today-date .calendar-date > strong {
-  min-width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--samara-primary);
-  color: #fff;
+  color: var(--samara-primary);
+  font-weight: 750;
 }
 
 .today-badge {
   margin-left: auto;
-  padding: 4px 7px;
+  padding: 3px 6px;
+  border: 1px solid rgba(38, 96, 63, 0.24);
   border-radius: 999px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.72);
   color: var(--samara-primary);
-  font-size: 0.56rem;
+  font-size: 0.5rem;
   font-style: normal;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
