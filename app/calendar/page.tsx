@@ -102,24 +102,27 @@ export default async function CalendarPage({
     <AppShell profile={profile}>
       <div className="page-heading">
         <div><p className="eyebrow">Live inventory</p><h2>Availability calendar</h2><p className="muted">Checkout day is immediately available for the next arrival.</p></div>
-        <Link className="button button-primary" href="/bookings/new">New booking</Link>
+        <Link className="button button-primary mobile-redundant-action" href="/bookings/new">New booking</Link>
       </div>
 
-      <div className="toolbar">
-        <Link className="icon-button" href={`/calendar?month=${monthKey(previous)}`} aria-label="Previous month"><ChevronLeft size={19} /></Link>
-        <strong style={{ minWidth: 170, textAlign: "center", fontFamily: "var(--font-fraunces)", fontSize: "1.1rem" }}>{monthName}</strong>
-        <Link className="icon-button" href={`/calendar?month=${monthKey(next)}`} aria-label="Next month"><ChevronRight size={19} /></Link>
-        <div style={{ flex: 1 }} />
-        {!shareBookingsResult.error && (
-          <AvailabilityPngShare
-            rangeKey={`${today}-to-${shareLastDate}`}
-            rangeLabel={availabilityRangeLabel(today, shareLastDate)}
-            today={today}
-            units={units.map((unit) => unit.code)}
-            rows={shareRows}
-          />
-        )}
-        <Link href="/calendar/check" className="button button-secondary"><Search size={17} /> Quick check</Link>
+      <div className="toolbar calendar-toolbar">
+        <div className="calendar-month-controls">
+          <Link className="icon-button" href={`/calendar?month=${monthKey(previous)}`} aria-label="Previous month"><ChevronLeft size={19} /></Link>
+          <strong>{monthName}</strong>
+          <Link className="icon-button" href={`/calendar?month=${monthKey(next)}`} aria-label="Next month"><ChevronRight size={19} /></Link>
+        </div>
+        <div className="calendar-toolbar-actions">
+          {!shareBookingsResult.error && (
+            <AvailabilityPngShare
+              rangeKey={`${today}-to-${shareLastDate}`}
+              rangeLabel={availabilityRangeLabel(today, shareLastDate)}
+              today={today}
+              units={units.map((unit) => unit.code)}
+              rows={shareRows}
+            />
+          )}
+          <Link href="/calendar/check" className="button button-secondary"><Search size={17} /> Quick check</Link>
+        </div>
       </div>
 
       <FitSheet label={`${monthName} availability sheet`}>

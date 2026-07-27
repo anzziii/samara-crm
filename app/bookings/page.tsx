@@ -92,7 +92,7 @@ export default async function BookingsPage({
           <p className="muted">Every stay, payment balance and status in one place.</p>
         </div>
         {profile.role !== "owner_viewer" && (
-          <Link href="/bookings/new" className="button button-primary"><Plus size={18} /><span>New booking</span></Link>
+          <Link href="/bookings/new" className="button button-primary mobile-redundant-action"><Plus size={18} /><span>New booking</span></Link>
         )}
       </div>
 

@@ -1327,6 +1327,24 @@ textarea:focus-visible {
   background: #fff;
 }
 
+.calendar-toolbar {
+  justify-content: space-between;
+}
+
+.calendar-month-controls,
+.calendar-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.calendar-month-controls strong {
+  min-width: 170px;
+  text-align: center;
+  font-family: var(--font-fraunces), Fraunces, Georgia, serif;
+  font-size: 1.1rem;
+}
+
 .search-field {
   min-width: 240px;
   min-height: 42px;
@@ -2410,7 +2428,30 @@ textarea:focus-visible {
 
   .topbar {
     min-height: 64px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 10px;
     padding: 10px 14px;
+  }
+
+  .topbar > div:nth-child(2) {
+    min-width: 0;
+  }
+
+  .topbar-title {
+    overflow: hidden;
+    font-size: 1.18rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .mobile-live-sync {
+    gap: 6px;
+    padding-inline: 7px;
   }
 
   .topbar .icon-button,
@@ -2432,9 +2473,7 @@ textarea:focus-visible {
   }
 
   .mobile-dashboard-action {
-    display: inline-flex;
-    min-width: 44px;
-    padding: 0 12px;
+    display: none;
   }
 
   .money-hero {
@@ -2487,6 +2526,11 @@ textarea:focus-visible {
 
   .operations-heading {
     align-items: flex-start;
+    gap: 10px;
+  }
+
+  .operations-heading h3 {
+    font-size: 1.35rem;
   }
 
   .operations-heading p:last-child {
@@ -2531,6 +2575,14 @@ textarea:focus-visible {
     margin-bottom: 18px;
   }
 
+  .page-heading > div {
+    min-width: 0;
+  }
+
+  .mobile-redundant-action {
+    display: none !important;
+  }
+
   .page-heading .button span {
     display: inline;
   }
@@ -2555,6 +2607,37 @@ textarea:focus-visible {
   .toolbar {
     gap: 8px;
     padding: 10px;
+  }
+
+  .calendar-toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-month-controls {
+    justify-content: space-between;
+  }
+
+  .calendar-month-controls strong {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .calendar-toolbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .calendar-toolbar-actions .availability-share-action,
+  .calendar-toolbar-actions .button {
+    width: 100%;
+  }
+
+  .calendar-toolbar-actions .button {
+    justify-content: center;
+    padding-inline: 9px;
+    font-size: 0.72rem;
   }
 
   .toolbar .search-field {
