@@ -216,18 +216,14 @@ export function BookingEditForm({
 
 function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   const generatedId = useId();
-  const control = Children.toArray(children).find(
+  const childArray = Children.toArray(children);
+  const controlIndex = childArray.findIndex(
     (child) => isValidElement(child) && typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type),
   );
+  const control = childArray[controlIndex];
   const controlId = isValidElement<{ id?: string }>(control) ? control.props.id || generatedId : "";
-  let controlAssigned = false;
-  const labelledChildren = Children.map(children, (child) => {
-    const isNativeControl =
-      isValidElement<{ id?: string }>(child)
-      && typeof child.type === "string"
-      && ["input", "select", "textarea"].includes(child.type);
-    if (!controlAssigned && isNativeControl) {
-      controlAssigned = true;
+  const labelledChildren = childArray.map((child, index) => {
+    if (index === controlIndex && isValidElement<{ id?: string }>(child)) {
       return cloneElement(child, { id: child.props.id || controlId });
     }
     return child;
