@@ -477,6 +477,27 @@ textarea:focus-visible {
   }
 }
 
+.new-booking-page-enter {
+  transform-origin: 50% calc(100vh - 84px);
+  animation: new-booking-page-enter 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes new-booking-page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .topbar {
   position: sticky;
   top: 0;

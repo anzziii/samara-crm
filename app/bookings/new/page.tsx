@@ -20,11 +20,13 @@ export default async function NewBookingPage({
   ]);
   return (
     <AppShell profile={profile}>
-      <BookingForm
-        units={unitsResult.data ?? []}
-        agents={agentsResult.data ?? []}
-        initial={{ checkin, checkout, unit }}
-      />
+      <div className="new-booking-page-enter">
+        <BookingForm
+          units={unitsResult.data ?? []}
+          agents={agentsResult.data ?? []}
+          initial={{ checkin, checkout, unit }}
+        />
+      </div>
     </AppShell>
   );
 }
