@@ -351,15 +351,16 @@ export function TodayOperations({
             <p className="muted">Both options reduce the remaining guest balance. A refund records money returned; a discount records money waived.</p>
             <div className="form-grid">
               <div className="field">
-                <label>Type</label>
-                <select value={adjustment.direction} onChange={(event) => setAdjustment({ ...adjustment, direction: event.target.value as "adjustment" | "refund" })}>
+                <label htmlFor="home-adjustment-type">Type</label>
+                <select id="home-adjustment-type" value={adjustment.direction} onChange={(event) => setAdjustment({ ...adjustment, direction: event.target.value as "adjustment" | "refund" })}>
                   <option value="adjustment">Discount</option>
                   <option value="refund">Refund</option>
                 </select>
               </div>
               <div className="field">
-                <label>Amount</label>
+                <label htmlFor="home-adjustment-amount">Amount</label>
                 <input
+                  id="home-adjustment-amount"
                   type="number"
                   inputMode="decimal"
                   min="1"
@@ -370,8 +371,8 @@ export function TodayOperations({
                 />
               </div>
               <div className="field span-2">
-                <label>Note</label>
-                <input value={adjustment.note} onChange={(event) => setAdjustment({ ...adjustment, note: event.target.value })} placeholder="Optional reason" />
+                <label htmlFor="home-adjustment-note">Note</label>
+                <input id="home-adjustment-note" value={adjustment.note} onChange={(event) => setAdjustment({ ...adjustment, note: event.target.value })} placeholder="Optional reason" />
               </div>
             </div>
             <div className="modal-actions">

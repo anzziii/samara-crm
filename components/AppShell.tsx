@@ -90,6 +90,30 @@ export function AppShell({ children, profile }: AppShellProps) {
   }, [isOwner, profile.role, router]);
 
   useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const routes = ["/", "/calendar", "/bookings"];
+    if (isOwner) routes.push("/reports");
+    void navigator.serviceWorker.ready.then((registration) => {
+      registration.active?.postMessage({
+        type: "CACHE_PRIVATE_ROUTES",
+        userId: profile.id,
+        routes,
+      });
+    });
+  }, [isOwner, profile.id]);
+
+  useEffect(() => {
+    if (!mobileMenu && !accountOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileMenu(false);
+      setAccountOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [accountOpen, mobileMenu]);
+
+  useEffect(() => {
     const supabase = getBrowserSupabase();
     if (!supabase) return;
 
@@ -228,7 +252,7 @@ export function AppShell({ children, profile }: AppShellProps) {
               New booking
             </Link>
             <div className="account-wrap">
-              <button className="account-button" onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen}>
+              <button className="account-button" onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-haspopup="menu">
                 <CircleUserRound size={24} />
                 <span>
                   <strong>{profile.full_name || profile.email.split("@")[0]}</strong>
@@ -237,9 +261,15 @@ export function AppShell({ children, profile }: AppShellProps) {
                 <ChevronDown size={16} />
               </button>
               {accountOpen && (
-                <div className="account-menu">
-                  <p>{profile.email}</p>
-                  <a href="/auth/signout">Sign out</a>
+                <div className="account-menu" role="menu">
+                  <p role="presentation">{profile.email}</p>
+                  <a
+                    href="/auth/signout"
+                    role="menuitem"
+                    onClick={() => navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_CACHE" })}
+                  >
+                    Sign out
+                  </a>
                 </div>
               )}
             </div>
@@ -270,7 +300,13 @@ export function AppShell({ children, profile }: AppShellProps) {
 
       {mobileMenu && (
         <div className="mobile-drawer-backdrop" onClick={() => setMobileMenu(false)}>
-          <aside className="mobile-drawer" onClick={(event) => event.stopPropagation()}>
+          <aside
+            className="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="mobile-drawer-head">
               <img src="/brand/svg/color-variants/logo-wordmark-primary.svg" alt="Samara" />
               <button className="icon-button" onClick={() => setMobileMenu(false)} aria-label="Close menu">

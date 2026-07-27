@@ -74,10 +74,10 @@ export function AdminConsole({ users }: { users: ApprovedUser[] }) {
         <p className="card-label">Role-based access</p>
         <h3>Approved Google accounts</h3>
         <p className="muted">Adding an email permits its next Google sign-in. Suspending access takes effect immediately.</p>
-        <form className="form-grid three" onSubmit={addUser}>
-          <div className="field"><label>Email *</label><input type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>
-          <div className="field"><label>Display name</label><input value={form.display_name} onChange={(event) => setForm({ ...form, display_name: event.target.value })} /></div>
-          <div className="field"><label>Role</label><select value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as ApprovedUser["role"] })}><option value="booking_staff">Booking staff</option><option value="owner_viewer">Owner viewer</option><option value="owner_admin">Owner / admin</option></select></div>
+        <form className="form-grid three" aria-busy={busy === "user"} onSubmit={addUser}>
+          <div className="field"><label htmlFor="admin-user-email">Email *</label><input id="admin-user-email" type="email" required autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>
+          <div className="field"><label htmlFor="admin-user-name">Display name</label><input id="admin-user-name" autoComplete="name" value={form.display_name} onChange={(event) => setForm({ ...form, display_name: event.target.value })} /></div>
+          <div className="field"><label htmlFor="admin-user-role">Role</label><select id="admin-user-role" value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as ApprovedUser["role"] })}><option value="booking_staff">Booking staff</option><option value="owner_viewer">Owner viewer</option><option value="owner_admin">Owner / admin</option></select></div>
           <div className="field"><button className="button button-primary" disabled={Boolean(busy)}>{busy === "user" ? <LoaderCircle className="spin" size={17} /> : <Plus size={17} />} Add or update user</button></div>
         </form>
         <div className="data-table-wrap compact-table">
@@ -91,13 +91,13 @@ export function AdminConsole({ users }: { users: ApprovedUser[] }) {
         <p className="card-label">Privacy-safe sharing</p>
         <h3>Public availability link</h3>
         <p className="muted">The public view exposes only dates, unit codes, sold/blocked/available status, and daily guest type. It never exposes guest or payment data.</p>
-        <form className="form-grid" onSubmit={createAvailabilityLink}>
-          <div className="field"><label>Link name</label><input value={linkName} onChange={(event) => setLinkName(event.target.value)} /></div>
+        <form className="form-grid" aria-busy={busy === "link"} onSubmit={createAvailabilityLink}>
+          <div className="field"><label htmlFor="availability-link-name">Link name</label><input id="availability-link-name" value={linkName} onChange={(event) => setLinkName(event.target.value)} /></div>
           <div className="field"><button className="button button-secondary" disabled={Boolean(busy)}>{busy === "link" ? <LoaderCircle className="spin" size={17} /> : <KeyRound size={17} />} Create secure link</button></div>
         </form>
         {newLink && <div className="copy-field"><input readOnly value={newLink} /><button className="button button-primary" onClick={() => navigator.clipboard.writeText(newLink)}><Copy size={17} /> Copy</button></div>}
       </section>
-      {message && <div className="notice notice-warning">{message}</div>}
+      {message && <div className="notice notice-warning" role="status" aria-live="polite">{message}</div>}
     </div>
   );
 }

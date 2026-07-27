@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#1f5a3d" />
+    <title>Samara CRM — Offline</title>
+    <style>
+      :root { color-scheme: light; font-family: Arial, sans-serif; background: #f5f0e6; color: #171512; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+      main { width: min(100%, 520px); padding: 32px; border: 1px solid #d9d0c1; border-radius: 22px; background: #fffdf9; box-shadow: 0 18px 50px rgba(31, 54, 40, .1); }
+      img { width: 64px; height: 64px; border-radius: 16px; }
+      h1 { margin: 24px 0 10px; font: 700 2rem/1.1 Georgia, serif; }
+      p { margin: 0; color: #5f5a53; font-size: 1rem; line-height: 1.55; }
+      button { width: 100%; min-height: 48px; margin-top: 26px; border: 0; border-radius: 12px; background: #1f5a3d; color: white; font: 700 1rem Arial, sans-serif; cursor: pointer; }
+      button:focus-visible { outline: 3px solid #7da3c4; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/brand/app-icons/android-chrome-192x192.png" alt="" />
+      <h1>This page isn’t saved yet</h1>
+      <p>Samara CRM is offline. Previously opened Home, Calendar, Bookings, Owner reports, and booking records remain available. Reconnect to open this page or make changes.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

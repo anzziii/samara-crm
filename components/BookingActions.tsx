@@ -233,8 +233,8 @@ export function BookingActions({
           </p>
           <div className="form-grid three">
             <div className="field">
-              <label>Amount</label>
-              <input type="number" inputMode="decimal" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus />
+              <label htmlFor="ledger-amount">Amount</label>
+              <input id="ledger-amount" type="number" inputMode="decimal" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus />
               {!commissionOpen && payment.direction === "payment" && guestBalance > 0 && (
                 <button className="amount-quick-fill" type="button" onClick={() => setPayment({ ...payment, amount: String(guestBalance) })}>
                   Receive current balance · {formatINR(guestBalance)}
@@ -246,9 +246,9 @@ export function BookingActions({
                 </button>
               )}
             </div>
-            {!commissionOpen && <div className="field"><label>Direction</label><select value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}><option value="payment">Payment</option><option value="refund">Refund</option><option value="adjustment">Discount</option></select></div>}
-            <div className="field"><label>Mode</label><select value={payment.mode} onChange={(event) => setPayment({ ...payment, mode: event.target.value })}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
-            <div className="field"><label>Note / reference</label><input value={payment.note} onChange={(event) => setPayment({ ...payment, note: event.target.value })} placeholder="Optional" /></div>
+            {!commissionOpen && <div className="field"><label htmlFor="ledger-direction">Direction</label><select id="ledger-direction" value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}><option value="payment">Payment</option><option value="refund">Refund</option><option value="adjustment">Discount</option></select></div>}
+            <div className="field"><label htmlFor="ledger-mode">Mode</label><select id="ledger-mode" value={payment.mode} onChange={(event) => setPayment({ ...payment, mode: event.target.value })}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
+            <div className="field"><label htmlFor="ledger-note">Note / reference</label><input id="ledger-note" value={payment.note} onChange={(event) => setPayment({ ...payment, note: event.target.value })} placeholder="Optional" /></div>
           </div>
           <div className="form-actions">
             <button className="button button-secondary" onClick={() => { setPaymentOpen(false); setCommissionOpen(false); }}>Close</button>
@@ -257,7 +257,11 @@ export function BookingActions({
         </div>
       )}
       {message && (
-        <div className={message.toLowerCase().includes("failed") || message.toLowerCase().includes("too long") ? "notice notice-error" : "notice notice-success"} style={{ marginTop: 12 }}>
+        <div
+          className={message.toLowerCase().includes("failed") || message.toLowerCase().includes("too long") ? "notice notice-error" : "notice notice-success"}
+          role={message.toLowerCase().includes("failed") || message.toLowerCase().includes("too long") ? "alert" : "status"}
+          style={{ marginTop: 12 }}
+        >
           <strong>{message}</strong>
           {confirmation && (
             <ConfirmationFileActions

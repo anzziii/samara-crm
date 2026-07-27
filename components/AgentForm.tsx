@@ -42,14 +42,14 @@ export function AgentForm({ onCancel, onSaved }: AgentFormProps = {}) {
   }
 
   return (
-    <form className="content-card" onSubmit={submit}>
+    <form className="content-card" aria-busy={busy} onSubmit={submit}>
       <div className="form-grid">
-        <div className="field"><label htmlFor="agent-name">Agent name *</label><input id="agent-name" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} autoFocus /></div>
-        <div className="field"><label htmlFor="agent-phone">Phone</label><input id="agent-phone" inputMode="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></div>
-        <div className="field"><label htmlFor="agent-email">Email</label><input id="agent-email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>
+        <div className="field"><label htmlFor="agent-name">Agent name *</label><input id="agent-name" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} autoComplete="name" autoFocus /></div>
+        <div className="field"><label htmlFor="agent-phone">Phone</label><input id="agent-phone" inputMode="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} autoComplete="tel" /></div>
+        <div className="field"><label htmlFor="agent-email">Email</label><input id="agent-email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} autoComplete="email" /></div>
         <div className="field span-2"><label htmlFor="agent-notes">Notes</label><textarea id="agent-notes" rows={4} value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></div>
       </div>
-      {error && <div className="notice notice-error">{error}</div>}
+      {error && <div className="notice notice-error" role="alert">{error}</div>}
       <div className="form-actions">
         <button type="button" className="button button-secondary" onClick={() => onCancel ? onCancel() : router.back()}>Cancel</button>
         <button className="button button-primary" disabled={busy}>{busy ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />} Save agent</button>

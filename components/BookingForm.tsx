@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, Check, ChevronLeft, FileDown, Plus, RotateCcw, Save } from "lucide-react";
@@ -381,13 +381,13 @@ export function BookingForm({
       )}
 
       <div className="detail-grid booking-entry-layout">
-        <form className="form-card booking-form" onSubmit={(event) => { event.preventDefault(); submit(false); }}>
+        <form className="form-card booking-form" aria-busy={submitting} onSubmit={(event) => { event.preventDefault(); submit(false); }}>
           <section className="form-section">
             <div className="form-section-heading"><h3>1. Guest details</h3><p>Required identity and contact information.</p></div>
             <div className="form-grid">
-              <Field label="Guest name" required><input value={form.guestName} onChange={(e) => set("guestName", e.target.value)} placeholder="Full name" /></Field>
-              <Field label="Phone" required><input value={form.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" placeholder="+91…" /></Field>
-              <Field label="City"><input value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Optional" /></Field>
+              <Field label="Guest name" required><input value={form.guestName} onChange={(e) => set("guestName", e.target.value)} autoComplete="name" placeholder="Full name" /></Field>
+              <Field label="Phone" required><input value={form.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="+91…" /></Field>
+              <Field label="City"><input value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" placeholder="Optional" /></Field>
               <Field label="Guest category" required>
                 <select value={form.category} onChange={(e) => set("category", e.target.value)}>
                   <option value="family">Family</option><option value="bachelors">Bachelors</option>
@@ -577,7 +577,24 @@ function validIsoDate(value?: string) {
 }
 
 function Field({ label, required, children, className = "" }: { label: string; required?: boolean; children: React.ReactNode; className?: string }) {
-  return <div className={`field ${className}`}><label>{label}{required ? " *" : ""}</label>{children}</div>;
+  const generatedId = useId();
+  const control = Children.toArray(children).find(
+    (child) => isValidElement(child) && typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type),
+  );
+  const controlId = isValidElement<{ id?: string }>(control) ? control.props.id || generatedId : "";
+  const labelledChildren = Children.map(children, (child) =>
+    child === control && isValidElement<{ id?: string }>(child)
+      ? cloneElement(child, { id: controlId })
+      : child,
+  );
+  return (
+    <div className={`field ${className}`}>
+      {controlId
+        ? <label htmlFor={controlId}>{label}{required ? " *" : ""}</label>
+        : <span className="field-label">{label}{required ? " *" : ""}</span>}
+      {labelledChildren}
+    </div>
+  );
 }
 
 function Detail({ label, value }: { label: string; value: string }) {

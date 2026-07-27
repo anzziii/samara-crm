@@ -34,8 +34,8 @@ export default async function QuickAvailabilityPage({
     <AppShell profile={profile}>
       <div className="page-heading"><div><p className="eyebrow">Fast date check</p><h2>Quick availability</h2><p className="muted">{formatDate(checkin)} to {formatDate(checkout)}</p></div><Link href="/calendar" className="button button-secondary">Full calendar</Link></div>
       <form className="toolbar">
-        <div className="field"><label>Check-in</label><input type="date" name="checkin" defaultValue={checkin} /></div>
-        <div className="field"><label>Check-out</label><input type="date" name="checkout" defaultValue={checkout} /></div>
+        <div className="field"><label htmlFor="quick-checkin">Check-in</label><input id="quick-checkin" type="date" name="checkin" defaultValue={checkin} /></div>
+        <div className="field"><label htmlFor="quick-checkout">Check-out</label><input id="quick-checkout" type="date" name="checkout" defaultValue={checkout} /></div>
         <button className="button button-primary">Check dates</button>
       </form>
       <div className="card-grid">

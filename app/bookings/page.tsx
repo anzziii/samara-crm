@@ -166,7 +166,7 @@ export default async function BookingsPage({
           </table>
         </div>
       </FitSheet>
-      {error && <div className="notice notice-error" style={{ marginTop: 16 }}>Could not load bookings: {error.message}</div>}
+      {error && <div className="notice notice-error" role="alert" style={{ marginTop: 16 }}>Could not load bookings: {error.message}</div>}
     </AppShell>
   );
 }

@@ -92,7 +92,7 @@ textarea:focus-visible {
 }
 
 .button {
-  min-height: 42px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -168,8 +168,8 @@ textarea:focus-visible {
 }
 
 .icon-button {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1368,7 +1368,7 @@ textarea:focus-visible {
 
 .search-field {
   min-width: 240px;
-  min-height: 42px;
+  min-height: 44px;
   display: flex;
   flex: 1;
   align-items: center;
@@ -1388,7 +1388,7 @@ textarea:focus-visible {
 
 .filter-select,
 .form-control {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--samara-border);
   border-radius: 8px;
@@ -1436,7 +1436,7 @@ textarea:focus-visible {
 }
 
 .fit-sheet-button {
-  min-height: 38px;
+  min-height: 44px;
 }
 
 .fit-sheet-viewport {
@@ -1702,7 +1702,8 @@ textarea:focus-visible {
 }
 
 .field label,
-.field legend {
+.field legend,
+.field-label {
   color: var(--samara-text-secondary);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1772,7 +1773,8 @@ textarea:focus-visible {
 
 .field-help {
   color: var(--samara-text-secondary);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
 }
 
 .unit-selector {
@@ -1863,11 +1865,11 @@ textarea:focus-visible {
 }
 
 .text-button {
-  min-height: 34px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 0 4px;
   border: 0;
   background: transparent;
   color: var(--samara-primary);
@@ -1907,7 +1909,7 @@ textarea:focus-visible {
 }
 
 .booking-saved-actions button {
-  min-height: 34px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3203,12 +3205,49 @@ textarea:focus-visible {
 .offline-banner {
   position: fixed;
   inset: 0 0 auto;
-  z-index: 1000;
+  z-index: 1200;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   padding: 8px 16px;
   background: #6f461e;
   color: #fff;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.is-offline .topbar,
+.is-offline .navigation-progress {
+  top: 42px;
+}
+
+.is-offline .sidebar {
+  padding-top: 42px;
+}
+
+.is-offline #main-content form :is(input, select, textarea, button) {
+  pointer-events: none;
+  opacity: 0.68;
+}
+
+.connection-toast {
+  position: fixed;
+  z-index: 1200;
+  top: 76px;
+  left: 50%;
+  width: min(92vw, 430px);
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #173f2a;
+  color: #fff;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(21, 48, 31, 0.22);
+  transform: translateX(-50%);
 }
 
 .public-page {
@@ -3491,7 +3530,7 @@ textarea:focus-visible {
 
 .notification-center { position: relative; }
 .notification-button, .icon-button {
-  position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
   border: 1px solid var(--samara-border); border-radius: 11px; background: #fff; color: var(--samara-primary); cursor: pointer;
 }
 .notification-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #b33932; color: #fff; font-size: .62rem; line-height: 19px; }

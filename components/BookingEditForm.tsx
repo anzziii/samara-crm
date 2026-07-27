@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Children, cloneElement, isValidElement, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, Save } from "lucide-react";
@@ -162,13 +162,13 @@ export function BookingEditForm({
         <div><p className="eyebrow">{booking.reference}</p><h2>Edit booking</h2><p className="muted">Material changes are versioned and written to the audit log.</p></div>
       </div>
       <div className="detail-grid">
-        <form className="form-card" onSubmit={(event) => { event.preventDefault(); submit(false); }}>
+        <form className="form-card" aria-busy={busy} onSubmit={(event) => { event.preventDefault(); submit(false); }}>
           <section className="form-section">
             <div className="form-section-heading"><h3>Guest</h3></div>
             <div className="form-grid">
-              <Field label="Guest name"><input value={form.guestName} onChange={(e) => set("guestName", e.target.value)} /></Field>
-              <Field label="Phone"><input value={form.phone} onChange={(e) => set("phone", e.target.value)} /></Field>
-              <Field label="City"><input value={form.city} onChange={(e) => set("city", e.target.value)} /></Field>
+              <Field label="Guest name"><input value={form.guestName} onChange={(e) => set("guestName", e.target.value)} autoComplete="name" /></Field>
+              <Field label="Phone"><input value={form.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" /></Field>
+              <Field label="City"><input value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" /></Field>
               <Field label="Category"><select value={form.category} onChange={(e) => set("category", e.target.value)}><option value="family">Family</option><option value="bachelors">Bachelors</option><option value="couple">Couple</option><option value="group">Group</option><option value="corporate">Corporate</option></select></Field>
             </div>
           </section>
@@ -205,7 +205,7 @@ export function BookingEditForm({
             </div>
           </section>
           {mixWarning && <div className="notice notice-warning"><AlertTriangle size={18} /><div><strong>Family/Bachelors mix detected.</strong><input className="form-control" style={{ marginTop: 8, width: "100%" }} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for exception" /></div></div>}
-          {error && <div className="notice notice-error"><AlertTriangle size={18} />{error}</div>}
+          {error && <div className="notice notice-error" role="alert"><AlertTriangle size={18} />{error}</div>}
           <div className="form-actions"><Link href={`/bookings/${booking.id}`} className="button button-secondary">Cancel</Link><button type="button" className="button button-primary" disabled={busy} onClick={() => submit(mixWarning)}><Save size={17} />{busy ? "Saving…" : mixWarning ? "Confirm exception & save" : "Save changes"}</button></div>
         </form>
         <aside className="stack"><div className="content-card form-summary"><p className="eyebrow">Updated summary</p><h3>{form.guestName}</h3><dl className="detail-list"><Detail label="Stay" value={`${form.nights} nights`} /><Detail label="Units" value={formatUnitSummary(selectedUnits)} /><Detail label="Guests" value={`${form.adults + form.children}`} /><Detail label="Total" value={formatINR(form.total)} /><Detail label="Initial advance" value={formatINR(form.initialPayment)} /><Detail label="Balance before later ledger entries" value={formatINR(guestBalance)} />{form.source === "agent" && <Detail label="Initial commission balance" value={formatINR(commissionBalance)} />}</dl><p className="field-help">Availability, calendar, reports and latest confirmation preview update together after save.</p></div></aside>
@@ -215,7 +215,22 @@ export function BookingEditForm({
 }
 
 function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
-  return <div className={`field ${className}`}><label>{label}</label>{children}</div>;
+  const generatedId = useId();
+  const control = Children.toArray(children).find(
+    (child) => isValidElement(child) && typeof child.type === "string" && ["input", "select", "textarea"].includes(child.type),
+  );
+  const controlId = isValidElement<{ id?: string }>(control) ? control.props.id || generatedId : "";
+  const labelledChildren = Children.map(children, (child) =>
+    child === control && isValidElement<{ id?: string }>(child)
+      ? cloneElement(child, { id: controlId })
+      : child,
+  );
+  return (
+    <div className={`field ${className}`}>
+      {controlId ? <label htmlFor={controlId}>{label}</label> : <span className="field-label">{label}</span>}
+      {labelledChildren}
+    </div>
+  );
 }
 function Detail({ label, value }: { label: string; value: string }) {
   return <div className="detail-item"><dt>{label}</dt><dd>{value}</dd></div>;
