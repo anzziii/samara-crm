@@ -251,7 +251,13 @@ export function AppShell({ children, profile }: AppShellProps) {
       <nav className="bottom-nav" aria-label="Mobile navigation">
         <MobileNavLink href="/" label="Home" icon={House} active={path === "/"} pending={pendingHref === "/"} onNavigate={startNavigation} />
         <MobileNavLink href="/calendar" label="Calendar" icon={CalendarDays} active={path.startsWith("/calendar")} pending={pendingHref === "/calendar"} onNavigate={startNavigation} />
-        <Link href="/bookings/new" prefetch className="bottom-create" aria-label="New booking" onClick={() => startNavigation("/bookings/new")}>
+        <Link
+          href="/bookings/new"
+          prefetch
+          className={isNavigating && pendingHref === "/bookings/new" ? "bottom-create is-opening" : "bottom-create"}
+          aria-label="New booking"
+          onClick={() => startNavigation("/bookings/new")}
+        >
           <Plus size={26} />
         </Link>
         <MobileNavLink href="/bookings" label="Bookings" icon={BedDouble} active={path.startsWith("/bookings") && !path.includes("/new")} pending={pendingHref === "/bookings"} onNavigate={startNavigation} />
