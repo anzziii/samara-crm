@@ -9,6 +9,7 @@ import {
   CalendarDays,
   ChevronDown,
   CircleUserRound,
+  CloudDownload,
   House,
   Menu,
   Plus,
@@ -93,13 +94,34 @@ export function AppShell({ children, profile }: AppShellProps) {
     if (!("serviceWorker" in navigator)) return;
     const routes = ["/", "/calendar", "/bookings"];
     if (isOwner) routes.push("/reports");
-    void navigator.serviceWorker.ready.then((registration) => {
-      registration.active?.postMessage({
-        type: "CACHE_PRIVATE_ROUTES",
-        userId: profile.id,
-        routes,
+    let lastRefresh = 0;
+    const refreshOfflineCache = (force = false) => {
+      if (!navigator.onLine || (!force && Date.now() - lastRefresh < 5 * 60 * 1000)) return;
+      lastRefresh = Date.now();
+      void navigator.serviceWorker.ready.then((registration) => {
+        registration.active?.postMessage({
+          type: "CACHE_PRIVATE_ROUTES",
+          userId: profile.id,
+          routes,
+        });
       });
-    });
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") refreshOfflineCache();
+    };
+    const refreshWhenOnline = () => refreshOfflineCache(true);
+    const refreshForNewWorker = () => refreshOfflineCache(true);
+    refreshOfflineCache();
+    window.addEventListener("online", refreshWhenOnline);
+    window.addEventListener("samara-service-worker-ready", refreshForNewWorker);
+    window.addEventListener("samara-refresh-offline-cache", refreshForNewWorker);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.removeEventListener("online", refreshWhenOnline);
+      window.removeEventListener("samara-service-worker-ready", refreshForNewWorker);
+      window.removeEventListener("samara-refresh-offline-cache", refreshForNewWorker);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [isOwner, profile.id]);
 
   useEffect(() => {
@@ -263,10 +285,27 @@ export function AppShell({ children, profile }: AppShellProps) {
               {accountOpen && (
                 <div className="account-menu" role="menu">
                   <p role="presentation">{profile.email}</p>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={liveSyncStatus === "offline"}
+                    title={liveSyncStatus === "offline" ? "Reconnect to update saved pages" : "Download the latest core pages to this device"}
+                    onClick={() => {
+                      setAccountOpen(false);
+                      window.dispatchEvent(new Event("samara-refresh-offline-cache"));
+                    }}
+                  >
+                    <CloudDownload size={16} aria-hidden="true" />
+                    Update offline cache
+                  </button>
                   <a
                     href="/auth/signout"
                     role="menuitem"
-                    onClick={() => navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_CACHE" })}
+                    onClick={() => {
+                      navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_CACHE" });
+                      localStorage.removeItem("samara-offline-ready");
+                      localStorage.removeItem("samara-last-online");
+                    }}
                   >
                     Sign out
                   </a>

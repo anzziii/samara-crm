@@ -14,7 +14,10 @@
       h1 { margin: 24px 0 10px; font: 700 2rem/1.1 Georgia, serif; }
       p { margin: 0; color: #5f5a53; font-size: 1rem; line-height: 1.55; }
       button { width: 100%; min-height: 48px; margin-top: 26px; border: 0; border-radius: 12px; background: #1f5a3d; color: white; font: 700 1rem Arial, sans-serif; cursor: pointer; }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+      a { min-height: 46px; display: grid; place-items: center; padding: 8px; border: 1px solid #cfc7b8; border-radius: 10px; color: #1f5a3d; font-weight: 700; text-align: center; text-decoration: none; }
       button:focus-visible { outline: 3px solid #7da3c4; outline-offset: 3px; }
+      a:focus-visible { outline: 3px solid #7da3c4; outline-offset: 3px; }
     </style>
   </head>
   <body>
@@ -22,6 +25,12 @@
       <img src="/brand/app-icons/android-chrome-192x192.png" alt="" />
       <h1>This page isn’t saved yet</h1>
       <p>Samara CRM is offline. Previously opened Home, Calendar, Bookings, Owner reports, and booking records remain available. Reconnect to open this page or make changes.</p>
+      <nav aria-label="Saved pages">
+        <a href="/">Home</a>
+        <a href="/calendar">Calendar</a>
+        <a href="/bookings">Bookings</a>
+        <a href="/reports">Owner reports</a>
+      </nav>
       <button type="button" onclick="location.reload()">Try again</button>
     </main>
   </body>
