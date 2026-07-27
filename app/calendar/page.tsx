@@ -4,7 +4,15 @@ import { AppShell } from "@/components/AppShell";
 import { AvailabilityPngShare } from "@/components/AvailabilityPngShare";
 import { FitSheet } from "@/components/FitSheet";
 import { requireProfile } from "@/lib/auth";
-import { addDays, dailyCategoryTag, dateInTimeZone, toISODate, type BookingCategory } from "@/lib/domain";
+import {
+  addDays,
+  CALENDAR_BOOKING_STATUSES,
+  dailyCategoryTag,
+  dateInTimeZone,
+  LIVE_AVAILABILITY_STATUSES,
+  toISODate,
+  type BookingCategory,
+} from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -34,13 +42,13 @@ export default async function CalendarPage({
       .select("id, reference, guest_name, category, status, checkin_date, checkout_date, booking_units(unit_id)")
       .lt("checkin_date", endDate)
       .gt("checkout_date", firstDate)
-      .in("status", ["confirmed", "blocked", "checked_in"]),
+      .in("status", CALENDAR_BOOKING_STATUSES),
     supabase
       .from("bookings")
       .select("category, status, checkin_date, checkout_date, booking_units(unit_id)")
       .lt("checkin_date", shareEndExclusive)
       .gt("checkout_date", today)
-      .in("status", ["confirmed", "blocked", "checked_in"]),
+      .in("status", LIVE_AVAILABILITY_STATUSES),
   ]);
   const units = unitsResult.data ?? [];
   const bookings = bookingsResult.data ?? [];

@@ -1,4 +1,6 @@
 export const UNIT_CODES = ["1BH-1", "1BH-2", "1BH-3", "2BH-1", "2BH-2"] as const;
+export const CALENDAR_BOOKING_STATUSES = ["confirmed", "blocked", "checked_in", "checked_out"] as const;
+export const LIVE_AVAILABILITY_STATUSES = ["confirmed", "blocked", "checked_in"] as const;
 
 export type UnitCode = (typeof UNIT_CODES)[number];
 export type BookingCategory = "family" | "bachelors" | "couple" | "group" | "corporate";

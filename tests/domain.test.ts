@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   bookingReference,
+  CALENDAR_BOOKING_STATUSES,
   calculatePrice,
   commissionStatus,
   dateInTimeZone,
@@ -30,6 +31,11 @@ test("nights are derived from dates", () => {
 
 test("current calendar date follows the resort timezone", () => {
   assert.equal(dateInTimeZone(new Date("2026-07-24T19:00:00Z")), "2026-07-25");
+});
+
+test("calendar history keeps completed stays but excludes cancellations", () => {
+  assert.equal(CALENDAR_BOOKING_STATUSES.includes("checked_out"), true);
+  assert.equal(CALENDAR_BOOKING_STATUSES.includes("cancelled" as never), false);
 });
 
 test("daily type catches family and bachelors mixing", () => {
