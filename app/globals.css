@@ -3474,6 +3474,27 @@ textarea:focus-visible {
   .report-filter-summary { width: 100%; padding: 0; }
   .loading-metrics { grid-template-columns: 1fr 1fr; }
 }
+
+@media (max-width: 420px) {
+  .mobile-live-sync {
+    width: 32px;
+    min-height: 32px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .mobile-live-sync .live-sync-badge > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
