@@ -2,25 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, FileDown, LoaderCircle, MessageCircle, MoreHorizontal, RotateCcw, Share2, Trash2, X, XCircle } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, FileDown, LoaderCircle, MoreHorizontal, RotateCcw, Share2, Trash2, X, XCircle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
 import { requestBookingConfirmation, type ConfirmationResult } from "@/lib/confirmation-client";
 import { formatINR } from "@/lib/domain";
-import { createWhatsAppBookingUrl } from "@/lib/whatsapp";
 
 type BookingActionsProps = {
   bookingId: string;
   bookingReference: string;
-  guestName: string;
-  guestPhone: string;
   status: string;
-  checkinDate: string;
-  checkoutDate: string;
-  nights: number;
-  guests: number;
-  units: string;
-  totalAmount: number;
   agentId?: string | null;
   agentName?: string | null;
   guestBalance: number;
@@ -37,15 +28,7 @@ const DELETE_CONFIRMATION_WORD = "CONFIRM";
 export function BookingActions({
   bookingId,
   bookingReference,
-  guestName,
-  guestPhone,
   status,
-  checkinDate,
-  checkoutDate,
-  nights,
-  guests,
-  units,
-  totalAmount,
   agentId,
   agentName,
   guestBalance,
@@ -65,18 +48,6 @@ export function BookingActions({
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [payment, setPayment] = useState({ amount: "", direction: "payment", mode: "upi", note: "" });
-  const whatsappUrl = createWhatsAppBookingUrl({
-    reference: bookingReference,
-    guestName,
-    phone: guestPhone,
-    status,
-    checkinDate,
-    checkoutDate,
-    nights,
-    guests,
-    units,
-    totalAmount,
-  });
 
   async function changeStatus(nextStatus: string) {
     const supabase = getBrowserSupabase();
@@ -234,11 +205,6 @@ export function BookingActions({
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
           {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate confirmation" : "Generate confirmation"}
         </button>
-        {whatsappUrl && !["cancelled", "checked_out"].includes(status) && (
-          <a className="button button-secondary" href={whatsappUrl} target="_blank" rel="noreferrer">
-            <MessageCircle size={17} /> Send via WhatsApp
-          </a>
-        )}
         <button className="button button-secondary" onClick={shareBooking}><Share2 size={17} /> Share</button>
         <details className="booking-more">
           <summary className="button button-secondary"><MoreHorizontal size={18} /> More actions <ChevronDown size={15} /></summary>
