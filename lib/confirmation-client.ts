@@ -4,12 +4,16 @@ export type ConfirmationResult = {
   filename: string;
 };
 
-export async function requestBookingConfirmation(bookingId: string): Promise<ConfirmationResult> {
+export async function requestBookingConfirmation(
+  bookingId: string,
+  options: { force?: boolean } = {},
+): Promise<ConfirmationResult> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 30_000);
 
   try {
-    const response = await fetch(`/api/bookings/${bookingId}/confirmation`, {
+    const query = options.force ? "" : "?reuse=1";
+    const response = await fetch(`/api/bookings/${bookingId}/confirmation${query}`, {
       method: "POST",
       signal: controller.signal,
     });

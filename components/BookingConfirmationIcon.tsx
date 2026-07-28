@@ -24,7 +24,7 @@ export function BookingConfirmationIcon({
     setError("");
     setConfirmation(null);
     try {
-      const result = await requestBookingConfirmation(bookingId);
+      const result = await requestBookingConfirmation(bookingId, { force: true });
       setConfirmation(result);
       router.refresh();
     } catch (caught) {

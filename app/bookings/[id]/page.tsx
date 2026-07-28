@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, FileClock, Pencil } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BookingActions } from "@/components/BookingActions";
+import {
+  WhatsAppDeliveryCard,
+  type WhatsAppMessage,
+} from "@/components/WhatsAppDeliveryCard";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
 import {
@@ -27,6 +31,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
     commissionResult,
     statusesResult,
     confirmationsResult,
+    whatsappResult,
   ] = await Promise.all([
     supabase
       .from("bookings")
@@ -37,6 +42,11 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
     supabase.from("commission_payment_transactions").select("*").eq("booking_id", id).order("paid_at"),
     supabase.from("booking_status_events").select("*").eq("booking_id", id).order("created_at", { ascending: false }),
     supabase.from("confirmation_versions").select("*").eq("booking_id", id).order("version_number", { ascending: false }),
+    supabase
+      .from("whatsapp_messages")
+      .select("id, booking_id, kind, status, scheduled_for, sent_at, delivered_at, read_at, last_error, attempt_count")
+      .eq("booking_id", id)
+      .order("created_at"),
   ]);
   const booking = bookingResult.data;
   if (!booking) notFound();
@@ -149,6 +159,12 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         </div>
 
         <aside className="stack">
+          <WhatsAppDeliveryCard
+            bookingId={id}
+            initialMessages={(whatsappResult.data ?? []) as WhatsAppMessage[]}
+            canEdit={canEdit}
+          />
+
           <section className="content-card">
             <p className="card-label">Booking money</p>
             <h3>Financial summary</h3>

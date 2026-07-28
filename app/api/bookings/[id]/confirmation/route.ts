@@ -32,6 +32,7 @@ type ConfirmationBooking = {
   status: string;
   notes: string | null;
   version: number;
+  created_by: string;
   agents?: { name?: string | null } | null;
   booking_units?: Array<{ units?: { code?: string | null } | null }>;
 };
@@ -51,7 +52,7 @@ type ConfirmationPayment = { amount: number; direction: string };
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const auth = await authenticatedUser();
+  const auth = await authenticatedUser(request);
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const admin = getAdminSupabase();
   if (!admin) return NextResponse.json({ error: "Storage is not configured" }, { status: 503 });
@@ -85,9 +86,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const auth = await authenticatedUser();
+    const auth = await authenticatedUser(request);
     if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (auth.profile.role === "owner_viewer") return NextResponse.json({ error: "Read-only accounts cannot issue confirmations" }, { status: 403 });
+    if (auth.role === "owner_viewer") return NextResponse.json({ error: "Read-only accounts cannot issue confirmations" }, { status: 403 });
     const admin = getAdminSupabase();
     if (!admin) return NextResponse.json({ error: "Confirmation service is not configured" }, { status: 503 });
 
@@ -96,12 +97,30 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       admin.from("guest_payment_transactions").select("amount, direction, payment_mode, paid_at").eq("booking_id", id).order("paid_at"),
       admin.from("resort_settings").select("*").eq("id", true).single(),
       admin.from("amenities").select("name, is_extra_charge, charge_amount").eq("is_active", true).order("sort_order"),
-      admin.from("confirmation_versions").select("version_number").eq("booking_id", id).order("version_number", { ascending: false }).limit(1),
+      admin
+        .from("confirmation_versions")
+        .select("version_number, booking_version, storage_path, state")
+        .eq("booking_id", id)
+        .order("version_number", { ascending: false })
+        .limit(1),
     ]);
     if (!bookingResult.data || !settingsResult.data) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     const booking = bookingResult.data as ConfirmationBooking;
     const settings = settingsResult.data as ConfirmationSettings;
-    const version = Number(versionsResult.data?.[0]?.version_number ?? 0) + 1;
+    const latestVersion = versionsResult.data?.[0];
+    const filename = confirmationPdfFilename(booking.reference, booking.guest_name);
+    if (
+      request.nextUrl.searchParams.get("reuse") === "1" &&
+      latestVersion?.state === "current" &&
+      Number(latestVersion.booking_version) === Number(booking.version)
+    ) {
+      return NextResponse.json({
+        version: Number(latestVersion.version_number),
+        url: `/api/bookings/${id}/confirmation?version=${latestVersion.version_number}`,
+        filename,
+      });
+    }
+    const version = Number(latestVersion?.version_number ?? 0) + 1;
     const pdf = await createConfirmationPdf({
       booking,
       settings,
@@ -109,7 +128,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       payments: (paymentsResult.data ?? []) as ConfirmationPayment[],
       origin: request.nextUrl.origin,
     });
-    const filename = confirmationPdfFilename(booking.reference, booking.guest_name);
     const storagePath = `${id}/v${version}/${filename}`;
     const { error: uploadError } = await admin.storage
       .from("confirmations")
@@ -146,7 +164,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       booking_snapshot: snapshot,
       storage_path: storagePath,
       state: "current",
-      generated_by: auth.user.id,
+      generated_by: auth.userId ?? booking.created_by,
     });
     if (insertError) {
       await admin.storage.from("confirmations").remove([storagePath]);
@@ -166,14 +184,24 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 }
 
-async function authenticatedUser() {
+async function authenticatedUser(request: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (
+    cronSecret &&
+    request.headers.get("authorization") === `Bearer ${cronSecret}`
+  ) {
+    return { userId: null, role: "owner_admin" as const };
+  }
   const supabase = await getServerSupabase();
   if (!supabase) return null;
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
   const { data: profile } = await supabase.from("profiles").select("role, is_active").eq("id", userData.user.id).maybeSingle();
   if (!profile?.is_active) return null;
-  return { user: userData.user, profile };
+  return {
+    userId: userData.user.id,
+    role: profile.role as "owner_admin" | "booking_staff" | "owner_viewer",
+  };
 }
 
 async function createConfirmationPdf({

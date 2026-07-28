@@ -19,6 +19,11 @@ import {
 } from "../lib/domain.ts";
 import { formatDisplayDate, maskDisplayDate, parseDisplayDate } from "../lib/date-input.ts";
 import { confirmationPdfFilename, formatPdfAccommodation, formatPdfMoney } from "../lib/pdf.ts";
+import {
+  isRetryableWhatsAppHttpStatus,
+  normalizeWhatsAppPhone,
+  whatsappRetryDelayMinutes,
+} from "../lib/whatsapp.ts";
 
 test("checkout is exclusive for overlap checks", () => {
   assert.equal(staysOverlap("2026-08-01", "2026-08-03", "2026-08-03", "2026-08-05"), false);
@@ -71,6 +76,22 @@ test("booking dates display and parse as DD/MM/YYYY", () => {
   assert.equal(maskDisplayDate("24072026"), "24/07/2026");
   assert.equal(parseDisplayDate("24/07/2026"), "2026-07-24");
   assert.equal(parseDisplayDate("31/02/2026"), null);
+});
+
+test("WhatsApp numbers normalize Indian local numbers without breaking international input", () => {
+  assert.equal(normalizeWhatsAppPhone("98475 35820"), "919847535820");
+  assert.equal(normalizeWhatsAppPhone("+971 50 123 4567"), "971501234567");
+  assert.equal(normalizeWhatsAppPhone("00971 50 123 4567"), "971501234567");
+  assert.throws(() => normalizeWhatsAppPhone("1234"), /valid WhatsApp number/);
+});
+
+test("WhatsApp retries only temporary transport failures with bounded backoff", () => {
+  assert.equal(isRetryableWhatsAppHttpStatus(429), true);
+  assert.equal(isRetryableWhatsAppHttpStatus(503), true);
+  assert.equal(isRetryableWhatsAppHttpStatus(400), false);
+  assert.equal(whatsappRetryDelayMinutes(1), 5);
+  assert.equal(whatsappRetryDelayMinutes(4), 40);
+  assert.equal(whatsappRetryDelayMinutes(8), 60);
 });
 
 test("forward and reverse pricing remain consistent", () => {
