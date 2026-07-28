@@ -74,7 +74,15 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
       <BookingActions
         bookingId={id}
         bookingReference={booking.reference}
+        guestName={booking.guest_name}
+        guestPhone={booking.phone_display}
         status={booking.status}
+        checkinDate={booking.checkin_date}
+        checkoutDate={booking.checkout_date}
+        nights={Number(booking.nights)}
+        guests={Number(booking.adults) + Number(booking.children)}
+        units={formatUnitSummaryWithRooms(unitCodes)}
+        totalAmount={Number(booking.total_amount)}
         agentId={booking.agent_id}
         agentName={booking.agents?.name}
         guestBalance={financials.balance}
