@@ -3644,3 +3644,134 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.whatsapp-delivery-card h3,
+.whatsapp-settings-card h3 {
+  margin-bottom: 0;
+}
+
+.whatsapp-delivery-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.whatsapp-delivery-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--samara-border);
+  border-radius: 14px;
+  background: var(--samara-surface-2);
+}
+
+.whatsapp-delivery-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--samara-primary);
+  background: #e8f1ea;
+}
+
+.whatsapp-delivery-icon.danger {
+  color: #b73535;
+  background: #fbe8e6;
+}
+
+.whatsapp-delivery-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.whatsapp-delivery-copy > strong {
+  font-size: .82rem;
+}
+
+.whatsapp-delivery-copy small {
+  color: var(--samara-text-secondary);
+  font-size: .68rem;
+  line-height: 1.45;
+}
+
+.whatsapp-status {
+  width: fit-content;
+  color: #665f58;
+  font-size: .69rem;
+  font-weight: 800;
+}
+
+.whatsapp-status.success {
+  color: var(--samara-primary);
+}
+
+.whatsapp-status.danger,
+.whatsapp-delivery-copy .whatsapp-delivery-error {
+  color: #b73535;
+}
+
+.whatsapp-retry {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: #b73535;
+}
+
+.whatsapp-delivery-empty {
+  margin-top: 12px;
+  font-size: .75rem;
+}
+
+.whatsapp-delivery-notice {
+  margin-top: 12px;
+}
+
+.whatsapp-settings-card {
+  margin-bottom: 16px;
+}
+
+.whatsapp-settings-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.whatsapp-settings-heading .muted {
+  max-width: 680px;
+  margin: 5px 0 0;
+}
+
+.whatsapp-configuration-badge {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.whatsapp-configuration-badge.ready {
+  color: #1f673b;
+  background: #e3f3e8;
+}
+
+.whatsapp-configuration-badge.setup {
+  color: #8a5a1d;
+  background: #fff0d5;
+}
+
+@media (max-width: 640px) {
+  .whatsapp-settings-heading {
+    display: grid;
+  }
+
+  .whatsapp-configuration-badge {
+    justify-self: start;
+  }
+}

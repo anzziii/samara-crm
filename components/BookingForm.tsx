@@ -348,6 +348,12 @@ export function BookingForm({
       body: JSON.stringify({ bookingId: created.id }),
       keepalive: true,
     }).catch(() => undefined);
+    void fetch("/api/whatsapp/dispatch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ bookingId: created.id }),
+      keepalive: true,
+    }).catch(() => undefined);
     resetForm();
     setSavedBooking({ id: created.id, reference: created.reference });
     setConfirmationPromptOpen(true);

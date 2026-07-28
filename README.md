@@ -44,8 +44,36 @@ Required environment variables:
 - `CRON_SECRET`
 - `NEXT_PUBLIC_APP_URL`
 - `GOOGLE_MAPS_URL`
+- `WHATSAPP_AUTOMATION_ENABLED`
+- `WHATSAPP_GRAPH_VERSION`
+- `WHATSAPP_PHONE_NUMBER_ID`
+- `WHATSAPP_ACCESS_TOKEN`
+- `WHATSAPP_APP_SECRET`
+- `WHATSAPP_VERIFY_TOKEN`
+- `WHATSAPP_TEMPLATE_LANGUAGE`
+- `WHATSAPP_CONFIRMATION_TEMPLATE`
+- `WHATSAPP_PREARRIVAL_TEMPLATE`
 
 Never commit `.env.local`.
+
+## WhatsApp automation
+
+The direct Meta Cloud API integration sends two utility messages for new confirmed
+bookings:
+
+1. `samara_booking_confirmation` immediately after save. Configure an approved
+   Utility template with a **Document** header and three body variables in this
+   order: guest name, booking reference, and check-in date.
+2. `samara_pre_arrival_reminder` on the evening before arrival. Configure an
+   approved Utility template with six body variables in this order: guest name,
+   booking reference, check-in date, balance due, Google Maps URL, and caretaker
+   phone.
+
+Set the webhook callback to `/api/whatsapp/webhook`, subscribe it to WhatsApp
+message events, and use the same secret value stored as
+`WHATSAPP_VERIFY_TOKEN`. Keep `WHATSAPP_AUTOMATION_ENABLED=false` until the
+production phone number, payment method, templates, permanent system-user token,
+and webhook are ready.
 
 ## Validation
 

@@ -1,5 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "next build",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "crons": [
+    {
+      "path": "/api/cron/whatsapp",
+      "schedule": "30 12 * * *"
+    },
+    {
+      "path": "/api/cron/whatsapp-retry",
+      "schedule": "0 13 * * *"
+    }
+  ]
 }

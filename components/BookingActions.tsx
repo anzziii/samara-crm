@@ -145,7 +145,7 @@ export function BookingActions({
     setMessage("");
     setConfirmation(null);
     try {
-      const result = await requestBookingConfirmation(bookingId);
+      const result = await requestBookingConfirmation(bookingId, { force: true });
       setConfirmation(result);
       setMessage(`Confirmation version ${result.version} is ready.`);
       router.refresh();
