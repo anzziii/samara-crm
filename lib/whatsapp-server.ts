@@ -100,7 +100,7 @@ function getConfiguration(): WhatsAppConfiguration {
     );
   }
   return {
-    graphVersion: process.env.WHATSAPP_GRAPH_VERSION || "v26.0",
+    graphVersion: process.env.WHATSAPP_GRAPH_VERSION || "v25.0",
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID!,
     accessToken: process.env.WHATSAPP_ACCESS_TOKEN!,
     language: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en",
