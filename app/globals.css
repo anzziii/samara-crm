@@ -3734,6 +3734,146 @@ textarea:focus-visible {
   margin-bottom: 16px;
 }
 
+.whatsapp-budget-card {
+  margin-bottom: 16px;
+  border-top: 4px solid #2c6545;
+}
+
+.whatsapp-budget-card.warning {
+  border-top-color: #c18428;
+}
+
+.whatsapp-budget-card.paused {
+  border-top-color: #b73535;
+}
+
+.whatsapp-budget-heading,
+.whatsapp-budget-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.whatsapp-budget-heading h3 {
+  margin: 0;
+}
+
+.whatsapp-budget-heading .muted {
+  max-width: 680px;
+  margin: 5px 0 0;
+}
+
+.whatsapp-budget-state {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #1f673b;
+  background: #e3f3e8;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.whatsapp-budget-state.warning {
+  color: #855719;
+  background: #fff0d5;
+}
+
+.whatsapp-budget-state.paused {
+  color: #a42f2f;
+  background: #fde5e3;
+}
+
+.whatsapp-budget-meter {
+  height: 10px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9e4da;
+}
+
+.whatsapp-budget-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #2c6545;
+  transition: width .25s ease;
+}
+
+.whatsapp-budget-card.warning .whatsapp-budget-meter > span {
+  background: #c18428;
+}
+
+.whatsapp-budget-card.paused .whatsapp-budget-meter > span {
+  background: #b73535;
+}
+
+.whatsapp-budget-summary {
+  margin-top: 9px;
+  color: var(--samara-text-secondary);
+  font-size: .76rem;
+}
+
+.whatsapp-budget-summary strong {
+  color: var(--samara-text);
+}
+
+.whatsapp-budget-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+  margin-top: 20px;
+}
+
+.whatsapp-budget-form .field small {
+  min-height: 2.1em;
+}
+
+.currency-input {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  border: 1px solid var(--samara-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.currency-input:focus-within {
+  border-color: var(--samara-primary);
+  box-shadow: 0 0 0 3px rgba(45, 101, 69, .12);
+}
+
+.currency-input > span {
+  padding-left: 13px;
+  color: var(--samara-text-secondary);
+  font-weight: 800;
+}
+
+.currency-input input {
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+}
+
+.currency-input input:focus {
+  box-shadow: none;
+}
+
+.whatsapp-budget-save {
+  margin-bottom: 2.1em;
+  white-space: nowrap;
+}
+
+.whatsapp-budget-note {
+  margin-top: 16px;
+}
+
 .whatsapp-settings-heading {
   display: flex;
   justify-content: space-between;
@@ -3773,5 +3913,23 @@ textarea:focus-visible {
 
   .whatsapp-configuration-badge {
     justify-self: start;
+  }
+
+  .whatsapp-budget-heading,
+  .whatsapp-budget-summary {
+    display: grid;
+  }
+
+  .whatsapp-budget-state {
+    justify-self: start;
+  }
+
+  .whatsapp-budget-form {
+    grid-template-columns: 1fr;
+  }
+
+  .whatsapp-budget-save {
+    width: 100%;
+    margin-bottom: 0;
   }
 }

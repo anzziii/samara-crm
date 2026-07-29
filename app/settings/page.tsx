@@ -1,7 +1,10 @@
 import { AppShell } from "@/components/AppShell";
 import { SettingsForm } from "@/components/SettingsForm";
+import { WhatsAppBudgetSettings } from "@/components/WhatsAppBudgetSettings";
 import { requireProfile } from "@/lib/auth";
+import { dateInTimeZone } from "@/lib/domain";
 import { whatsappConfiguration } from "@/lib/whatsapp-server";
+import { WHATSAPP_BUDGET_MESSAGE_COST_INR } from "@/lib/whatsapp-budget";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +12,22 @@ export default async function SettingsPage() {
   const { supabase, profile } = await requireProfile();
   const { data: settings } = await supabase.from("resort_settings").select("*").eq("id", true).single();
   if (!settings) throw new Error("Resort settings are unavailable.");
+  const periodStart = `${dateInTimeZone(new Date(), settings.timezone).slice(0, 7)}-01`;
+  const [usageResult, pausedResult] = await Promise.all([
+    supabase
+      .from("whatsapp_messages")
+      .select("budget_reserved_inr")
+      .eq("budget_period", periodStart)
+      .in("status", ["processing", "sent", "delivered", "read"]),
+    supabase
+      .from("whatsapp_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "budget_paused"),
+  ]);
+  const used = (usageResult.data ?? []).reduce(
+    (total, row) => total + Number(row.budget_reserved_inr || 0),
+    0,
+  );
   const whatsapp = whatsappConfiguration();
   return (
     <AppShell profile={profile}>
@@ -35,6 +54,19 @@ export default async function SettingsPage() {
           </p>
         )}
       </section>
+      <WhatsAppBudgetSettings
+        canEdit={profile.role === "owner_admin"}
+        initial={{
+          warningLimit: Number(settings.whatsapp_warning_limit_inr ?? 100),
+          pauseLimit: Number(settings.whatsapp_pause_limit_inr ?? 200),
+          messageCost: Number(
+            settings.whatsapp_estimated_message_cost_inr ??
+              WHATSAPP_BUDGET_MESSAGE_COST_INR,
+          ),
+          used,
+          pausedCount: pausedResult.count ?? 0,
+        }}
+      />
       <SettingsForm settings={settings} canEdit={profile.role === "owner_admin"} />
     </AppShell>
   );

@@ -75,6 +75,11 @@ message events, and use the same secret value stored as
 production phone number, payment method, templates, permanent system-user token,
 and webhook are ready.
 
+Owner/Admin users can set a monthly warning threshold and a hard pause threshold
+under Settings. The server reserves a conservative INR estimate before each
+outgoing message and leaves messages queued once the pause threshold would be
+exceeded. The counter resets automatically each calendar month.
+
 ## Validation
 
 ```bash

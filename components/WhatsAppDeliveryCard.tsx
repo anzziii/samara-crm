@@ -103,7 +103,7 @@ export function WhatsAppDeliveryCard({
       {messages.length ? (
         <div className="whatsapp-delivery-list">
           {messages.map((message) => {
-            const statusClass = ["failed"].includes(message.status)
+            const statusClass = ["failed", "budget_paused"].includes(message.status)
               ? "danger"
               : ["delivered", "read"].includes(message.status)
                 ? "success"
@@ -155,7 +155,7 @@ export function WhatsAppDeliveryCard({
 }
 
 function StatusIcon({ status }: { status: WhatsAppDeliveryStatus }) {
-  if (status === "failed") return <AlertTriangle size={18} />;
+  if (status === "failed" || status === "budget_paused") return <AlertTriangle size={18} />;
   if (status === "read") return <CheckCheck size={18} />;
   if (status === "delivered") return <CheckCheck size={18} />;
   if (status === "sent") return <Send size={18} />;
