@@ -24,6 +24,10 @@ import {
   normalizeWhatsAppPhone,
   whatsappRetryDelayMinutes,
 } from "../lib/whatsapp.ts";
+import {
+  whatsappBudgetPercent,
+  whatsappBudgetState,
+} from "../lib/whatsapp-budget.ts";
 
 test("checkout is exclusive for overlap checks", () => {
   assert.equal(staysOverlap("2026-08-01", "2026-08-03", "2026-08-03", "2026-08-05"), false);
@@ -92,6 +96,23 @@ test("WhatsApp retries only temporary transport failures with bounded backoff", 
   assert.equal(whatsappRetryDelayMinutes(1), 5);
   assert.equal(whatsappRetryDelayMinutes(4), 40);
   assert.equal(whatsappRetryDelayMinutes(8), 60);
+});
+
+test("WhatsApp budget warns and pauses before the hard limit is exceeded", () => {
+  assert.equal(
+    whatsappBudgetState({ used: 99.9, warningLimit: 100, pauseLimit: 200 }),
+    "normal",
+  );
+  assert.equal(
+    whatsappBudgetState({ used: 100, warningLimit: 100, pauseLimit: 200 }),
+    "warning",
+  );
+  assert.equal(
+    whatsappBudgetState({ used: 199.9, warningLimit: 100, pauseLimit: 200 }),
+    "paused",
+  );
+  assert.equal(whatsappBudgetPercent(50, 200), 25);
+  assert.equal(whatsappBudgetPercent(250, 200), 100);
 });
 
 test("forward and reverse pricing remain consistent", () => {

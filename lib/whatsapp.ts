@@ -3,6 +3,7 @@ export type WhatsAppDeliveryStatus =
   | "pending"
   | "processing"
   | "retry"
+  | "budget_paused"
   | "sent"
   | "delivered"
   | "read"
@@ -29,6 +30,7 @@ export function normalizeWhatsAppPhone(value: string, defaultCountryCode = "91")
 export function whatsappStatusLabel(status: WhatsAppDeliveryStatus) {
   if (status === "processing") return "Sending";
   if (status === "retry") return "Retry scheduled";
+  if (status === "budget_paused") return "Paused by spend limit";
   if (status === "sent") return "Sent to WhatsApp";
   if (status === "delivered") return "Delivered";
   if (status === "read") return "Read";

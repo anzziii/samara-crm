@@ -28,6 +28,17 @@ type WhatsAppJob = {
   sent_at: string | null;
 };
 
+type WhatsAppBudgetClaim = {
+  claimed: boolean;
+  budget_paused: boolean;
+  warning_reached: boolean;
+  usage_before: number;
+  usage_after: number;
+  warning_limit: number;
+  pause_limit: number;
+  budget_period: string | null;
+};
+
 type BookingForMessage = {
   id: string;
   reference: string;
@@ -143,21 +154,26 @@ export async function dispatchDueWhatsAppMessages(options: {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+  let budgetPaused = 0;
   for (const candidate of (jobs ?? []) as WhatsAppJob[]) {
     const attempt = Number(candidate.attempt_count) + 1;
-    const { data: claimed } = await admin
-      .from("whatsapp_messages")
-      .update({ status: "processing", attempt_count: attempt })
-      .eq("id", candidate.id)
-      .in("status", ["pending", "retry"])
-      .select("*")
+    const { data: budgetClaim, error: claimError } = await admin
+      .rpc("reserve_whatsapp_budget", { p_message_id: candidate.id })
       .maybeSingle();
-    if (!claimed) {
-      skipped += 1;
+    if (claimError) {
+      throw new WhatsAppSendError(claimError.message, { code: "BUDGET_CLAIM_FAILED" });
+    }
+    const claim = budgetClaim as WhatsAppBudgetClaim | null;
+    if (!claim?.claimed) {
+      if (claim?.budget_paused) budgetPaused += 1;
+      else skipped += 1;
       continue;
     }
-
-    const job = claimed as WhatsAppJob;
+    const job: WhatsAppJob = {
+      ...candidate,
+      status: "processing",
+      attempt_count: attempt,
+    };
     try {
       const result = await sendJob(admin, configuration, job, options.origin);
       await admin
@@ -183,6 +199,10 @@ export async function dispatchDueWhatsAppMessages(options: {
               { retryable: true },
             );
       if (sendError.code === "BOOKING_NOT_CONFIRMED") {
+        await admin
+          .from("whatsapp_messages")
+          .update({ budget_period: null, budget_reserved_inr: 0 })
+          .eq("id", job.id);
         skipped += 1;
         continue;
       }
@@ -198,6 +218,7 @@ export async function dispatchDueWhatsAppMessages(options: {
           last_error: safeError(sendError.message),
           failure_code: sendError.code,
           failed_at: willRetry ? null : now,
+          ...(willRetry ? {} : { budget_period: null, budget_reserved_inr: 0 }),
         })
         .eq("id", job.id);
       if (!willRetry) await createFailureNotification(admin, job, sendError.message);
@@ -210,6 +231,7 @@ export async function dispatchDueWhatsAppMessages(options: {
     sent,
     failed,
     skipped,
+    budgetPaused,
   };
 }
 
@@ -581,6 +603,8 @@ export async function applyWhatsAppWebhook(payload: unknown) {
     }
     if (nextStatus === "failed") {
       changes.failed_at = at;
+      changes.budget_period = null;
+      changes.budget_reserved_inr = 0;
       changes.last_error = safeError(
         error?.message || error?.title || "WhatsApp reported a delivery failure.",
       );
@@ -648,6 +672,7 @@ function statusRank(status: WhatsAppDeliveryStatus) {
     pending: 0,
     processing: 1,
     retry: 1,
+    budget_paused: 1,
     sent: 2,
     delivered: 3,
     read: 4,
