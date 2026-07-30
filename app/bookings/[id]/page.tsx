@@ -163,6 +163,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             bookingId={id}
             initialMessages={(whatsappResult.data ?? []) as WhatsAppMessage[]}
             canEdit={canEdit}
+            automationEnabled={booking.whatsapp_automation_enabled !== false}
           />
 
           <section className="content-card">

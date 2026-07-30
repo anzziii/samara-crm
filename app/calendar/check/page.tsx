@@ -20,7 +20,7 @@ export default async function QuickAvailabilityPage({
   const checkout = typeof params.checkout === "string" ? params.checkout : defaultCheckout;
 
   const [unitsResult, occupiedResult] = await Promise.all([
-    supabase.from("units").select("id, code, unit_type, capacity").eq("is_active", true).order("sort_order"),
+    supabase.from("units").select("id, code, unit_type").eq("is_active", true).order("sort_order"),
     supabase
       .from("booking_units")
       .select("unit_id, status, booking_id, bookings(reference, guest_name)")
@@ -43,7 +43,7 @@ export default async function QuickAvailabilityPage({
           const conflict = occupied.get(unit.id);
           return (
             <div className="content-card" key={unit.id}>
-              <p className="card-label">{unit.unit_type} · {unit.capacity} guests</p>
+              <p className="card-label">{unit.unit_type}</p>
               <h3>{unit.code}</h3>
               <div style={{ marginTop: 18 }}><span className={`status-badge ${conflict ? (conflict.status === "blocked" ? "status-blocked" : "status-cancelled") : "status-confirmed"}`}>{conflict ? (conflict.status === "blocked" ? "Blocked" : "Sold") : "Available"}</span></div>
               {!conflict && <Link href={`/bookings/new?checkin=${checkin}&checkout=${checkout}&unit=${unit.code}`} className="button button-secondary" style={{ marginTop: 16, width: "100%" }}>Book this unit</Link>}
