@@ -21,6 +21,7 @@ import { formatDisplayDate, maskDisplayDate, parseDisplayDate } from "../lib/dat
 import { confirmationPdfFilename, formatPdfAccommodation, formatPdfMoney } from "../lib/pdf.ts";
 import {
   isRetryableWhatsAppHttpStatus,
+  isWhatsAppPreArrivalEligible,
   normalizeWhatsAppPhone,
   whatsappRetryDelayMinutes,
 } from "../lib/whatsapp.ts";
@@ -96,6 +97,25 @@ test("WhatsApp retries only temporary transport failures with bounded backoff", 
   assert.equal(whatsappRetryDelayMinutes(1), 5);
   assert.equal(whatsappRetryDelayMinutes(4), 40);
   assert.equal(whatsappRetryDelayMinutes(8), 60);
+});
+
+test("WhatsApp pre-arrival reminders require two calendar days of lead time", () => {
+  assert.equal(
+    isWhatsAppPreArrivalEligible("2026-08-01T10:00:00+05:30", "2026-08-03"),
+    true,
+  );
+  assert.equal(
+    isWhatsAppPreArrivalEligible("2026-08-02T10:00:00+05:30", "2026-08-03"),
+    false,
+  );
+  assert.equal(
+    isWhatsAppPreArrivalEligible("2026-08-03T08:00:00+05:30", "2026-08-03"),
+    false,
+  );
+  assert.equal(
+    isWhatsAppPreArrivalEligible("2026-08-01T20:30:00Z", "2026-08-03"),
+    false,
+  );
 });
 
 test("WhatsApp budget warns and pauses before the hard limit is exceeded", () => {

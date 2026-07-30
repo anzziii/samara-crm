@@ -40,7 +40,9 @@ export default async function SettingsPage() {
           <div>
             <h3>WhatsApp automation</h3>
             <p className="muted">
-              Confirmation PDFs send after booking save. Pre-arrival reminders send on the evening before check-in.
+              Confirmation PDFs send after booking save. Pre-arrival reminders send on the
+              evening before check-in only when the booking was created at least two days before
+              arrival.
             </p>
           </div>
           <span className={`whatsapp-configuration-badge ${whatsapp.ready ? "ready" : "setup"}`}>
