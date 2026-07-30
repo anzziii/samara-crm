@@ -15,7 +15,7 @@ export default async function NewBookingPage({
   const checkout = typeof params.checkout === "string" ? params.checkout : undefined;
   const unit = typeof params.unit === "string" ? params.unit : undefined;
   const [unitsResult, agentsResult] = await Promise.all([
-    supabase.from("units").select("id, code, capacity, unit_type").eq("is_active", true).order("sort_order"),
+    supabase.from("units").select("id, code, unit_type").eq("is_active", true).order("sort_order"),
     supabase.from("agents").select("id, name").eq("is_active", true).order("name"),
   ]);
   return (

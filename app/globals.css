@@ -1892,6 +1892,64 @@ textarea:focus-visible {
   margin-top: 14px;
 }
 
+.booking-advanced-options {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--samara-border);
+}
+
+.booking-advanced-options summary {
+  width: fit-content;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--samara-muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 750;
+  list-style-position: inside;
+}
+
+.booking-advanced-options summary:hover,
+.booking-advanced-options[open] summary {
+  color: var(--samara-primary);
+}
+
+.booking-automation-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 8px;
+  padding: 13px 14px;
+  border: 1px solid var(--samara-border);
+  border-radius: 12px;
+  background: var(--samara-surface-soft);
+  cursor: pointer;
+}
+
+.booking-automation-option input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 2px 0 0;
+  accent-color: var(--samara-primary);
+}
+
+.booking-automation-option span {
+  display: grid;
+  gap: 3px;
+}
+
+.booking-automation-option strong {
+  font-size: 0.84rem;
+}
+
+.booking-automation-option small {
+  color: var(--samara-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
 .text-button {
   min-height: 44px;
   display: inline-flex;
@@ -1964,6 +2022,20 @@ textarea:focus-visible {
   animation: modal-fade-in 140ms ease-out;
 }
 
+.confirmation-modal-backdrop {
+  place-items: center;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  background: rgba(24, 31, 27, 0.46);
+  backdrop-filter: blur(1.5px);
+}
+
 .modal-card {
   position: relative;
   width: min(100%, 640px);
@@ -1975,6 +2047,12 @@ textarea:focus-visible {
   background: #fff;
   box-shadow: 0 24px 70px rgba(24, 31, 27, 0.28);
   animation: modal-rise-in 180ms ease-out;
+}
+
+.confirmation-modal {
+  max-height: calc(100dvh - 36px);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .modal-card h2 {
@@ -3030,11 +3108,46 @@ textarea:focus-visible {
     padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
   }
 
+  .confirmation-modal-backdrop {
+    align-items: center;
+    padding:
+      max(12px, env(safe-area-inset-top))
+      12px
+      max(12px, env(safe-area-inset-bottom));
+  }
+
   .modal-card {
     width: 100%;
     max-height: calc(100vh - 20px);
     padding: 26px 20px 20px;
     border-radius: 18px 18px 12px 12px;
+  }
+
+  .confirmation-modal {
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    padding: 24px 20px 18px;
+    border-radius: 18px;
+  }
+
+  .confirmation-modal .modal-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 12px;
+  }
+
+  .confirmation-modal h2 {
+    margin-bottom: 8px;
+    font-size: clamp(1.5rem, 8vw, 1.85rem);
+  }
+
+  .confirmation-modal > .muted {
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .confirmation-modal .modal-actions {
+    gap: 8px;
+    margin-top: 16px;
   }
 
   .confirmation-file-backdrop .confirmation-file-modal {

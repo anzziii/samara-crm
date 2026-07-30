@@ -37,10 +37,12 @@ export function WhatsAppDeliveryCard({
   bookingId,
   initialMessages,
   canEdit,
+  automationEnabled = true,
 }: {
   bookingId: string;
   initialMessages: WhatsAppMessage[];
   canEdit: boolean;
+  automationEnabled?: boolean;
 }) {
   const [messages, setMessages] = useState(initialMessages);
   const [retrying, setRetrying] = useState("");
@@ -146,7 +148,9 @@ export function WhatsAppDeliveryCard({
         </div>
       ) : (
         <p className="muted whatsapp-delivery-empty">
-          Automations will appear here for new confirmed bookings.
+          {automationEnabled
+            ? "Automations will appear here for new confirmed bookings."
+            : "Automatic WhatsApp messages were turned off for this booking."}
         </p>
       )}
       {error && <div className="notice notice-error whatsapp-delivery-notice">{error}</div>}

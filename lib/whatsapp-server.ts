@@ -52,6 +52,7 @@ type BookingForMessage = {
   status: string;
   created_by: string;
   created_at: string;
+  whatsapp_automation_enabled: boolean;
 };
 
 type WhatsAppConfiguration = {
@@ -207,7 +208,8 @@ export async function dispatchDueWhatsAppMessages(options: {
             );
       if (
         sendError.code === "BOOKING_NOT_CONFIRMED" ||
-        sendError.code === "REMINDER_NOT_ELIGIBLE"
+        sendError.code === "REMINDER_NOT_ELIGIBLE" ||
+        sendError.code === "WHATSAPP_AUTOMATION_DISABLED"
       ) {
         await admin
           .from("whatsapp_messages")
@@ -261,7 +263,7 @@ export async function sendWhatsAppConfirmationTest(options: {
   const { data: bookingData, error: bookingError } = await admin
     .from("bookings")
     .select(
-      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by, created_at",
+      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by, created_at, whatsapp_automation_enabled",
     )
     .eq("id", options.bookingId)
     .maybeSingle();
@@ -345,7 +347,7 @@ async function sendJob(
   const { data: bookingData, error: bookingError } = await admin
     .from("bookings")
     .select(
-      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by, created_at",
+      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by, created_at, whatsapp_automation_enabled",
     )
     .eq("id", job.booking_id)
     .maybeSingle();
@@ -355,6 +357,18 @@ async function sendJob(
     });
   }
   const booking = bookingData as BookingForMessage;
+  if (booking.whatsapp_automation_enabled === false) {
+    await admin
+      .from("whatsapp_messages")
+      .update({
+        status: "skipped",
+        last_error: "WhatsApp automation was turned off for this booking.",
+      })
+      .eq("id", job.id);
+    throw new WhatsAppSendError("WhatsApp automation is turned off for this booking.", {
+      code: "WHATSAPP_AUTOMATION_DISABLED",
+    });
+  }
   if (booking.status !== "confirmed") {
     await admin
       .from("whatsapp_messages")

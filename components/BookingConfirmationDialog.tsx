@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, FileDown, LoaderCircle, X } from "lucide-react";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
@@ -15,16 +16,44 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const root = document.documentElement;
+    const previousBody = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+    };
+    const previousRootOverflow = root.style.overflow;
+
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    root.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    return () => {
+      body.style.overflow = previousBody.overflow;
+      body.style.position = previousBody.position;
+      body.style.top = previousBody.top;
+      body.style.width = previousBody.width;
+      root.style.overflow = previousRootOverflow;
+      window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+    };
+  }, []);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !busy) onClose();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [busy, onClose]);
@@ -42,22 +71,34 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
     }
   }
 
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={() => { if (!busy) onClose(); }}>
+  const dialog = (
+    <div
+      className="modal-backdrop confirmation-modal-backdrop"
+      role="presentation"
+      onMouseDown={() => { if (!busy) onClose(); }}
+    >
       <section
         className="modal-card confirmation-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirmation-dialog-title"
+        aria-describedby="confirmation-dialog-description"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button className="modal-close" type="button" onClick={onClose} disabled={busy} aria-label="Close">
+        <button
+          ref={closeButtonRef}
+          className="modal-close"
+          type="button"
+          onClick={onClose}
+          disabled={busy}
+          aria-label="Close"
+        >
           <X size={20} />
         </button>
         <div className="modal-icon modal-icon-success"><CheckCircle2 size={25} /></div>
         <p className="eyebrow">Booking saved</p>
         <h2 id="confirmation-dialog-title">{booking.reference} is confirmed</h2>
-        <p className="muted">
+        <p className="muted" id="confirmation-dialog-description">
           The entry form is clear and ready for the next booking. Generate the official guest PDF now,
           or reopen this booking at any time to issue it later.
         </p>
@@ -92,4 +133,10 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
       </section>
     </div>
   );
+
+  return isClient ? createPortal(dialog, document.body) : null;
+}
+
+function subscribe() {
+  return () => {};
 }

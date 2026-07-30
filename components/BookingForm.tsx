@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useState } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, Check, ChevronLeft, FileDown, Plus, RotateCcw, Save } from "lucide-react";
@@ -16,7 +16,7 @@ import { getBrowserSupabase } from "@/lib/supabase/client";
 import { BookingConfirmationDialog } from "@/components/BookingConfirmationDialog";
 import { DateInput } from "@/components/DateInput";
 
-type Unit = { id: string; code: string; capacity: number; unit_type: string };
+type Unit = { id: string; code: string; unit_type: string };
 type Agent = { id: string; name: string };
 
 function createInitialForm(initial?: { checkin?: string; checkout?: string }) {
@@ -55,6 +55,7 @@ function createInitialForm(initial?: { checkin?: string; checkout?: string }) {
     status: "confirmed",
     blockType: "24_hours",
     notes: "",
+    sendWhatsapp: true,
   };
 }
 
@@ -89,14 +90,6 @@ export function BookingForm({
   const balance = form.total - form.initialPayment;
   const commissionBalance = form.commissionFixed - form.commissionPaid;
   const fullPropertyAvailable = unavailableUnitIds.size === 0;
-
-  const capacity = useMemo(
-    () =>
-      units
-        .filter((unit) => selectedUnits.includes(unit.code))
-        .reduce((sum, unit) => sum + unit.capacity, 0),
-    [selectedUnits, units],
-  );
 
   useEffect(() => {
     let active = true;
@@ -320,6 +313,7 @@ export function BookingForm({
       status: form.status,
       block_type: form.status === "blocked" ? form.blockType : null,
       notes: form.notes,
+      whatsapp_automation_enabled: form.sendWhatsapp,
     };
 
     const { data, error: createError } = await supabase.rpc("create_booking", {
@@ -348,12 +342,14 @@ export function BookingForm({
       body: JSON.stringify({ bookingId: created.id }),
       keepalive: true,
     }).catch(() => undefined);
-    void fetch("/api/whatsapp/dispatch", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ bookingId: created.id }),
-      keepalive: true,
-    }).catch(() => undefined);
+    if (form.sendWhatsapp) {
+      void fetch("/api/whatsapp/dispatch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bookingId: created.id }),
+        keepalive: true,
+      }).catch(() => undefined);
+    }
     resetForm();
     setSavedBooking({ id: created.id, reference: created.reference });
     setConfirmationPromptOpen(true);
@@ -419,8 +415,7 @@ export function BookingForm({
             <div className="form-section-heading">
               <h3>3. Unit selection</h3>
               <p>
-                Capacity selected: {capacity || 0} guests.
-                {availabilityLoading ? " Checking availability…" : unavailableUnitIds.size ? ` ${unavailableUnitIds.size} unit${unavailableUnitIds.size === 1 ? " is" : "s are"} sold for these dates.` : " All units are available."}
+                {availabilityLoading ? "Checking availability…" : unavailableUnitIds.size ? `${unavailableUnitIds.size} unit${unavailableUnitIds.size === 1 ? " is" : "s are"} sold for these dates.` : "All units are available."}
               </p>
             </div>
             <button
@@ -441,7 +436,7 @@ export function BookingForm({
                   <input id={`unit-${unit.id}`} type="checkbox" checked={selectedUnits.includes(unit.code)} disabled={unavailable || availabilityLoading} onChange={() => toggleUnit(unit.code)} />
                   <label htmlFor={`unit-${unit.id}`}>
                     {unit.code}
-                    <small>{unavailable ? "Sold for selected dates" : `${unit.unit_type} · ${unit.capacity} pax`}</small>
+                    <small>{unavailable ? "Sold for selected dates" : unit.unit_type}</small>
                   </label>
                 </div>
               )})}
@@ -525,6 +520,23 @@ export function BookingForm({
               {form.status === "blocked" && <Field label="Block duration"><select value={form.blockType} onChange={(e) => set("blockType", e.target.value)}><option value="24_hours">24 hours</option><option value="3_days">3 days</option></select></Field>}
               <Field label="Notes" className="span-2"><textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Special requests, caretaker notes or internal context" /></Field>
             </div>
+            <details className="booking-advanced-options">
+              <summary>Testing & automation options</summary>
+              <label className="booking-automation-option">
+                <input
+                  type="checkbox"
+                  checked={form.sendWhatsapp}
+                  onChange={(event) => set("sendWhatsapp", event.target.checked)}
+                />
+                <span>
+                  <strong>Send automatic WhatsApp messages</strong>
+                  <small>
+                    Leave this checked for real bookings. Uncheck only while testing—no confirmation or
+                    pre-arrival reminder will be queued.
+                  </small>
+                </span>
+              </label>
+            </details>
           </section>
 
           {mixWarning && (
@@ -556,7 +568,7 @@ export function BookingForm({
             <dl className="detail-list">
               <Detail label="Stay" value={`${form.nights} night${form.nights === 1 ? "" : "s"}`} />
               <Detail label="Units" value={formatUnitSummary(selectedUnits) || "None selected"} />
-              <Detail label="Guests" value={`${guests} · capacity ${capacity}`} />
+              <Detail label="Guests" value={`${guests}`} />
               {showRateBreakdown && <Detail label="Rate basis" value={`${form.pricingType === "per_room" ? "per room" : "per guest"} · ${multiplier}×`} />}
               <Detail label="Advance" value={formatINR(form.initialPayment)} />
               <Detail label="Guest balance" value={formatINR(balance)} />
