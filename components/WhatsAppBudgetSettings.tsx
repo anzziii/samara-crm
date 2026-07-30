@@ -87,7 +87,10 @@ export function WhatsAppBudgetSettings({
   const saved = message.includes("saved") || message.includes("Limits saved");
 
   return (
-    <section className={`content-card whatsapp-budget-card ${state}`}>
+    <section
+      className={`content-card settings-section whatsapp-budget-card ${state}`}
+      id="settings-whatsapp-budget"
+    >
       <div className="whatsapp-budget-heading">
         <div>
           <p className="card-label">Monthly spending safeguard</p>
