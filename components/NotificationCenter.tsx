@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, BellRing, CheckCheck, LoaderCircle, Smartphone, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Bell, BellRing, LoaderCircle, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 
 type NotificationEvent = {
@@ -15,16 +15,12 @@ type NotificationEvent = {
   created_at: string;
 };
 
-type PushState = "checking" | "enabled" | "disabled" | "blocked" | "unsupported";
-
 export function NotificationCenter({ userId }: { userId: string }) {
   const [events, setEvents] = useState<NotificationEvent[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
   const [loading, setLoading] = useState(true);
-  const [pushState, setPushState] = useState<PushState>("checking");
-  const [pushBusy, setPushBusy] = useState(false);
-  const [pushMessage, setPushMessage] = useState("");
   const [toast, setToast] = useState<NotificationEvent | null>(null);
   const unread = useMemo(
     () => events.filter((event) => !readIds.has(event.id)).length,
@@ -45,8 +41,21 @@ export function NotificationCenter({ userId }: { userId: string }) {
         .select("notification_id")
         .eq("user_id", userId),
     ]);
-    setEvents((eventRows ?? []) as NotificationEvent[]);
-    setReadIds(new Set((readRows ?? []).map((row: { notification_id: string }) => row.notification_id)));
+    const nextEvents = (eventRows ?? []) as NotificationEvent[];
+    const nextReadIds = new Set<string>(
+      (readRows ?? []).map((row: { notification_id: string }) => row.notification_id),
+    );
+    if (openRef.current) {
+      const unreadEvents = nextEvents.filter((event) => !nextReadIds.has(event.id));
+      unreadEvents.forEach((event) => nextReadIds.add(event.id));
+      if (unreadEvents.length) {
+        void supabase.from("notification_reads").upsert(
+          unreadEvents.map((event) => ({ notification_id: event.id, user_id: userId })),
+        );
+      }
+    }
+    setEvents(nextEvents);
+    setReadIds(nextReadIds);
     setLoading(false);
   }, [userId]);
 
@@ -87,10 +96,6 @@ export function NotificationCenter({ userId }: { userId: string }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  useEffect(() => {
-    void inspectPushState().then(setPushState);
-  }, []);
-
   async function markRead(notificationId: string) {
     const supabase = getBrowserSupabase();
     if (!supabase || readIds.has(notificationId)) return;
@@ -100,94 +105,31 @@ export function NotificationCenter({ userId }: { userId: string }) {
       .upsert({ notification_id: notificationId, user_id: userId });
   }
 
-  async function markAllRead() {
+  const markVisibleRead = useCallback(async () => {
     const supabase = getBrowserSupabase();
     if (!supabase) return;
     const unreadEvents = events.filter((event) => !readIds.has(event.id));
     if (!unreadEvents.length) return;
-    setReadIds(new Set(events.map((event) => event.id)));
+    setReadIds((current) => {
+      const next = new Set(current);
+      unreadEvents.forEach((event) => next.add(event.id));
+      return next;
+    });
     await supabase.from("notification_reads").upsert(
       unreadEvents.map((event) => ({ notification_id: event.id, user_id: userId })),
     );
+  }, [events, readIds, userId]);
+
+  function togglePanel() {
+    const next = !open;
+    openRef.current = next;
+    setOpen(next);
+    if (next && !loading) void markVisibleRead();
   }
 
-  async function enablePush() {
-    setPushBusy(true);
-    setPushMessage("");
-    try {
-      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-        setPushState("unsupported");
-        return;
-      }
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setPushState(permission === "denied" ? "blocked" : "disabled");
-        return;
-      }
-      const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!publicKey) throw new Error("Push delivery is not configured.");
-      const registration = await navigator.serviceWorker.ready;
-      const existing = await registration.pushManager.getSubscription();
-      const subscription = existing ?? await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
-      const serialized = subscription.toJSON();
-      if (!serialized.endpoint || !serialized.keys?.p256dh || !serialized.keys?.auth) {
-        throw new Error("The device did not return a valid push subscription.");
-      }
-      const supabase = getBrowserSupabase();
-      if (!supabase) throw new Error("The production connection is unavailable.");
-      const { error } = await supabase.from("push_subscriptions").upsert({
-        user_id: userId,
-        endpoint: serialized.endpoint,
-        p256dh: serialized.keys.p256dh,
-        auth: serialized.keys.auth,
-        user_agent: navigator.userAgent,
-      }, { onConflict: "endpoint" });
-      if (error) throw error;
-      setPushState("enabled");
-      setPushMessage("Phone notifications enabled. Send a test to verify this device.");
-    } catch (caught) {
-      setPushState("unsupported");
-      setPushMessage(caught instanceof Error ? caught.message : "This device could not enable phone notifications.");
-    } finally {
-      setPushBusy(false);
-    }
-  }
-
-  async function disablePush() {
-    setPushBusy(true);
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        const supabase = getBrowserSupabase();
-        if (supabase) {
-          await supabase.from("push_subscriptions").delete().eq("endpoint", subscription.endpoint);
-        }
-        await subscription.unsubscribe();
-      }
-      setPushState("disabled");
-      setPushMessage("");
-    } finally {
-      setPushBusy(false);
-    }
-  }
-
-  async function testPush() {
-    setPushBusy(true);
-    setPushMessage("");
-    try {
-      const response = await fetch("/api/notifications/test", { method: "POST" });
-      const payload = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) throw new Error(payload.error || "Test notification could not be sent.");
-      setPushMessage("Test sent. It should appear as a normal phone notification.");
-    } catch (caught) {
-      setPushMessage(caught instanceof Error ? caught.message : "Test notification could not be sent.");
-    } finally {
-      setPushBusy(false);
-    }
+  function closePanel() {
+    openRef.current = false;
+    setOpen(false);
   }
 
   return (
@@ -195,7 +137,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
       <button
         type="button"
         className="notification-button"
-        onClick={() => setOpen((current) => !current)}
+        onClick={togglePanel}
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
       >
@@ -210,38 +152,14 @@ export function NotificationCenter({ userId }: { userId: string }) {
               <p className="eyebrow">Team updates</p>
               <h2>Notifications</h2>
             </div>
-            <button className="icon-button" type="button" onClick={() => setOpen(false)} aria-label="Close notifications">
+            <button className="icon-button" type="button" onClick={closePanel} aria-label="Close notifications">
               <X size={19} />
             </button>
           </div>
 
-          <div className="push-control">
-            <Smartphone size={19} />
-            <div>
-              <strong>{pushLabel(pushState)}</strong>
-              <span>{pushHelp(pushState)}</span>
-            </div>
-            {pushState === "enabled" ? (
-              <span className="push-control-actions">
-                <button type="button" className="text-button" onClick={testPush} disabled={pushBusy}>Test</button>
-                <button type="button" className="text-button" onClick={disablePush} disabled={pushBusy}>Disable</button>
-              </span>
-            ) : (
-              <button type="button" className="button button-secondary" onClick={enablePush} disabled={pushBusy || pushState === "blocked"}>
-                {pushBusy ? <LoaderCircle className="spin" size={16} /> : <BellRing size={16} />}
-                Enable
-              </button>
-            )}
-          </div>
-          {pushMessage && <p className="push-message" role="status">{pushMessage}</p>}
-
           <div className="notification-list-head">
-            <strong>{unread ? `${unread} unread` : "You’re all caught up"}</strong>
-            {unread > 0 && (
-              <button type="button" className="text-button" onClick={markAllRead}>
-                <CheckCheck size={15} /> Mark all read
-              </button>
-            )}
+            <strong>Recent activity</strong>
+            <span>Seen automatically</span>
           </div>
 
           <div className="notification-list">
@@ -256,7 +174,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
                   className={isUnread ? "notification-item unread" : "notification-item"}
                   onClick={() => {
                     void markRead(event.id);
-                    setOpen(false);
+                    closePanel();
                   }}
                 >
                   <span className="notification-dot" aria-hidden="true" />
@@ -287,31 +205,6 @@ export function NotificationCenter({ userId }: { userId: string }) {
   );
 }
 
-async function inspectPushState(): Promise<PushState> {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    return "unsupported";
-  }
-  if (Notification.permission === "denied") return "blocked";
-  if (Notification.permission !== "granted") return "disabled";
-  const registration = await navigator.serviceWorker.ready;
-  return await registration.pushManager.getSubscription() ? "enabled" : "disabled";
-}
-
-function pushLabel(state: PushState) {
-  if (state === "enabled") return "Phone notifications enabled";
-  if (state === "blocked") return "Notifications blocked";
-  if (state === "unsupported") return "Install the app for notifications";
-  if (state === "checking") return "Checking this device";
-  return "Phone notifications are off";
-}
-
-function pushHelp(state: PushState) {
-  if (state === "enabled") return "New bookings can reach this device when the app is closed.";
-  if (state === "blocked") return "Allow Samara notifications in your phone or browser settings.";
-  if (state === "unsupported") return "On iPhone, add Samara to the Home Screen and reopen it.";
-  return "Enable once on every phone that should receive new booking alerts.";
-}
-
 function relativeTime(value: string) {
   const elapsedMinutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
   if (elapsedMinutes < 1) return "Just now";
@@ -323,11 +216,4 @@ function relativeTime(value: string) {
     month: "short",
     timeZone: "Asia/Kolkata",
   }).format(new Date(value));
-}
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replaceAll("-", "+").replaceAll("_", "/");
-  const rawData = window.atob(base64);
-  return Uint8Array.from([...rawData].map((character) => character.charCodeAt(0)));
 }
