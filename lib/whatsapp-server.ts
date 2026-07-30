@@ -118,9 +118,9 @@ function getConfiguration(): WhatsAppConfiguration {
     accessToken: process.env.WHATSAPP_ACCESS_TOKEN!,
     language: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en",
     confirmationTemplate:
-      process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation_v2",
+      process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation_v3",
     preArrivalTemplate:
-      process.env.WHATSAPP_PREARRIVAL_TEMPLATE || "samara_pre_arrival_reminder",
+      process.env.WHATSAPP_PREARRIVAL_TEMPLATE || "samara_pre_arrival_reminder_v2",
     cronSecret: process.env.CRON_SECRET!,
   };
 }
@@ -422,22 +422,13 @@ async function sendJob(
     };
   }
 
-  const [paymentsResult, settingsResult] = await Promise.all([
-    admin
-      .from("guest_payment_transactions")
-      .select("amount, direction")
-      .eq("booking_id", booking.id),
-    admin
-      .from("resort_settings")
-      .select("map_url, caretaker_phone")
-      .eq("id", true)
-      .single(),
-  ]);
-  if (paymentsResult.error || settingsResult.error || !settingsResult.data) {
+  const paymentsResult = await admin
+    .from("guest_payment_transactions")
+    .select("amount, direction")
+    .eq("booking_id", booking.id);
+  if (paymentsResult.error) {
     throw new WhatsAppSendError(
-      paymentsResult.error?.message ||
-        settingsResult.error?.message ||
-        "Resort settings are unavailable.",
+      paymentsResult.error.message || "Guest payment information is unavailable.",
       { retryable: true, code: "MESSAGE_DATA_UNAVAILABLE" },
     );
   }
@@ -457,8 +448,6 @@ async function sendJob(
           textParameter(booking.reference),
           textParameter(formatDate(booking.checkin_date)),
           textParameter(formatINR(balance)),
-          textParameter(settingsResult.data.map_url),
-          textParameter(settingsResult.data.caretaker_phone),
         ],
       },
     ],
