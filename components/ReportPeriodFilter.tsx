@@ -25,7 +25,7 @@ export function ReportPeriodFilter({ initialFrom, initialTo, summary }: ReportPe
               type="date"
               name="from"
               value={from}
-              onChange={(event) => setFrom(event.target.value)}
+              onInput={(event) => setFrom(event.currentTarget.value)}
               aria-label="Report start date"
             />
             {!from && <span className="report-date-placeholder" aria-hidden="true">Select date</span>}
@@ -39,7 +39,7 @@ export function ReportPeriodFilter({ initialFrom, initialTo, summary }: ReportPe
               type="date"
               name="to"
               value={to}
-              onChange={(event) => setTo(event.target.value)}
+              onInput={(event) => setTo(event.currentTarget.value)}
               aria-label="Report end date"
             />
             {!to && <span className="report-date-placeholder" aria-hidden="true">Select date</span>}
