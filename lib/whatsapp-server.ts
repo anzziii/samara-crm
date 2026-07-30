@@ -235,6 +235,96 @@ export async function dispatchDueWhatsAppMessages(options: {
   };
 }
 
+export async function sendWhatsAppConfirmationTest(options: {
+  origin: string;
+  bookingId: string;
+  recipient: string;
+  actorId?: string | null;
+}) {
+  const configuration = getConfiguration();
+  const admin = getAdminSupabase();
+  if (!admin) {
+    throw new WhatsAppSendError("The production database is not configured.", {
+      code: "DATABASE_NOT_CONFIGURED",
+    });
+  }
+  const { data: bookingData, error: bookingError } = await admin
+    .from("bookings")
+    .select(
+      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by",
+    )
+    .eq("id", options.bookingId)
+    .maybeSingle();
+  if (bookingError || !bookingData) {
+    throw new WhatsAppSendError(bookingError?.message || "The booking was not found.", {
+      code: "BOOKING_NOT_FOUND",
+    });
+  }
+  const booking = bookingData as BookingForMessage;
+  if (booking.status !== "confirmed") {
+    throw new WhatsAppSendError("Only a confirmed booking can be used for this test.", {
+      code: "BOOKING_NOT_CONFIRMED",
+    });
+  }
+
+  const recipient = normalizeWhatsAppPhone(options.recipient);
+  const confirmation = await prepareConfirmation(
+    admin,
+    configuration,
+    booking,
+    options.origin,
+  );
+  const messageId = await sendTemplate(configuration, {
+    recipient,
+    templateName: configuration.confirmationTemplate,
+    components: [
+      {
+        type: "header",
+        parameters: [
+          {
+            type: "document",
+            document: {
+              id: confirmation.mediaId,
+              filename: confirmation.filename,
+            },
+          },
+        ],
+      },
+      {
+        type: "body",
+        parameters: [
+          textParameter(booking.guest_name),
+          textParameter(booking.reference),
+          textParameter(formatDate(booking.checkin_date)),
+        ],
+      },
+    ],
+  });
+
+  await admin.from("audit_events").insert({
+    entity_type: "booking",
+    entity_id: booking.id,
+    action: "whatsapp_confirmation_test_sent",
+    after_data: {
+      reference: booking.reference,
+      recipient_last4: recipient.slice(-4),
+      template_name: configuration.confirmationTemplate,
+      confirmation_version: confirmation.version,
+      message_id: messageId,
+    },
+    reason: "Owner-authorized WhatsApp production verification",
+    actor_id: options.actorId ?? null,
+  });
+
+  return {
+    messageId,
+    reference: booking.reference,
+    confirmationVersion: confirmation.version,
+    filename: confirmation.filename,
+    recipientLast4: recipient.slice(-4),
+  };
+}
+
 async function sendJob(
   admin: AdminClient,
   configuration: WhatsAppConfiguration,
