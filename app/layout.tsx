@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { PwaRegister } from "@/components/PwaRegister";
+import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import "./globals.css";
 
 const inter = Inter({
@@ -69,7 +70,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${fraunces.variable}`}><PwaRegister />{children}</body>
+      <body className={`${inter.variable} ${fraunces.variable}`}>
+        <PwaRegister />
+        <InstallAppPrompt />
+        {children}
+      </body>
     </html>
   );
 }

@@ -15,6 +15,7 @@ import {
   Plus,
   Settings,
   ShieldCheck,
+  Smartphone,
   Users,
   X,
 } from "lucide-react";
@@ -285,6 +286,18 @@ export function AppShell({ children, profile }: AppShellProps) {
               {accountOpen && (
                 <div className="account-menu" role="menu">
                   <p role="presentation">{profile.email}</p>
+                  <button
+                    className="account-install-action"
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      window.dispatchEvent(new Event("samara-open-install-prompt"));
+                    }}
+                  >
+                    <Smartphone size={16} aria-hidden="true" />
+                    Install app
+                  </button>
                   <button
                     type="button"
                     role="menuitem"
