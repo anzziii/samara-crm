@@ -10,6 +10,13 @@ type ReportPeriodFilterProps = {
   summary: string;
 };
 
+function displayDate(value: string) {
+  if (!value) return "Select date";
+
+  const [year, month, day] = value.split("-");
+  return `${day}/${month}/${year}`;
+}
+
 export function ReportPeriodFilter({ initialFrom, initialTo, summary }: ReportPeriodFilterProps) {
   const [from, setFrom] = useState(initialFrom);
   const [to, setTo] = useState(initialTo);
@@ -20,32 +27,32 @@ export function ReportPeriodFilter({ initialFrom, initialTo, summary }: ReportPe
       <div className="report-filter-fields">
         <label>
           <span>From</span>
-          <span className={`report-date-control${from ? "" : " is-empty"}`}>
+          <span className={`report-date-control${from ? " has-value" : ""}`}>
+            <span className="report-date-value" aria-hidden="true">{displayDate(from)}</span>
+            <CalendarDays size={17} aria-hidden="true" />
             <input
               type="date"
               name="from"
               value={from}
               required
-              onInput={(event) => setFrom(event.currentTarget.value)}
+              onChange={(event) => setFrom(event.currentTarget.value)}
               aria-label="Report start date"
             />
-            {!from && <span className="report-date-placeholder" aria-hidden="true">Select date</span>}
-            <CalendarDays size={17} aria-hidden="true" />
           </span>
         </label>
         <label>
           <span>To</span>
-          <span className={`report-date-control${to ? "" : " is-empty"}`}>
+          <span className={`report-date-control${to ? " has-value" : ""}`}>
+            <span className="report-date-value" aria-hidden="true">{displayDate(to)}</span>
+            <CalendarDays size={17} aria-hidden="true" />
             <input
               type="date"
               name="to"
               value={to}
               required
-              onInput={(event) => setTo(event.currentTarget.value)}
+              onChange={(event) => setTo(event.currentTarget.value)}
               aria-label="Report end date"
             />
-            {!to && <span className="report-date-placeholder" aria-hidden="true">Select date</span>}
-            <CalendarDays size={17} aria-hidden="true" />
           </span>
         </label>
         <button className="button button-primary report-apply-button" type="submit">
