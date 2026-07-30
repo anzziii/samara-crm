@@ -5,6 +5,7 @@ import {
   isRetryableWhatsAppHttpStatus,
   isWhatsAppPreArrivalEligible,
   normalizeWhatsAppPhone,
+  selectWhatsAppConfirmationTemplate,
   whatsappKindLabel,
   whatsappRetryDelayMinutes,
   type WhatsAppDeliveryStatus,
@@ -59,6 +60,7 @@ type WhatsAppConfiguration = {
   accessToken: string;
   language: string;
   confirmationTemplate: string;
+  lateConfirmationTemplate: string;
   preArrivalTemplate: string;
   cronSecret: string;
 };
@@ -112,13 +114,16 @@ function getConfiguration(): WhatsAppConfiguration {
       { code: "WHATSAPP_NOT_CONFIGURED" },
     );
   }
+  const confirmationTemplate =
+    process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation_v2";
   return {
     graphVersion: process.env.WHATSAPP_GRAPH_VERSION || "v25.0",
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID!,
     accessToken: process.env.WHATSAPP_ACCESS_TOKEN!,
     language: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en",
-    confirmationTemplate:
-      process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation_v3",
+    confirmationTemplate,
+    lateConfirmationTemplate:
+      process.env.WHATSAPP_LATE_CONFIRMATION_TEMPLATE || confirmationTemplate,
     preArrivalTemplate:
       process.env.WHATSAPP_PREARRIVAL_TEMPLATE || "samara_pre_arrival_reminder_v2",
     cronSecret: process.env.CRON_SECRET!,
@@ -273,6 +278,7 @@ export async function sendWhatsAppConfirmationTest(options: {
   }
 
   const recipient = normalizeWhatsAppPhone(options.recipient);
+  const templateName = confirmationTemplateForBooking(configuration, booking);
   const confirmation = await prepareConfirmation(
     admin,
     configuration,
@@ -281,7 +287,7 @@ export async function sendWhatsAppConfirmationTest(options: {
   );
   const messageId = await sendTemplate(configuration, {
     recipient,
-    templateName: configuration.confirmationTemplate,
+    templateName,
     components: [
       {
         type: "header",
@@ -313,7 +319,7 @@ export async function sendWhatsAppConfirmationTest(options: {
     after_data: {
       reference: booking.reference,
       recipient_last4: recipient.slice(-4),
-      template_name: configuration.confirmationTemplate,
+      template_name: templateName,
       confirmation_version: confirmation.version,
       message_id: messageId,
     },
@@ -388,7 +394,7 @@ async function sendJob(
       booking,
       origin,
     );
-    const templateName = configuration.confirmationTemplate;
+    const templateName = confirmationTemplateForBooking(configuration, booking);
     const messageId = await sendTemplate(configuration, {
       recipient,
       templateName,
@@ -606,6 +612,18 @@ function metaResponseError(status: number, body: MetaErrorBody) {
 
 function textParameter(value: string) {
   return { type: "text", text: String(value || "—") };
+}
+
+function confirmationTemplateForBooking(
+  configuration: WhatsAppConfiguration,
+  booking: Pick<BookingForMessage, "created_at" | "checkin_date">,
+) {
+  return selectWhatsAppConfirmationTemplate({
+    createdAt: booking.created_at,
+    checkinDate: booking.checkin_date,
+    regularTemplate: configuration.confirmationTemplate,
+    lateTemplate: configuration.lateConfirmationTemplate,
+  });
 }
 
 function delay(milliseconds: number) {
