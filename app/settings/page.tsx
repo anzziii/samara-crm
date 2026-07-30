@@ -42,7 +42,8 @@ export default async function SettingsPage() {
             <p className="muted">
               Confirmation PDFs send after booking save. Pre-arrival reminders send on the
               evening before check-in only when the booking was created at least two days before
-              arrival.
+              arrival. Late-booking confirmations provide caretaker contact because no reminder
+              will follow.
             </p>
           </div>
           <span className={`whatsapp-configuration-badge ${whatsapp.ready ? "ready" : "setup"}`}>

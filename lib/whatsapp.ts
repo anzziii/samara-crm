@@ -80,3 +80,14 @@ export function isWhatsAppPreArrivalEligible(
 
   return toDayNumber(checkinDate) - toDayNumber(bookingDate) >= 2;
 }
+
+export function selectWhatsAppConfirmationTemplate(options: {
+  createdAt: string;
+  checkinDate: string;
+  regularTemplate: string;
+  lateTemplate: string;
+}) {
+  return isWhatsAppPreArrivalEligible(options.createdAt, options.checkinDate)
+    ? options.regularTemplate
+    : options.lateTemplate;
+}

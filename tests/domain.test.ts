@@ -23,6 +23,7 @@ import {
   isRetryableWhatsAppHttpStatus,
   isWhatsAppPreArrivalEligible,
   normalizeWhatsAppPhone,
+  selectWhatsAppConfirmationTemplate,
   whatsappRetryDelayMinutes,
 } from "../lib/whatsapp.ts";
 import {
@@ -115,6 +116,36 @@ test("WhatsApp pre-arrival reminders require two calendar days of lead time", ()
   assert.equal(
     isWhatsAppPreArrivalEligible("2026-08-01T20:30:00Z", "2026-08-03"),
     false,
+  );
+});
+
+test("WhatsApp confirmations route late bookings to caretaker support", () => {
+  assert.equal(
+    selectWhatsAppConfirmationTemplate({
+      createdAt: "2026-08-01T10:00:00+05:30",
+      checkinDate: "2026-08-03",
+      regularTemplate: "call_samara",
+      lateTemplate: "contact_caretaker",
+    }),
+    "call_samara",
+  );
+  assert.equal(
+    selectWhatsAppConfirmationTemplate({
+      createdAt: "2026-08-02T10:00:00+05:30",
+      checkinDate: "2026-08-03",
+      regularTemplate: "call_samara",
+      lateTemplate: "contact_caretaker",
+    }),
+    "contact_caretaker",
+  );
+  assert.equal(
+    selectWhatsAppConfirmationTemplate({
+      createdAt: "2026-08-03T08:00:00+05:30",
+      checkinDate: "2026-08-03",
+      regularTemplate: "call_samara",
+      lateTemplate: "contact_caretaker",
+    }),
+    "contact_caretaker",
   );
 });
 
