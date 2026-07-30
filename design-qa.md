@@ -1,64 +1,64 @@
-# Mobile Owner reports design QA
+# iPhone Owner reports date-control QA
 
 ## Evidence
 
-- Source visual truth: `C:\Users\anzi2\.codex\codex-remote-attachments\019fa8a6-d3a2-7fc2-8fc6-70e4733474d1\2C64ADB9-8FC5-411E-BB6F-BB1D9F615266\1-Photo-1.jpg`
-- Production implementation screenshot: `C:\Users\anzi2\Documents\Samara Booking System\design-qa-owner-reports-mobile.png`
-- Side-by-side comparison: `C:\Users\anzi2\Documents\Samara Booking System\design-qa-owner-reports-comparison.png`
+- Source visual truth: `C:\Users\anzi2\.codex\codex-remote-attachments\019fa8a6-d3a2-7fc2-8fc6-70e4733474d1\08FD4C1A-72A6-4056-A33C-9E7583566F2E\1-Photo-1.jpg`
+- Production implementation screenshot: `C:\Users\anzi2\Documents\Samara Booking System\design-qa-owner-reports-iphone-date-controls.png`
+- Focused side-by-side comparison: `C:\Users\anzi2\Documents\Samara Booking System\design-qa-owner-reports-iphone-comparison.png`
 - Production route: `https://samara-crm-production.vercel.app/reports`
-- State: signed-in owner report, All dates selected
-- CSS viewport: 393 × 852 pixels
-- Source pixels: 588 × 1280
-- Implementation pixels: 378 × 819
-- Comparison normalization: both images resized to 393 × 852 at equivalent mobile density before horizontal composition
+- State: signed-in owner report, All dates selected, both date fields empty
+- CSS viewport: 393 × 852 pixels at device scale factor 1
+- Source pixels: 1129 × 1280
+- Implementation pixels: 378 × 819 (browser capture excludes its 15 px scrollbar area)
+- Comparison pixels: 756 × 368
+- Comparison normalization: removed the source device-status area, scaled the remaining 1129 × 1100 app crop to 378 × 368, and compared it with the matching 378 × 368 production crop
 
 ## Findings and comparison history
 
-- [P1 resolved] The source date controls appear as empty white bars with no affordance or selected-value guidance.
-  - Fix: added explicit `Select date` prompts, consistent calendar icons, 47 px touch targets, native date-picker hit areas, and synchronized filled/empty states.
-  - Post-fix evidence: both fields are immediately identifiable as date controls; selecting a date removes its prompt and clearing it restores the prompt.
-- [P2 resolved] The source filter card lacks clear separation between date selection, actions, and the current filter summary.
-  - Fix: introduced balanced 11 px grid gaps, consistent button heights, `All dates` copy, and a divided summary footer.
-  - Post-fix evidence: the filter is a 350 × 194 px card with two aligned 156 px date controls and two equal action buttons.
-- [P2 resolved] The source green income section is overly tall and its lower metrics disappear behind the persistent mobile navigation.
-  - Fix: tightened hero padding, typography, copy width, metric-cell padding, and internal gaps.
-  - Post-fix evidence: the complete 350 × 332 px income summary fits above the navigation at the tested viewport.
-- [P2 resolved] The source heading and CSV action feel loosely aligned and consume unnecessary vertical space.
-  - Fix: converted the heading to a compact two-column mobile grid, reduced the heading scale, and aligned a 44 px CSV action to the top.
-  - Post-fix evidence: heading, explanation, and export control fit within a 350 × 108 px region.
+- [P1 resolved] Real iPhone date fields ignored the grid track width and overflowed into one joined pill.
+  - Earlier attempt: styled two visible native `input[type="date"]` elements and hid only their browser indicators. This looked correct in desktop emulation but still collided in the user’s iPhone capture.
+  - Final fix: the visible boxes are now fixed-width Samara controls constrained by the two-column grid. Each native iOS date input is a transparent overlay contained inside its own box, so it can open the native picker without controlling layout.
+  - Post-fix evidence: From ends at x 161.42, To begins at x 171.42, leaving a measured 10 px gap. Both visible boxes are 133.42 × 47 px and the page has no horizontal overflow.
+- [P2 resolved] A selected native date updated the hidden input but initially did not update the custom label in automated interaction testing.
+  - Fix: synchronize React state from the input event emitted by native and automated date selection.
+  - Post-fix evidence: setting `2026-07-01` produces visible `01/07/2026` and the `has-value` state; clearing restores `Select date`.
 
 ## Full-view comparison evidence
 
-The normalized comparison shows a clearer top-to-bottom hierarchy: page context, reporting period, current period summary, then income. The same report values, colors, typography families, CSV export, date filtering, and bottom navigation remain intact. More information now fits above the fold without reducing touch-target size.
+The focused comparison shows the exact regression on the left and the production correction on the right. The real-iPhone source has two native fields flowing through their shared boundary. The final production view has two distinct controls, separate calendar icons, consistent padding, equal height, and a visible 10 px gutter. The surrounding heading, CSV action, filter actions, report summary, typography, colors, and card treatment remain unchanged.
 
 ## Focused-region comparison evidence
 
-Production geometry:
+Production geometry at the 393 × 852 CSS viewport:
 
-- Heading: x 14, y 83, width 350, height 108
-- Filter panel: x 14, y 207, width 350, height 194
-- From input: x 28, y 237, width 156, height 47
-- To input: x 194, y 237, width 156, height 47
-- Income hero: x 14, y 417, width 350, height 332
-- Document horizontal overflow: none
+- From control: x 28, right 161.42, width 133.42, height 47
+- To control: x 171.42, right 304.84, width 133.42, height 47
+- Inter-control gap: 10 px
+- Hidden From picker: x 29, right 160.42, width 131.42
+- Hidden To picker: x 172.42, right 303.84, width 131.42
+- Document width: 378 px
+- Body width: 378 px
+- Horizontal overflow: none
 
 ## Fidelity surfaces
 
-- Fonts and typography: existing Fraunces display face and UI type preserved; mobile heading, money values, labels, and helper copy now use a tighter hierarchy without truncation.
-- Spacing and layout rhythm: consistent 14 px page gutters, paired 10–11 px control gaps, 16 px section spacing, and aligned card edges.
-- Colors and visual tokens: existing cream, white, forest green, border, and muted text tokens preserved; active All dates treatment remains semantic.
-- Image and icon quality: existing Lucide download, filter, and calendar icons retained at consistent stroke weight; no raster or approximate assets introduced.
-- Copy and content: report calculations and explanations are unchanged; `All` was clarified to `All dates`, and empty fields now say `Select date`.
+- Fonts and typography: existing Fraunces display typography and UI font hierarchy are preserved; date prompts remain legible and selected dates use DD/MM/YYYY.
+- Spacing and layout rhythm: the paired fields now respect the existing two-column grid with a stable 10 px gutter and equal 47 px touch targets.
+- Colors and visual tokens: cream, white, forest green, border, muted prompt, and active All dates tokens are unchanged.
+- Image and icon quality: existing Lucide calendar icons remain sharp and consistently aligned; no raster or approximate replacement assets were introduced.
+- Copy and content: report values and labels are unchanged; empty controls say `Select date`, and selected dates use the requested display format.
 
 ## Verification
 
-- From/To date selection and clearing: passed
-- Both dates required for a custom period: passed
-- All dates reset link: present and unchanged
-- CSV export link: present and unchanged
+- Production date-field separation on mobile: passed
+- Selected-date display (`2026-07-01` → `01/07/2026`): passed
+- Clearing restores the empty prompt: passed
+- Both dates remain required for a custom period: passed
+- Native date picker remains the full-box tap target: passed
 - Mobile horizontal overflow: none
 - Browser console warnings/errors: none
 - Lint, typecheck, 25 tests, and production build: passed
+- GitHub Quality checks and Vercel deployment: passed
 
 ## Follow-up polish
 
