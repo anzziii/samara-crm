@@ -69,15 +69,18 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
 
   return (
     <AppShell profile={profile}>
-      <div className="page-heading">
-        <div>
+      <div className="booking-detail-page">
+      <div className="page-heading booking-detail-heading">
+        <div className="booking-detail-heading-main">
           <Link href="/bookings" className="eyebrow" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><ChevronLeft size={14} /> Back to bookings</Link>
-          <h2>{booking.reference}</h2>
-          <p className="muted">{booking.guest_name} · Created {formatDateTime(booking.created_at)}</p>
-        </div>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <StatusBadge status={booking.status} />
-          {canEdit && <Link className="button button-secondary" href={`/bookings/${id}/edit`}><Pencil size={17} /><span>Edit</span></Link>}
+          <div className="booking-detail-reference-line">
+            <h2>{booking.reference}</h2>
+            <StatusBadge status={booking.status} />
+          </div>
+          <div className="booking-detail-meta-line">
+            <p className="muted">{booking.guest_name} · Created {formatDateTime(booking.created_at)}</p>
+            {canEdit && <Link className="button button-secondary booking-detail-edit" href={`/bookings/${id}/edit`}><Pencil size={17} /><span>Edit</span></Link>}
+          </div>
         </div>
       </div>
 
@@ -208,6 +211,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
 
           {booking.notes && <section className="content-card"><p className="card-label">Notes & special requests</p><p style={{ marginBottom: 0, whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{booking.notes}</p></section>}
         </aside>
+      </div>
       </div>
     </AppShell>
   );

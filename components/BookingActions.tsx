@@ -23,8 +23,6 @@ type BookingActionsProps = {
   hasConfirmation?: boolean;
 };
 
-const DELETE_CONFIRMATION_WORD = "CONFIRM";
-
 export function BookingActions({
   bookingId,
   bookingReference,
@@ -45,7 +43,7 @@ export function BookingActions({
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [commissionOpen, setCommissionOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleteAcknowledged, setDeleteAcknowledged] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [payment, setPayment] = useState({ amount: "", direction: "payment", mode: "upi", note: "" });
 
@@ -167,7 +165,7 @@ export function BookingActions({
   }
 
   async function deleteBooking() {
-    if (!canDelete || deleteConfirmation.trim().toUpperCase() !== DELETE_CONFIRMATION_WORD) return;
+    if (!canDelete || !deleteAcknowledged) return;
     setBusy("delete");
     setMessage("");
     try {
@@ -203,7 +201,7 @@ export function BookingActions({
         <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Payment</button>
         <button className="button button-secondary" onClick={generateConfirmation} disabled={Boolean(busy)}>
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
-          {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate confirmation" : "Generate confirmation"}
+          {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate PDF" : "Generate PDF"}
         </button>
         <button className="button button-secondary" onClick={shareBooking}><Share2 size={17} /> Share</button>
         <details className="booking-more">
@@ -218,7 +216,7 @@ export function BookingActions({
             )}
             {agentId && <button className="button button-secondary" onClick={() => { setCommissionOpen(!commissionOpen); setPaymentOpen(false); }}><Banknote size={17} /> Record commission payment</button>}
             {!["cancelled", "checked_out"].includes(status) && <button className="button button-secondary" onClick={() => changeStatus("cancelled")} disabled={Boolean(busy)}><XCircle size={17} /> Cancel booking</button>}
-            {canDelete && <button className="button button-danger" type="button" onClick={() => { setDeleteConfirmation(""); setDeleteOpen(true); }} disabled={Boolean(busy)}><Trash2 size={17} /> Delete booking</button>}
+            {canDelete && <button className="button button-danger" type="button" onClick={() => { setDeleteAcknowledged(false); setDeleteOpen(true); }} disabled={Boolean(busy)}><Trash2 size={17} /> Delete booking</button>}
           </div>
         </details>
       </div>
@@ -291,19 +289,19 @@ export function BookingActions({
               This permanently removes the booking, its payments, history and confirmation PDFs.
               The reserved dates will become available immediately. This cannot be undone.
             </p>
-            <div className="field">
-              <label htmlFor="delete-booking-confirmation">
-                Type <strong>{DELETE_CONFIRMATION_WORD}</strong> to confirm
-              </label>
+            <label className="delete-booking-acknowledgement" htmlFor="delete-booking-confirmation">
               <input
                 id="delete-booking-confirmation"
-                value={deleteConfirmation}
-                onChange={(event) => setDeleteConfirmation(event.target.value)}
-                placeholder={DELETE_CONFIRMATION_WORD}
-                autoComplete="off"
+                type="checkbox"
+                checked={deleteAcknowledged}
+                onChange={(event) => setDeleteAcknowledged(event.target.checked)}
                 autoFocus
               />
-            </div>
+              <span>
+                <strong>I understand this booking will be permanently deleted</strong>
+                <small>Payments, audit history, confirmation files, and reserved dates are included.</small>
+              </span>
+            </label>
             <div className="modal-actions">
               <button className="button button-secondary" type="button" onClick={() => setDeleteOpen(false)} disabled={busy === "delete"}>
                 Keep booking
@@ -312,7 +310,7 @@ export function BookingActions({
                 className="button button-danger"
                 type="button"
                 onClick={deleteBooking}
-                disabled={busy === "delete" || deleteConfirmation.trim().toUpperCase() !== DELETE_CONFIRMATION_WORD}
+                disabled={busy === "delete" || !deleteAcknowledged}
               >
                 {busy === "delete" ? <LoaderCircle className="spin" size={18} /> : <Trash2 size={18} />}
                 {busy === "delete" ? "Deleting…" : "Delete permanently"}
