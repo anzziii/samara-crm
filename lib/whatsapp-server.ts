@@ -3,6 +3,7 @@ import { formatDate, formatINR, paymentBalance } from "@/lib/domain";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import {
   isRetryableWhatsAppHttpStatus,
+  isWhatsAppPreArrivalEligible,
   normalizeWhatsAppPhone,
   whatsappKindLabel,
   whatsappRetryDelayMinutes,
@@ -49,6 +50,7 @@ type BookingForMessage = {
   total_amount: number;
   status: string;
   created_by: string;
+  created_at: string;
 };
 
 type WhatsAppConfiguration = {
@@ -116,7 +118,7 @@ function getConfiguration(): WhatsAppConfiguration {
     accessToken: process.env.WHATSAPP_ACCESS_TOKEN!,
     language: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en",
     confirmationTemplate:
-      process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation",
+      process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation_v2",
     preArrivalTemplate:
       process.env.WHATSAPP_PREARRIVAL_TEMPLATE || "samara_pre_arrival_reminder",
     cronSecret: process.env.CRON_SECRET!,
@@ -198,7 +200,10 @@ export async function dispatchDueWhatsAppMessages(options: {
               caught instanceof Error ? caught.message : "WhatsApp delivery failed.",
               { retryable: true },
             );
-      if (sendError.code === "BOOKING_NOT_CONFIRMED") {
+      if (
+        sendError.code === "BOOKING_NOT_CONFIRMED" ||
+        sendError.code === "REMINDER_NOT_ELIGIBLE"
+      ) {
         await admin
           .from("whatsapp_messages")
           .update({ budget_period: null, budget_reserved_inr: 0 })
@@ -251,7 +256,7 @@ export async function sendWhatsAppConfirmationTest(options: {
   const { data: bookingData, error: bookingError } = await admin
     .from("bookings")
     .select(
-      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by",
+      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by, created_at",
     )
     .eq("id", options.bookingId)
     .maybeSingle();
@@ -334,7 +339,7 @@ async function sendJob(
   const { data: bookingData, error: bookingError } = await admin
     .from("bookings")
     .select(
-      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by",
+      "id, reference, guest_name, phone_display, checkin_date, checkout_date, total_amount, status, created_by, created_at",
     )
     .eq("id", job.booking_id)
     .maybeSingle();
@@ -355,6 +360,24 @@ async function sendJob(
     throw new WhatsAppSendError("The booking is no longer confirmed.", {
       code: "BOOKING_NOT_CONFIRMED",
     });
+  }
+
+  if (
+    job.kind === "pre_arrival" &&
+    !isWhatsAppPreArrivalEligible(booking.created_at, booking.checkin_date)
+  ) {
+    await admin
+      .from("whatsapp_messages")
+      .update({
+        status: "skipped",
+        last_error:
+          "Pre-arrival reminders require at least two calendar days between booking creation and check-in.",
+      })
+      .eq("id", job.id);
+    throw new WhatsAppSendError(
+      "The booking was created too close to check-in for a pre-arrival reminder.",
+      { code: "REMINDER_NOT_ELIGIBLE" },
+    );
   }
 
   const recipient = normalizeWhatsAppPhone(booking.phone_display);

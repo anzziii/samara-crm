@@ -54,3 +54,29 @@ export function isRetryableWhatsAppHttpStatus(status: number) {
 export function whatsappRetryDelayMinutes(attemptCount: number) {
   return Math.min(60, 5 * 2 ** Math.max(0, attemptCount - 1));
 }
+
+export function isWhatsAppPreArrivalEligible(
+  createdAt: string,
+  checkinDate: string,
+  timeZone = "Asia/Kolkata",
+) {
+  const created = new Date(createdAt);
+  if (Number.isNaN(created.getTime()) || !/^\d{4}-\d{2}-\d{2}$/.test(checkinDate)) {
+    return false;
+  }
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(created);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const bookingDate = `${values.year}-${values.month}-${values.day}`;
+  const toDayNumber = (value: string) => {
+    const [year, month, day] = value.split("-").map(Number);
+    return Date.UTC(year, month - 1, day) / 86_400_000;
+  };
+
+  return toDayNumber(checkinDate) - toDayNumber(bookingDate) >= 2;
+}
