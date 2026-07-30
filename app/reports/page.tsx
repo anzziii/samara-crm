@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Download, Filter } from "lucide-react";
+import { Download } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { ReportPeriodFilter } from "@/components/ReportPeriodFilter";
 import { requireProfile } from "@/lib/auth";
 import { formatDate, formatINR, nightsBetween, paymentBalance } from "@/lib/domain";
 
@@ -77,28 +78,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <AppShell profile={profile}>
-      <div className="page-heading">
-        <div><p className="eyebrow">Operational and income insight</p><h2>Owner reports</h2><p className="muted">Adjusted values include recorded refunds and discounts.</p></div>
-        <a className="button button-secondary" href="/api/exports/bookings"><Download size={17} /> CSV</a>
+      <div className="page-heading report-page-heading">
+        <div className="report-heading-copy"><p className="eyebrow">Operational and income insight</p><h2>Owner reports</h2><p className="muted">Adjusted values include recorded refunds and discounts.</p></div>
+        <a className="button button-secondary report-csv-button" href="/api/exports/bookings"><Download size={17} /> CSV</a>
       </div>
-      <form className="panel report-filter" method="get">
-        <div className="report-filter-fields">
-          <label>From<input type="date" name="from" defaultValue={from} /></label>
-          <label>To<input type="date" name="to" defaultValue={to} /></label>
-          <button className="button button-primary" type="submit"><Filter size={16} /> Apply period</button>
-          <Link
-            className={`button button-secondary report-all-button${!from && !to ? " is-active" : ""}`}
-            href="/reports"
-            aria-current={!from && !to ? "page" : undefined}
-          >
-            All
-          </Link>
-        </div>
-        <span className="report-filter-summary">{from || to ? `${from ? formatDate(from) : "Beginning"} – ${to ? formatDate(to) : "Today"}` : "Showing all booking dates"}</span>
-      </form>
+      <ReportPeriodFilter
+        initialFrom={from}
+        initialTo={to}
+        summary={from || to ? `${from ? formatDate(from) : "Beginning"} – ${to ? formatDate(to) : "Today"}` : "Showing all booking dates"}
+      />
 
       <section className="money-hero report-hero">
-        <div><p className="eyebrow eyebrow-light">Net booking income</p><strong>{formatINR(sums.payable - commissionFixed)}</strong><span>Adjusted booking value less fixed agent commission. This is not accounting profit.</span></div>
+        <div className="report-hero-intro"><p className="eyebrow eyebrow-light">Net booking income</p><strong>{formatINR(sums.payable - commissionFixed)}</strong><span>Adjusted booking value less fixed agent commission. This is not accounting profit.</span></div>
         <div className="money-hero-grid">
           <div><span>Adjusted booking value</span><b>{formatINR(sums.payable)}</b></div>
           <div><span>Net collected</span><b>{formatINR(sums.collected)}</b></div>
