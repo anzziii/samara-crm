@@ -10,6 +10,12 @@ export type WhatsAppDeliveryStatus =
   | "failed"
   | "skipped";
 
+export const WHATSAPP_TEMPLATE_NAMES = {
+  confirmation: "samara_booking_confirmation_v2",
+  lateConfirmation: "samara_booking_confirmation_v3",
+  preArrival: "samara_pre_arrival_reminder_v2",
+} as const;
+
 export function normalizeWhatsAppPhone(value: string, defaultCountryCode = "91") {
   const trimmed = value.trim();
   const hadInternationalPrefix = trimmed.startsWith("+") || trimmed.startsWith("00");

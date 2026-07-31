@@ -24,6 +24,7 @@ import {
   isWhatsAppPreArrivalEligible,
   normalizeWhatsAppPhone,
   selectWhatsAppConfirmationTemplate,
+  WHATSAPP_TEMPLATE_NAMES,
   whatsappRetryDelayMinutes,
 } from "../lib/whatsapp.ts";
 import {
@@ -147,6 +148,14 @@ test("WhatsApp confirmations route late bookings to caretaker support", () => {
     }),
     "contact_caretaker",
   );
+});
+
+test("WhatsApp production template names use the approved v2 rollout", () => {
+  assert.deepEqual(WHATSAPP_TEMPLATE_NAMES, {
+    confirmation: "samara_booking_confirmation_v2",
+    lateConfirmation: "samara_booking_confirmation_v3",
+    preArrival: "samara_pre_arrival_reminder_v2",
+  });
 });
 
 test("WhatsApp budget warns and pauses before the hard limit is exceeded", () => {
