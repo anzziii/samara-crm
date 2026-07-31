@@ -6,6 +6,7 @@ import {
   isWhatsAppPreArrivalEligible,
   normalizeWhatsAppPhone,
   selectWhatsAppConfirmationTemplate,
+  WHATSAPP_TEMPLATE_NAMES,
   whatsappKindLabel,
   whatsappRetryDelayMinutes,
   type WhatsAppDeliveryStatus,
@@ -116,7 +117,7 @@ function getConfiguration(): WhatsAppConfiguration {
     );
   }
   const confirmationTemplate =
-    process.env.WHATSAPP_CONFIRMATION_TEMPLATE || "samara_booking_confirmation_v2";
+    process.env.WHATSAPP_CONFIRMATION_TEMPLATE || WHATSAPP_TEMPLATE_NAMES.confirmation;
   return {
     graphVersion: process.env.WHATSAPP_GRAPH_VERSION || "v25.0",
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID!,
@@ -124,9 +125,10 @@ function getConfiguration(): WhatsAppConfiguration {
     language: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en",
     confirmationTemplate,
     lateConfirmationTemplate:
-      process.env.WHATSAPP_LATE_CONFIRMATION_TEMPLATE || confirmationTemplate,
+      process.env.WHATSAPP_LATE_CONFIRMATION_TEMPLATE ||
+      WHATSAPP_TEMPLATE_NAMES.lateConfirmation,
     preArrivalTemplate:
-      process.env.WHATSAPP_PREARRIVAL_TEMPLATE || "samara_pre_arrival_reminder_v2",
+      process.env.WHATSAPP_PREARRIVAL_TEMPLATE || WHATSAPP_TEMPLATE_NAMES.preArrival,
     cronSecret: process.env.CRON_SECRET!,
   };
 }

@@ -52,22 +52,30 @@ Required environment variables:
 - `WHATSAPP_VERIFY_TOKEN`
 - `WHATSAPP_TEMPLATE_LANGUAGE`
 - `WHATSAPP_CONFIRMATION_TEMPLATE`
+- `WHATSAPP_LATE_CONFIRMATION_TEMPLATE`
 - `WHATSAPP_PREARRIVAL_TEMPLATE`
 
 Never commit `.env.local`.
 
 ## WhatsApp automation
 
-The direct Meta Cloud API integration sends two utility messages for new confirmed
-bookings:
+The direct Meta Cloud API integration uses three approved Utility templates:
 
-1. `samara_booking_confirmation` immediately after save. Configure an approved
-   Utility template with a **Document** header and three body variables in this
-   order: guest name, booking reference, and check-in date.
-2. `samara_pre_arrival_reminder` on the evening before arrival. Configure an
-   approved Utility template with six body variables in this order: guest name,
-   booking reference, check-in date, balance due, Google Maps URL, and caretaker
-   phone.
+1. `samara_booking_confirmation_v2` sends immediately after save when the booking
+   is made at least two calendar days before arrival. It has a **Document** header,
+   three body variables (guest name, booking reference, check-in date), directions,
+   and a Call Samara action.
+2. `samara_booking_confirmation_v3` sends instead for previous-day and same-day
+   bookings. It uses the same header and variables, but routes check-in support to
+   the caretaker because those bookings do not receive a separate reminder.
+3. `samara_pre_arrival_reminder_v2` sends on the evening before arrival only when
+   the booking was created at least two calendar days earlier. It has four body
+   variables (guest name, booking reference, check-in date, balance due), plus
+   directions and caretaker actions.
+
+The caretaker actions point to `/api/public/caretaker-whatsapp`, which resolves the
+current caretaker number from CRM Settings at click time. The retired unsuffixed
+templates are not used by the application.
 
 Set the webhook callback to `/api/whatsapp/webhook`, subscribe it to WhatsApp
 message events, and use the same secret value stored as
