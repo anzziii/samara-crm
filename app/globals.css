@@ -4468,6 +4468,27 @@ textarea:focus-visible {
   color: #b73535;
 }
 
+.whatsapp-resend-confirmation {
+  display: grid;
+  gap: 7px;
+  margin-top: 5px;
+  padding: 9px 10px;
+  border: 1px solid #e4b5af;
+  border-radius: 10px;
+  background: #fff7f5;
+}
+
+.whatsapp-resend-confirmation > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.whatsapp-resend-confirmation .whatsapp-retry {
+  margin-top: 0;
+}
+
 .whatsapp-delivery-empty {
   margin-top: 12px;
   font-size: .75rem;
@@ -4475,6 +4496,81 @@ textarea:focus-visible {
 
 .whatsapp-delivery-notice {
   margin-top: 12px;
+}
+
+.privacy-page {
+  min-height: 100dvh;
+  padding: clamp(24px, 5vw, 64px) 18px;
+  color: var(--samara-text);
+  background:
+    radial-gradient(circle at top right, rgba(44, 101, 69, .1), transparent 30rem),
+    var(--samara-bg);
+}
+
+.privacy-document {
+  width: min(780px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 54px);
+  border: 1px solid var(--samara-border);
+  border-radius: 24px;
+  background: var(--samara-surface);
+  box-shadow: 0 22px 60px rgba(31, 39, 33, .08);
+}
+
+.privacy-document header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--samara-border);
+}
+
+.privacy-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 20px;
+  place-items: center;
+  border-radius: 15px;
+  color: #fff;
+  background: var(--samara-primary);
+}
+
+.privacy-document h1 {
+  margin: 5px 0 8px;
+  font-family: var(--font-fraunces), serif;
+  font-size: clamp(2.35rem, 7vw, 4rem);
+  line-height: 1;
+}
+
+.privacy-document h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-fraunces), serif;
+  font-size: 1.35rem;
+}
+
+.privacy-document section {
+  padding-top: 25px;
+}
+
+.privacy-document p {
+  margin: 0;
+  color: var(--samara-text-secondary);
+  line-height: 1.75;
+}
+
+.privacy-document .privacy-updated {
+  margin-bottom: 18px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.privacy-document footer {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--samara-border);
+}
+
+.privacy-document footer a {
+  color: var(--samara-primary);
+  font-weight: 800;
 }
 
 .whatsapp-settings-card {

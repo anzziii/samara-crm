@@ -46,6 +46,7 @@ export function WhatsAppDeliveryCard({
 }) {
   const [messages, setMessages] = useState(initialMessages);
   const [retrying, setRetrying] = useState("");
+  const [confirmingResend, setConfirmingResend] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -105,7 +106,8 @@ export function WhatsAppDeliveryCard({
       {messages.length ? (
         <div className="whatsapp-delivery-list">
           {messages.map((message) => {
-            const statusClass = ["failed", "budget_paused"].includes(message.status)
+            const needsAttention = Boolean(message.last_error);
+            const statusClass = ["failed", "budget_paused"].includes(message.status) || needsAttention
               ? "danger"
               : ["delivered", "read"].includes(message.status)
                 ? "success"
@@ -126,7 +128,7 @@ export function WhatsAppDeliveryCard({
                   {message.last_error && (
                     <small className="whatsapp-delivery-error">{message.last_error}</small>
                   )}
-                  {canEdit && message.status === "failed" && (
+                  {canEdit && ["failed", "retry"].includes(message.status) && (
                     <button
                       className="text-button whatsapp-retry"
                       type="button"
@@ -140,6 +142,48 @@ export function WhatsAppDeliveryCard({
                       )}
                       Retry now
                     </button>
+                  )}
+                  {canEdit && message.status === "sent" && message.last_error && (
+                    confirmingResend === message.id ? (
+                      <div className="whatsapp-resend-confirmation">
+                        <small>
+                          Meta accepted the earlier message. Resending may create a duplicate and
+                          may be charged again.
+                        </small>
+                        <div>
+                          <button
+                            className="text-button whatsapp-retry"
+                            type="button"
+                            onClick={() => retry(message)}
+                            disabled={Boolean(retrying)}
+                          >
+                            {retrying === message.id ? (
+                              <LoaderCircle className="spin" size={14} />
+                            ) : (
+                              <RotateCw size={14} />
+                            )}
+                            Resend anyway
+                          </button>
+                          <button
+                            className="text-button"
+                            type="button"
+                            onClick={() => setConfirmingResend("")}
+                            disabled={Boolean(retrying)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        className="text-button whatsapp-retry"
+                        type="button"
+                        onClick={() => setConfirmingResend(message.id)}
+                      >
+                        <RotateCw size={14} />
+                        Resend confirmation
+                      </button>
+                    )
                   )}
                 </div>
               </article>

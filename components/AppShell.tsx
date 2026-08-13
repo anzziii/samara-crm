@@ -126,6 +126,28 @@ export function AppShell({ children, profile }: AppShellProps) {
   }, [isOwner, profile.id]);
 
   useEffect(() => {
+    if (profile.role === "owner_viewer") return;
+    let lastRun = 0;
+    const processWhatsAppQueue = () => {
+      if (!navigator.onLine || document.visibilityState !== "visible") return;
+      if (Date.now() - lastRun < 4 * 60 * 1000) return;
+      lastRun = Date.now();
+      void fetch("/api/whatsapp/pump", { method: "POST" }).catch(() => undefined);
+    };
+    const initial = window.setTimeout(processWhatsAppQueue, 15_000);
+    const interval = window.setInterval(processWhatsAppQueue, 5 * 60 * 1000);
+    const whenVisible = () => processWhatsAppQueue();
+    window.addEventListener("online", processWhatsAppQueue);
+    document.addEventListener("visibilitychange", whenVisible);
+    return () => {
+      window.clearTimeout(initial);
+      window.clearInterval(interval);
+      window.removeEventListener("online", processWhatsAppQueue);
+      document.removeEventListener("visibilitychange", whenVisible);
+    };
+  }, [profile.role]);
+
+  useEffect(() => {
     if (!mobileMenu && !accountOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
