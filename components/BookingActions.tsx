@@ -198,14 +198,14 @@ export function BookingActions({
         )}
         {status === "blocked" && <button className="button button-primary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Confirm block</button>}
         {status === "cancelled" && <button className="button button-primary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
-        <button className="button button-secondary" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Payment</button>
-        <button className="button button-secondary" onClick={generateConfirmation} disabled={Boolean(busy)}>
+        <button className="button button-secondary booking-payment-action" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Payment</button>
+        <button className="button button-secondary booking-pdf-action" aria-label={hasConfirmation ? "Regenerate confirmation PDF" : "Generate confirmation PDF"} onClick={generateConfirmation} disabled={Boolean(busy)}>
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
-          {busy === "confirmation" ? "Preparing PDF…" : hasConfirmation ? "Regenerate PDF" : "Generate PDF"}
+          {busy === "confirmation" ? "Preparing…" : "PDF"}
         </button>
         <button className="button button-secondary" onClick={shareBooking}><Share2 size={17} /> Share</button>
         <details className="booking-more">
-          <summary className="button button-secondary"><MoreHorizontal size={18} /> More actions <ChevronDown size={15} /></summary>
+          <summary className="button button-secondary" aria-label="More booking actions"><MoreHorizontal size={18} /> More <ChevronDown size={15} /></summary>
           <div className="booking-more-menu">
             {status === "checked_in" && <button className="button button-undo" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>}
             {status === "checked_out" && <button className="button button-undo" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}

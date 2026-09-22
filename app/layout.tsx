@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { PwaRegister } from "@/components/PwaRegister";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import "./globals.css";
+import "./daily-workspace.css";
 
 const inter = Inter({
   variable: "--font-inter",
