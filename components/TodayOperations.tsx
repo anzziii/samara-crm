@@ -207,11 +207,9 @@ export function TodayOperations({
     <section className="today-operations" aria-labelledby="today-operations-title">
       <div className="operations-heading">
         <div>
-          <p className="eyebrow">Today at Samara</p>
           <h3 id="today-operations-title">Property operations</h3>
-          <p>Complete today’s essential work without opening each booking.</p>
         </div>
-        <Link href="/bookings" className="button button-secondary">All bookings <ChevronRight size={17} /></Link>
+        <Link href="/bookings" className="button button-quiet">All bookings <ChevronRight size={17} /></Link>
       </div>
 
       {message && <div className="notice notice-success operations-notice" role="status"><CheckCircle2 size={18} />{message}</div>}
@@ -221,10 +219,9 @@ export function TodayOperations({
         {sections.map((section) => {
           const sectionBookings = bookings.filter((booking) => booking.phase === section.phase);
           return (
-            <div className={`operation-lane operation-lane-${section.phase}`} key={section.phase}>
+            <div className={`operation-lane operation-lane-${section.phase}${sectionBookings.length ? "" : " operation-lane-empty"}`} key={section.phase}>
               <div className="operation-lane-heading">
                 <div>
-                  <span>{section.eyebrow}</span>
                   <h4>{section.title}</h4>
                 </div>
                 <strong>{sectionBookings.length}</strong>

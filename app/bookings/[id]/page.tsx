@@ -74,15 +74,28 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         <div className="booking-detail-heading-main">
           <Link href="/bookings" className="eyebrow" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><ChevronLeft size={14} /> Back to bookings</Link>
           <div className="booking-detail-reference-line">
-            <h2>{booking.reference}</h2>
+            <h2>{booking.guest_name}</h2>
             <StatusBadge status={booking.status} />
           </div>
           <div className="booking-detail-meta-line">
-            <p className="muted">{booking.guest_name} · Created {formatDateTime(booking.created_at)}</p>
+            <p className="muted booking-reference">{booking.reference}</p>
             {canEdit && <Link className="button button-secondary booking-detail-edit" href={`/bookings/${id}/edit`}><Pencil size={17} /><span>Edit</span></Link>}
           </div>
         </div>
       </div>
+
+      <section className="reservation-overview" aria-label="Stay and payment overview">
+        <div className="reservation-dates">
+          <div><span>Check-in</span><strong>{formatDate(booking.checkin_date)}</strong><small>From 2:00 PM</small></div>
+          <div><span>Check-out</span><strong>{formatDate(booking.checkout_date)}</strong><small>By 11:00 AM</small></div>
+          <p>{booking.nights} night{booking.nights === 1 ? "" : "s"}<span>{formatUnitSummaryWithRooms(unitCodes)}</span></p>
+        </div>
+        <dl className="reservation-money">
+          <div><dt>{financials.discounted > 0 || financials.refunded > 0 ? "Adjusted total" : "Total"}</dt><dd>{formatINR(financials.payable)}</dd></div>
+          <div><dt>Net received</dt><dd>{formatINR(financials.collected)}</dd></div>
+          <div className="reservation-balance"><dt>Balance due</dt><dd>{formatINR(financials.balance)}</dd></div>
+        </dl>
+      </section>
 
       <BookingActions
         bookingId={id}
@@ -102,17 +115,12 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
       <div className="detail-grid" style={{ marginTop: 18 }}>
         <div className="stack">
           <section className="content-card">
-            <p className="card-label">Guest & stay</p>
-            <h3>{booking.guest_name}</h3>
+            <h3>Guest details</h3>
             <dl className="detail-list">
               <Detail label="Phone" value={booking.phone_display} />
               <Detail label="City" value={booking.city || "—"} />
               <Detail label="Category" value={title(booking.category)} />
               <Detail label="Guests" value={`${booking.adults + booking.children} (${booking.adults} adults, ${booking.children} children)`} />
-              <Detail label="Check-in" value={`${formatDate(booking.checkin_date)} · from 2:00 PM`} />
-              <Detail label="Check-out" value={`${formatDate(booking.checkout_date)} · by 11:00 AM`} />
-              <Detail label="Stay" value={`${booking.nights} night${booking.nights === 1 ? "" : "s"}`} />
-              <Detail label="Units" value={formatUnitSummaryWithRooms(unitCodes)} />
               <Detail label="Breakfast" value={title(booking.breakfast)} />
             </dl>
           </section>
@@ -150,6 +158,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
           <section className="content-card">
             <p className="card-label">Status & audit history</p>
             <h3>Booking events</h3>
+            <p className="booking-created muted">Created {formatDateTime(booking.created_at)}</p>
             <div className="timeline">
               {(statusesResult.data ?? []).map((event) => (
                 <div className="timeline-row" key={event.id}>

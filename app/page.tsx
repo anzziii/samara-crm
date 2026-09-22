@@ -260,10 +260,11 @@ export default async function Home() {
 
   return (
     <AppShell profile={profile}>
+      <div className="daily-workspace">
       <div className="dashboard-heading home-operations-heading">
         <div>
           <p className="eyebrow">{weekday} · {formatDate(today)}</p>
-          <h2>Today at the property</h2>
+          <h2>Today at Samara</h2>
           <p className="muted">Arrivals, stays, departures and essential settlements in one place.</p>
         </div>
         <Link href="/bookings/new" className="button button-primary mobile-dashboard-action">
@@ -272,10 +273,10 @@ export default async function Home() {
       </div>
 
       <section className="property-pulse" aria-label="Current property situation">
-        <PulseMetric label="Pending arrivals" value={pendingArrivals} icon={LogIn} tone="green" />
+        <PulseMetric label="Arrivals" value={pendingArrivals} icon={LogIn} tone="green" />
         <PulseMetric label="Guests in house" value={guestsInHouse} icon={UsersRound} tone="ink" />
-        <PulseMetric label="Pending departures" value={pendingDepartures} icon={LogOut} tone="blue" />
-        <PulseMetric label="Available today" value={`${Math.max(0, totalUnits - reservedUnits.size)} / ${totalUnits}`} icon={BedDouble} tone="green" />
+        <PulseMetric label="Departures" value={pendingDepartures} icon={LogOut} tone="blue" />
+        <PulseMetric label="Units available" value={`${Math.max(0, totalUnits - reservedUnits.size)} / ${totalUnits}`} icon={BedDouble} tone="green" />
         {blocksToday > 0 && <PulseMetric label="Active holds today" value={blocksToday} icon={TimerReset} tone="amber" />}
       </section>
 
@@ -327,6 +328,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      </div>
     </AppShell>
   );
 }
