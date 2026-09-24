@@ -1,4 +1,5 @@
 "use client";
+import { ModalLayer } from "@/components/ModalLayer";
 
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Plus, Search, X } from "lucide-react";
@@ -89,6 +90,7 @@ export function AgentsClient({ agents, canEdit }: { agents: AgentRollup[]; canEd
       </div>
 
       {agentModalOpen && (
+        <ModalLayer>
         <div className="modal-backdrop" role="presentation" onMouseDown={() => setAgentModalOpen(false)}>
           <section
             className="modal-card agent-modal"
@@ -106,6 +108,7 @@ export function AgentsClient({ agents, canEdit }: { agents: AgentRollup[]; canEd
             <AgentForm onCancel={() => setAgentModalOpen(false)} onSaved={handleSaved} />
           </section>
         </div>
+        </ModalLayer>
       )}
     </>
   );

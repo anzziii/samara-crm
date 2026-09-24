@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import { ModalLayer } from "@/components/ModalLayer";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, FileDown, LoaderCircle, X } from "lucide-react";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
@@ -35,7 +35,6 @@ export function BookingConfirmationIcon({
   }
 
   const label = `Regenerate booking confirmation for ${bookingReference}`;
-  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
   const closeModal = () => {
     setConfirmation(null);
     setError("");
@@ -87,11 +86,7 @@ export function BookingConfirmationIcon({
       >
         {busy ? <LoaderCircle className="spin" size={16} /> : <FileDown size={16} />}
       </button>
-      {isClient && modal ? createPortal(modal, document.body) : null}
+      {modal && <ModalLayer>{modal}</ModalLayer>}
     </>
   );
-}
-
-function subscribe() {
-  return () => {};
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
+import { ModalLayer } from "@/components/ModalLayer";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, FileDown, LoaderCircle, X } from "lucide-react";
 import { ConfirmationFileActions } from "@/components/ConfirmationFileActions";
@@ -17,25 +17,21 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
 
   useEffect(() => {
     const scrollY = window.scrollY;
     const body = document.body;
-    const root = document.documentElement;
     const previousBody = {
       overflow: body.style.overflow,
       position: body.style.position,
       top: body.style.top,
       width: body.style.width,
     };
-    const previousRootOverflow = root.style.overflow;
 
     body.style.overflow = "hidden";
     body.style.position = "fixed";
     body.style.top = `-${scrollY}px`;
     body.style.width = "100%";
-    root.style.overflow = "hidden";
     closeButtonRef.current?.focus();
 
     return () => {
@@ -43,7 +39,6 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
       body.style.position = previousBody.position;
       body.style.top = previousBody.top;
       body.style.width = previousBody.width;
-      root.style.overflow = previousRootOverflow;
       window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
     };
   }, []);
@@ -134,9 +129,5 @@ export function BookingConfirmationDialog({ booking, onClose }: BookingConfirmat
     </div>
   );
 
-  return isClient ? createPortal(dialog, document.body) : null;
-}
-
-function subscribe() {
-  return () => {};
+  return <ModalLayer>{dialog}</ModalLayer>;
 }
