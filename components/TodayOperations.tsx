@@ -1,4 +1,5 @@
 "use client";
+import { ModalLayer } from "@/components/ModalLayer";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -338,6 +339,7 @@ export function TodayOperations({
       </div>
 
       {adjustment && (
+        <ModalLayer>
         <div className="modal-backdrop" role="presentation" onMouseDown={() => !busy && setAdjustment(null)}>
           <section className="modal-card home-adjustment-modal" role="dialog" aria-modal="true" aria-labelledby="home-adjustment-title" onMouseDown={(event) => event.stopPropagation()}>
             <button className="modal-close" type="button" onClick={() => setAdjustment(null)} disabled={Boolean(busy)} aria-label="Close">
@@ -381,6 +383,7 @@ export function TodayOperations({
             </div>
           </section>
         </div>
+        </ModalLayer>
       )}
     </section>
   );

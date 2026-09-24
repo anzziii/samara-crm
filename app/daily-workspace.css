@@ -1,4 +1,53 @@
 /* Daily Ledger: preserve operational behavior, simplify its visual hierarchy. */
+/* Sheet controls remain outside the scaled table for readable touch targets. */
+.bookings-toolbar { gap: 12px; padding: 14px; background: white; border: 1px solid var(--samara-border); border-radius: 12px; }
+.bookings-toolbar .search-field { flex: 1 1 260px; min-width: 0; }
+.bookings-toolbar .booking-filter-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bookings-toolbar .filter-select { min-height: 44px; min-width: 0; }
+.fit-sheet-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fit-sheet-hint { margin: 0; color: var(--samara-text-secondary); font-size: .8rem; line-height: 1.5; }
+.fit-sheet-hint span { display: block; font-size: .75rem; }
+.fit-sheet-controls .fit-sheet-button { flex-shrink: 0; min-height: 44px; }
+.bookings-table .money { text-align: right; font-variant-numeric: tabular-nums; }
+.bookings-table tbody tr:nth-child(even) { background: #fafaf7; }
+.modal-backdrop { place-items: center; overflow: hidden; overscroll-behavior: contain; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgba(24,31,27,.42); backdrop-filter: none; }
+.modal-backdrop .modal-card { max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior: contain; touch-action: pan-y; border-radius: 16px; padding: 24px; }
+.modal-card .modal-close { width: 44px; height: 44px; top: 12px; right: 12px; }
+.modal-card h2 { overflow-wrap: anywhere; margin-right: 42px; }
+.modal-card .modal-actions { gap: 10px; }
+.modal-card .button { min-height: 44px; white-space: normal; }
+.modal-card .field { min-width: 0; }
+.modal-card input, .modal-card select, .modal-card textarea { max-width: 100%; }
+.detail-item dd { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .page-content { animation: workspace-arrive 160ms ease-out; }
+  .button { transition: background-color 130ms ease, border-color 130ms ease, box-shadow 130ms ease; }
+  .button:active:not(:disabled) { scale: .98; }
+  .booking-action-bar + .content-card { animation: workspace-arrive 160ms ease-out; }
+  .modal-backdrop .modal-card { animation: modal-rise-in 180ms ease-out; }
+  @supports (interpolate-size: allow-keywords) {
+    .booking-more::details-content { interpolate-size: allow-keywords; height: 0; overflow: clip; transition: height 180ms ease, content-visibility 180ms allow-discrete; }
+    .booking-more[open]::details-content { height: auto; }
+  }
+}
+@keyframes workspace-arrive { from { opacity: .6; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  .bookings-heading { margin-bottom: 14px; }
+  .bookings-heading .eyebrow, .bookings-heading .muted { display: none; }
+  .bookings-heading h2 { font-size: 1.7rem; }
+  .bookings-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .bookings-toolbar .booking-filter-controls { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .bookings-toolbar .filter-select, .bookings-toolbar .button { width: 100%; min-height: 44px; font-size: .85rem; }
+  .fit-sheet-controls { align-items: flex-start; margin-block: 12px; }
+  .fit-sheet-hint { font-size: .75rem; }
+  .fit-sheet-controls .fit-sheet-button { padding-inline: 10px; font-size: .8rem; }
+  .modal-backdrop .modal-card { padding: 24px 18px 18px; }
+  .modal-card .modal-actions { display: grid; grid-template-columns: 1fr; }
+  .modal-card input, .modal-card select, .modal-card textarea { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .booking-detail-page .detail-item { grid-template-columns: 1fr !important; gap: 4px; }
+}
 .daily-workspace, .booking-detail-page { font-variant-numeric: tabular-nums; }
 .daily-workspace .home-operations-heading { margin-bottom: 18px; }
 .daily-workspace .property-pulse { display: flex; flex-wrap: wrap; gap: 0; padding: 16px 0; border-block: 1px solid var(--samara-border); margin-bottom: 28px; }

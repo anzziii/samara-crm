@@ -349,7 +349,7 @@ export function AppShell({ children, profile }: AppShellProps) {
             </div>
           </div>
         </header>
-        <main className="page-content" id="main-content" tabIndex={-1}>{children}</main>
+        <main className="page-content" id="main-content" tabIndex={-1} key={path}>{children}</main>
       </div>
 
       <nav className="bottom-nav" aria-label="Mobile navigation">

@@ -12,10 +12,12 @@ export function FitSheet({
   children,
   label,
   defaultFit = true,
+  hint,
 }: {
   children: ReactNode;
   label: string;
   defaultFit?: boolean;
+  hint?: string;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -51,10 +53,11 @@ export function FitSheet({
   return (
     <section className="fit-sheet">
       <div className="fit-sheet-controls">
+        <p className="fit-sheet-hint">{hint || label}<span>{isFit ? "Overview · choose Actual size for easier reading." : "Actual size · swipe horizontally to see every column."}</span></p>
         <button
           type="button"
           className="button button-secondary fit-sheet-button"
-          aria-pressed={isFit}
+          aria-pressed={!isFit}
           aria-label={isFit ? "Switch to actual size view" : "Fit the full sheet to the screen"}
           onClick={() => setIsFit((current) => !current)}
         >

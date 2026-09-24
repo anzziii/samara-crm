@@ -85,7 +85,7 @@ export default async function BookingsPage({
 
   return (
     <AppShell profile={profile}>
-      <div className="page-heading">
+      <div className="page-heading bookings-heading">
         <div>
           <p className="eyebrow">Search & manage</p>
           <h2>Bookings</h2>
@@ -96,7 +96,7 @@ export default async function BookingsPage({
         )}
       </div>
 
-      <form className="toolbar">
+      <form className="toolbar bookings-toolbar">
         <label className="search-field">
           <Search size={18} />
           <input name="q" defaultValue={queryText} placeholder="Reference, guest, phone or agent" aria-label="Search bookings" />
@@ -116,12 +116,13 @@ export default async function BookingsPage({
               <option value={value} key={value}>{monthLabel(value)}</option>
             ))}
           </select>
-          <button className="button button-secondary">Apply filters</button>
-          <a className="button button-secondary" href="/api/exports/bookings"><Download size={17} /> CSV</a>
+          <button className="button button-primary">Apply filters</button>
+          {(queryText || status || month) && <Link className="button button-quiet" href="/bookings">Clear filters</Link>}
+          <a className="button button-quiet" href="/api/exports/bookings" aria-label="Export bookings as CSV"><Download size={17} /> CSV</a>
         </div>
       </form>
 
-      <FitSheet label="Bookings sheet">
+      <FitSheet label="Bookings sheet" hint={`${bookings.length} booking${bookings.length === 1 ? "" : "s"} · Open a row for details and PDF actions.`}>
         <div className="data-table-wrap">
           <table className="data-table bookings-table">
             <thead>

@@ -1,4 +1,5 @@
 "use client";
+import { ModalLayer } from "@/components/ModalLayer";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -271,6 +272,7 @@ export function BookingActions({
         </div>
       )}
       {deleteOpen && (
+        <ModalLayer>
         <div className="modal-backdrop" role="presentation" onMouseDown={() => { if (busy !== "delete") setDeleteOpen(false); }}>
           <section
             className="modal-card delete-booking-modal"
@@ -318,6 +320,7 @@ export function BookingActions({
             </div>
           </section>
         </div>
+        </ModalLayer>
       )}
     </div>
   );
