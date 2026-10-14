@@ -1,4 +1,19 @@
 /* Daily Ledger: preserve operational behavior, simplify its visual hierarchy. */
+.report-month-filter { display: grid; align-items: stretch; gap: 14px; }
+.report-month-controls { display: grid; grid-template-columns: minmax(180px, 1fr) 44px 44px auto; align-items: end; gap: 10px; }
+.report-month-controls select { width: 100%; min-width: 0; min-height: 44px; font-size: .95rem; font-weight: 600; text-transform: none; }
+.report-month-arrow { min-height: 44px; padding: 0; }
+.report-month-controls > .report-all-button { min-height: 44px; }
+.report-month-filter .report-filter-summary { padding: 0; white-space: normal; line-height: 1.5; }
+.report-custom-range summary { cursor: pointer; color: var(--samara-text-secondary); font-size: .82rem; padding-block: 8px; }
+.report-custom-range[open] .report-filter-fields { padding-top: 12px; }
+@media (max-width: 760px) {
+  .report-month-controls { grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 8px; }
+  .report-month-controls label { min-width: 0; }
+  .report-month-controls select { font-size: 16px; }
+  .report-month-controls > .report-all-button { grid-column: 1 / -1; }
+  .report-custom-range .report-apply-button { grid-column: 1 / -1; }
+}
 .automation-options { display: grid; gap: 12px; margin-block: 20px; }
 .automation-option { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid var(--samara-border); border-radius: 12px; cursor: pointer; }
 .automation-option input { width: 24px; height: 24px; min-width: 24px; margin: 2px 0 0; accent-color: var(--samara-primary); }

@@ -3,11 +3,11 @@ import { Download } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ReportPeriodFilter } from "@/components/ReportPeriodFilter";
 import { requireProfile } from "@/lib/auth";
-import { formatDate, formatINR, nightsBetween, paymentBalance } from "@/lib/domain";
+import { dateInTimeZone, formatDate, formatINR, nightsBetween, paymentBalance } from "@/lib/domain";
+import { isReportMonth, reportMonthLabel, resolveReportPeriod, shiftReportMonth, type ReportSearch } from "@/lib/report-period";
 
 export const dynamic = "force-dynamic";
 
-type ReportSearch = { from?: string; to?: string };
 type Payment = { booking_id: string; amount: number; direction: string };
 type ReportBooking = {
   id: string; reference: string; guest_name: string; created_at: string; checkin_date: string;
@@ -17,16 +17,26 @@ type ReportBooking = {
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<ReportSearch> }) {
   const params = await searchParams;
-  const from = isoDate(params.from) ? params.from! : "";
-  const to = isoDate(params.to) ? params.to! : "";
   const { supabase, profile } = await requireProfile(["owner_admin", "owner_viewer"]);
-  const [bookingsResult, paymentsResult, commissionResult, unitsResult] = await Promise.all([
+  const [bookingsResult, paymentsResult, commissionResult, unitsResult, settingsResult] = await Promise.all([
     supabase.from("bookings").select("id, reference, guest_name, created_at, checkin_date, checkout_date, nights, total_amount, commission_fixed, category, source, status").order("checkin_date"),
     supabase.from("guest_payment_transactions").select("booking_id, amount, direction"),
     supabase.from("commission_payment_transactions").select("booking_id, amount"),
     supabase.from("units").select("id").eq("is_active", true),
+    supabase.from("resort_settings").select("timezone").eq("id", true).single(),
   ]);
+  const currentMonth = dateInTimeZone(new Date(), settingsResult.data?.timezone || "Asia/Kolkata").slice(0, 7);
+  const reportPeriod = resolveReportPeriod(params, currentMonth);
+  const { from, to } = reportPeriod;
   const all = (bookingsResult.data ?? []) as ReportBooking[];
+  const months = [...new Set([
+    ...all.map((booking) => booking.checkin_date.slice(0, 7)).filter(isReportMonth),
+    ...Array.from({ length: 25 }, (_, index) => shiftReportMonth(currentMonth, index - 12)),
+    ...(reportPeriod.mode === "month" ? [reportPeriod.month] : []),
+  ])].sort((a, b) => b.localeCompare(a));
+  const exportParams = new URLSearchParams();
+  if (from) exportParams.set("from", from);
+  if (to) exportParams.set("to", to);
   const period = all.filter((booking) => (!from || booking.checkin_date >= from) && (!to || booking.checkin_date <= to));
   const eligible = period.filter((booking) => ["confirmed", "checked_in", "checked_out"].includes(booking.status));
   const cancelled = period.filter((booking) => booking.status === "cancelled");
@@ -80,12 +90,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <AppShell profile={profile}>
       <div className="page-heading report-page-heading">
         <div className="report-heading-copy"><p className="eyebrow">Operational and income insight</p><h2>Owner reports</h2><p className="muted">Adjusted values include recorded refunds and discounts.</p></div>
-        <a className="button button-secondary report-csv-button" href="/api/exports/bookings"><Download size={17} /> CSV</a>
+        <a className="button button-secondary report-csv-button" href={`/api/exports/bookings?${exportParams}`}><Download size={17} /> CSV</a>
       </div>
       <ReportPeriodFilter
+        key={`${reportPeriod.month}:${from}:${to}`}
         initialFrom={from}
         initialTo={to}
-        summary={from || to ? `${from ? formatDate(from) : "Beginning"} – ${to ? formatDate(to) : "Today"}` : "Showing all booking dates"}
+        initialMonth={reportPeriod.month}
+        currentMonth={currentMonth}
+        months={months}
+        summary={reportPeriod.mode === "month" ? `${reportMonthLabel(reportPeriod.month)} · by check-in date` : from || to ? `${from ? formatDate(from) : "Beginning"} – ${to ? formatDate(to) : "No end date"}` : "Showing all booking dates"}
       />
 
       <section className="money-hero report-hero">
@@ -143,7 +157,6 @@ function rollup(items: Array<{ booking: ReportBooking; money: { payable: number 
 function Rollup({ title, values }: { title: string; values: Array<[string, { count: number; value: number }]> }) {
   return <div><p className="card-label">{title}</p>{values.map(([label, item]) => <div className="rollup-row" key={label}><span>{label.replaceAll("_", " ")} <small>({item.count})</small></span><b>{formatINR(item.value)}</b></div>)}</div>;
 }
-function isoDate(value?: string) { return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value)); }
 function monthLabel(month: string) {
   return new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
 }
