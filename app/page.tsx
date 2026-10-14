@@ -74,7 +74,7 @@ export default async function Home() {
   weekEnd.setDate(weekEnd.getDate() + 7);
   const weekEndIso = weekEnd.toISOString().slice(0, 10);
 
-  const [bookingsResult, unitsResult, paymentResult, commissionResult, confirmationsResult] = await Promise.all([
+  const [bookingsResult, unitsResult, paymentResult, commissionResult, confirmationsResult, automationResult] = await Promise.all([
     supabase
       .from("bookings")
       .select("id, reference, guest_name, phone_display, checkin_date, checkout_date, adults, children, status, total_amount, commission_fixed, agent_id, block_expires_at, agents(name), booking_units(units(code))")
@@ -85,6 +85,7 @@ export default async function Home() {
     supabase.from("guest_payment_transactions").select("id, amount, direction, booking_id, reference, paid_at"),
     supabase.from("commission_payment_transactions").select("amount, booking_id"),
     supabase.from("confirmation_versions").select("booking_id"),
+    supabase.from("resort_settings").select("auto_stay_status, auto_guest_payment").eq("id", true).single(),
   ]);
 
   const bookings = (bookingsResult.data ?? []) as DashboardBooking[];
@@ -217,7 +218,7 @@ export default async function Home() {
         tone: "urgent",
       });
     }
-    if (booking.checkin_date === today && ["confirmed", "checked_in"].includes(booking.status) && financials.balance > 0) {
+    if (!automationResult.data?.auto_guest_payment && booking.checkin_date === today && ["confirmed", "checked_in"].includes(booking.status) && financials.balance > 0) {
       actionItems.push({
         id: `balance-${booking.id}`,
         title: `${booking.reference} has a guest balance`,
@@ -280,7 +281,7 @@ export default async function Home() {
         {blocksToday > 0 && <PulseMetric label="Active holds today" value={blocksToday} icon={TimerReset} tone="amber" />}
       </section>
 
-      <TodayOperations bookings={todayOperations} canEdit={profile.role !== "owner_viewer"} />
+      <TodayOperations bookings={todayOperations} canEdit={profile.role !== "owner_viewer"} autoStayStatus={automationResult.data?.auto_stay_status ?? false} autoGuestPayment={automationResult.data?.auto_guest_payment ?? false} />
 
       <ActionCenter items={actionItems.slice(0, 10)} />
 

@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { SettingsForm } from "@/components/SettingsForm";
+import { BookingAutomationSettings } from "@/components/BookingAutomationSettings";
 import { WhatsAppBudgetSettings } from "@/components/WhatsAppBudgetSettings";
 import { requireProfile } from "@/lib/auth";
 import { dateInTimeZone } from "@/lib/domain";
@@ -49,6 +50,7 @@ export default async function SettingsPage() {
             <p className="muted">Identity, caretaker contact, and the content used in official guest confirmations.</p>
           </div>
         </div>
+        <BookingAutomationSettings initial={{ auto_stay_status: settings.auto_stay_status ?? false, auto_guest_payment: settings.auto_guest_payment ?? false, check_in_time: settings.check_in_time, check_out_time: settings.check_out_time, timezone: settings.timezone }} canEdit={profile.role === "owner_admin"} />
         <SettingsForm settings={settings} canEdit={profile.role === "owner_admin"} />
       </section>
 
