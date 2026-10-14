@@ -57,6 +57,26 @@ Required environment variables:
 
 Never commit `.env.local`.
 
+## Routine booking automation
+
+Settings → Property operations → Booking automation offers independent owner-only
+switches for scheduled check-in/out and automatic guest-balance recording. Both
+start disabled. A database Cron job runs every five minutes, even when the app is
+closed, using the property's configured timezone and check-in/out times.
+
+Enabling applies to current/upcoming stays whose scheduled checkout is at or after
+activation. Completed past stays, cancelled bookings and temporary blocks are
+excluded. Automatic payment recording assumes the remaining balance was received
+at check-in; it does not verify a bank transaction or move funds. The receipt uses
+payment mode `other` and an explicit automation note. Advances, refunds, discounts
+and reversals are included in the balance calculation; the automatic receipt is
+written once per booking. Refunds, discounts and agent commission records remain
+manual. Disabling restores manual controls without removing history.
+
+Integration verification on an isolated local PostgreSQL 17 instance:
+`node scripts/test-booking-automation.mjs` (Windows; set `SAMARA_POSTGRES_BIN` if
+PostgreSQL is installed elsewhere). This never connects to the production database.
+
 ## WhatsApp automation
 
 The direct Meta Cloud API integration uses three approved Utility templates:

@@ -1,4 +1,10 @@
 /* Daily Ledger: preserve operational behavior, simplify its visual hierarchy. */
+.automation-options { display: grid; gap: 12px; margin-block: 20px; }
+.automation-option { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid var(--samara-border); border-radius: 12px; cursor: pointer; }
+.automation-option input { width: 24px; height: 24px; min-width: 24px; margin: 2px 0 0; accent-color: var(--samara-primary); }
+.automation-option span { display: grid; gap: 6px; }
+.automation-option small { color: var(--samara-text-secondary); font-size: .85rem; line-height: 1.5; }
+#settings-booking-automation { margin-bottom: 20px; }
 /* Sheet controls remain outside the scaled table for readable touch targets. */
 .bookings-toolbar { gap: 12px; padding: 14px; background: white; border: 1px solid var(--samara-border); border-radius: 12px; }
 .bookings-toolbar .search-field { flex: 1 1 260px; min-width: 0; }

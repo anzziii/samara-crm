@@ -49,9 +49,13 @@ type AdjustmentDraft = {
 export function TodayOperations({
   bookings,
   canEdit,
+  autoStayStatus = false,
+  autoGuestPayment = false,
 }: {
   bookings: TodayOperationBooking[];
   canEdit: boolean;
+  autoStayStatus?: boolean;
+  autoGuestPayment?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
@@ -270,7 +274,7 @@ export function TodayOperations({
                     )}
                     {canEdit && (
                       <div className="today-action-grid">
-                        {booking.status === "confirmed" && (
+                        {!autoStayStatus && booking.status === "confirmed" && (
                           <ActionButton
                             label="Check in"
                             icon={CheckCircle2}
@@ -280,7 +284,7 @@ export function TodayOperations({
                             onClick={() => changeStatus(booking, "checked_in")}
                           />
                         )}
-                        {booking.status === "checked_in" && (
+                        {!autoStayStatus && booking.status === "checked_in" && (
                           <ActionButton
                             label="Check out"
                             icon={LogOut}
@@ -290,7 +294,7 @@ export function TodayOperations({
                             onClick={() => changeStatus(booking, "checked_out")}
                           />
                         )}
-                        {booking.guestBalance > 0 && (
+                        {!autoGuestPayment && booking.guestBalance > 0 && (
                           <ActionButton
                             label={`Receive ${formatINR(booking.guestBalance)}`}
                             icon={CircleDollarSign}
@@ -299,7 +303,7 @@ export function TodayOperations({
                             onClick={() => settleGuestBalance(booking)}
                           />
                         )}
-                        {booking.reversiblePaymentId && (
+                        {!autoGuestPayment && booking.reversiblePaymentId && (
                           <ActionButton
                             label={`Undo received ${formatINR(booking.reversiblePaymentAmount)}`}
                             icon={RotateCcw}

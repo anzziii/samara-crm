@@ -22,6 +22,8 @@ type BookingActionsProps = {
   canEdit: boolean;
   canDelete: boolean;
   hasConfirmation?: boolean;
+  autoStayStatus?: boolean;
+  autoGuestPayment?: boolean;
 };
 
 export function BookingActions({
@@ -37,6 +39,8 @@ export function BookingActions({
   canEdit,
   canDelete,
   hasConfirmation = false,
+  autoStayStatus = false,
+  autoGuestPayment = false,
 }: BookingActionsProps) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
@@ -46,7 +50,7 @@ export function BookingActions({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteAcknowledged, setDeleteAcknowledged] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
-  const [payment, setPayment] = useState({ amount: "", direction: "payment", mode: "upi", note: "" });
+  const [payment, setPayment] = useState({ amount: "", direction: autoGuestPayment ? "adjustment" : "payment", mode: "upi", note: "" });
 
   async function changeStatus(nextStatus: string) {
     const supabase = getBrowserSupabase();
@@ -77,6 +81,10 @@ export function BookingActions({
   }
 
   async function recordPayment(isCommission = false) {
+    if (!isCommission && autoGuestPayment && payment.direction === "payment") {
+      setMessage("Choose a refund or discount. Guest receipts are recorded automatically at check-in.");
+      return;
+    }
     const amount = Number(payment.amount);
     const supabase = getBrowserSupabase();
     if (!supabase || amount <= 0 || !canEdit) {
@@ -108,7 +116,7 @@ export function BookingActions({
     if (error) setMessage(error.message);
     else {
       setMessage(isCommission ? "Commission payment recorded." : "Guest payment recorded.");
-      setPayment({ amount: "", direction: "payment", mode: "upi", note: "" });
+      setPayment({ amount: "", direction: autoGuestPayment ? "adjustment" : "payment", mode: "upi", note: "" });
       setPaymentOpen(false);
       setCommissionOpen(false);
       router.refresh();
@@ -193,13 +201,13 @@ export function BookingActions({
   return (
     <div>
       <div className="booking-action-bar">
-        {status === "confirmed" && <button className="button button-primary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check in</button>}
-        {status === "checked_in" && (
+        {!autoStayStatus && status === "confirmed" && <button className="button button-primary" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check in</button>}
+        {!autoStayStatus && status === "checked_in" && (
           <button className="button button-primary" onClick={() => changeStatus("checked_out")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Check out</button>
         )}
         {status === "blocked" && <button className="button button-primary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><CheckCircle2 size={17} /> Confirm block</button>}
         {status === "cancelled" && <button className="button button-primary" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}>Restore booking</button>}
-        <button className="button button-secondary booking-payment-action" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); }}><Banknote size={17} /> Payment</button>
+        <button className="button button-secondary booking-payment-action" onClick={() => { setPaymentOpen(!paymentOpen); setCommissionOpen(false); if (autoGuestPayment) setPayment((current) => ({ ...current, direction: current.direction === "payment" ? "adjustment" : current.direction })); }}><Banknote size={17} /> {autoGuestPayment ? "Refund / discount" : "Payment"}</button>
         <button className="button button-secondary booking-pdf-action" aria-label={hasConfirmation ? "Regenerate confirmation PDF" : "Generate confirmation PDF"} onClick={generateConfirmation} disabled={Boolean(busy)}>
           {busy === "confirmation" ? <LoaderCircle className="spin" size={17} /> : <FileDown size={17} />}
           {busy === "confirmation" ? "Preparing…" : "PDF"}
@@ -208,9 +216,9 @@ export function BookingActions({
         <details className="booking-more">
           <summary className="button button-secondary" aria-label="More booking actions"><MoreHorizontal size={18} /> More <ChevronDown size={15} /></summary>
           <div className="booking-more-menu">
-            {status === "checked_in" && <button className="button button-undo" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>}
-            {status === "checked_out" && <button className="button button-undo" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
-            {reversiblePaymentId && (
+            {!autoStayStatus && status === "checked_in" && <button className="button button-undo" onClick={() => changeStatus("confirmed")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-in</button>}
+            {!autoStayStatus && status === "checked_out" && <button className="button button-undo" onClick={() => changeStatus("checked_in")} disabled={Boolean(busy)}><RotateCcw size={17} /> Undo check-out</button>}
+            {!autoGuestPayment && reversiblePaymentId && (
               <button className="button button-undo" onClick={reversePayment} disabled={Boolean(busy)}>
                 {busy === "reversal" ? <LoaderCircle className="spin" size={17} /> : <RotateCcw size={17} />} Undo last payment · {formatINR(reversiblePaymentAmount)}
               </button>
@@ -228,13 +236,13 @@ export function BookingActions({
           <p className="ledger-help">
             {commissionOpen
               ? `Record commission already paid to ${agentName || "the agent selected for this booking"}. This does not send money.`
-              : "Payments record money received. Refunds and discounts reduce the guest balance without changing the original agreed total."}
+              : autoGuestPayment ? "The remaining balance is recorded automatically at check-in. Record a refund or discount here when needed." : "Payments record money received. Refunds and discounts reduce the guest balance without changing the original agreed total."}
           </p>
           <div className="form-grid three">
             <div className="field">
               <label htmlFor="ledger-amount">Amount</label>
               <input id="ledger-amount" type="number" inputMode="decimal" min="1" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} autoFocus />
-              {!commissionOpen && payment.direction === "payment" && guestBalance > 0 && (
+              {!commissionOpen && !autoGuestPayment && payment.direction === "payment" && guestBalance > 0 && (
                 <button className="amount-quick-fill" type="button" onClick={() => setPayment({ ...payment, amount: String(guestBalance) })}>
                   Receive current balance · {formatINR(guestBalance)}
                 </button>
@@ -245,7 +253,7 @@ export function BookingActions({
                 </button>
               )}
             </div>
-            {!commissionOpen && <div className="field"><label htmlFor="ledger-direction">Direction</label><select id="ledger-direction" value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}><option value="payment">Payment</option><option value="refund">Refund</option><option value="adjustment">Discount</option></select></div>}
+            {!commissionOpen && <div className="field"><label htmlFor="ledger-direction">Direction</label><select id="ledger-direction" value={payment.direction} onChange={(event) => setPayment({ ...payment, direction: event.target.value })}>{!autoGuestPayment && <option value="payment">Payment</option>}<option value="refund">Refund</option><option value="adjustment">Discount</option></select></div>}
             <div className="field"><label htmlFor="ledger-mode">Mode</label><select id="ledger-mode" value={payment.mode} onChange={(event) => setPayment({ ...payment, mode: event.target.value })}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
             <div className="field"><label htmlFor="ledger-note">Note / reference</label><input id="ledger-note" value={payment.note} onChange={(event) => setPayment({ ...payment, note: event.target.value })} placeholder="Optional" /></div>
           </div>

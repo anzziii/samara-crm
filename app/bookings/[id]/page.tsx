@@ -32,6 +32,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
     statusesResult,
     confirmationsResult,
     whatsappResult,
+    automationResult,
   ] = await Promise.all([
     supabase
       .from("bookings")
@@ -47,6 +48,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
       .select("id, booking_id, kind, status, scheduled_for, sent_at, delivered_at, read_at, last_error, attempt_count")
       .eq("booking_id", id)
       .order("created_at"),
+    supabase.from("resort_settings").select("auto_stay_status, auto_guest_payment").eq("id", true).single(),
   ]);
   const booking = bookingResult.data;
   if (!booking) notFound();
@@ -110,6 +112,8 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
         canEdit={canEdit}
         canDelete={canDelete}
         hasConfirmation={(confirmationsResult.data ?? []).length > 0}
+        autoStayStatus={automationResult.data?.auto_stay_status ?? false}
+        autoGuestPayment={automationResult.data?.auto_guest_payment ?? false}
       />
 
       <div className="detail-grid" style={{ marginTop: 18 }}>
