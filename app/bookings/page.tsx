@@ -6,7 +6,7 @@ import { FitSheet } from "@/components/FitSheet";
 import { RecordTableRow } from "@/components/RecordTableRow";
 import { StatusBadge } from "@/app/page";
 import { requireProfile } from "@/lib/auth";
-import { formatDate, formatINR, formatUnitSummary, paymentBalance } from "@/lib/domain";
+import { dateInTimeZone, formatDate, formatINR, formatUnitSummary, paymentBalance } from "@/lib/domain";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +36,14 @@ export default async function BookingsPage({
   const queryText = typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
   const requestedMonth = typeof params.month === "string" ? params.month : "";
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : "";
+  const currentMonth = dateInTimeZone().slice(0, 7);
+  function monthFilterHref(value: string) {
+    const filters = new URLSearchParams();
+    if (queryText) filters.set("q", queryText);
+    if (status) filters.set("status", status);
+    if (value) filters.set("month", value);
+    return `/bookings${filters.size ? `?${filters}` : ""}`;
+  }
 
   let query = supabase
     .from("bookings")
@@ -96,12 +104,14 @@ export default async function BookingsPage({
         )}
       </div>
 
-      <form className="toolbar bookings-toolbar">
+      <form className="toolbar bookings-toolbar" role="search" aria-label="Find bookings">
         <label className="search-field">
           <Search size={18} />
           <input name="q" defaultValue={queryText} placeholder="Reference, guest, phone or agent" aria-label="Search bookings" />
         </label>
         <div className="booking-filter-controls">
+          <label className="booking-filter-field">
+            <span>Status</span>
           <select className="filter-select" name="status" defaultValue={status} aria-label="Filter by status">
             <option value="">All statuses</option>
             <option value="confirmed">Confirmed</option>
@@ -110,25 +120,35 @@ export default async function BookingsPage({
             <option value="checked_out">Checked out</option>
             <option value="cancelled">Cancelled</option>
           </select>
+          </label>
+          <label className="booking-filter-field">
+            <span>Check-in month</span>
           <select className="filter-select" name="month" defaultValue={month} aria-label="Filter by check-in month">
             <option value="">All months</option>
             {availableMonths.map((value) => (
               <option value={value} key={value}>{monthLabel(value)}</option>
             ))}
           </select>
+          </label>
           <button className="button button-primary">Apply filters</button>
           {(queryText || status || month) && <Link className="button button-quiet" href="/bookings">Clear filters</Link>}
           <a className="button button-quiet" href="/api/exports/bookings" aria-label="Export bookings as CSV"><Download size={17} /> CSV</a>
         </div>
+        <nav className="booking-date-shortcuts" aria-label="Booking date shortcuts">
+          <Link href={monthFilterHref("")} aria-current={!month ? "page" : undefined}>All dates</Link>
+          <Link href={monthFilterHref(currentMonth)} aria-current={month === currentMonth ? "page" : undefined}>This month</Link>
+          <Link href={monthFilterHref(nextMonth(currentMonth))} aria-current={month === nextMonth(currentMonth) ? "page" : undefined}>Next month</Link>
+        </nav>
       </form>
 
       <FitSheet label="Bookings sheet" hint={`${bookings.length} booking${bookings.length === 1 ? "" : "s"} · Open a row for details and PDF actions.`}>
         <div className="data-table-wrap">
           <table className="data-table bookings-table">
+            <caption className="sr-only">Bookings, stay dates, status and guest payments. Select a booking row to open its details.</caption>
             <thead>
               <tr>
-                <th>Reference</th><th>Guest</th><th>Stay</th><th>Units</th><th>Status</th>
-                <th>Total</th><th>Collected</th><th>Balance</th>
+                <th scope="col">Reference</th><th scope="col">Guest</th><th scope="col">Stay</th><th scope="col">Units</th><th scope="col">Status</th>
+                <th scope="col" className="money">Total</th><th scope="col" className="money">Collected</th><th scope="col" className="money">Balance</th>
               </tr>
             </thead>
             <tbody>
@@ -156,7 +176,7 @@ export default async function BookingsPage({
                     <td><StatusBadge status={booking.status} /></td>
                     <td className="money">{formatINR(booking.total_amount)}</td>
                     <td className="money">{formatINR(financials.collected)}</td>
-                    <td className="money money-strong">{formatINR(financials.balance)}</td>
+                    <td className={`money money-strong ${financials.balance > 0 ? "balance-outstanding" : "balance-settled"}`}>{formatINR(financials.balance)}</td>
                   </RecordTableRow>
                 );
               })}

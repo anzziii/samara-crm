@@ -118,6 +118,7 @@ export default async function CalendarPage({
           <Link className="icon-button" href={`/calendar?month=${monthKey(previous)}`} aria-label="Previous month"><ChevronLeft size={19} /></Link>
           <strong>{monthName}</strong>
           <Link className="icon-button" href={`/calendar?month=${monthKey(next)}`} aria-label="Next month"><ChevronRight size={19} /></Link>
+          <Link className="button button-secondary calendar-today-button" href={`/calendar?month=${today.slice(0, 7)}#calendar-day-${today}`}>Today</Link>
         </div>
         <div className="calendar-toolbar-actions">
           {!shareBookingsResult.error && (
@@ -142,7 +143,7 @@ export default async function CalendarPage({
             {rows.flatMap((row) => {
               const isToday = row.date === today;
               return [
-              <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} key={`${row.date}-date`}>
+              <div className={`calendar-cell date ${row.date === today ? "today-date" : ""}`} id={`calendar-day-${row.date}`} key={`${row.date}-date`}>
                 <time className="calendar-date" dateTime={row.date} title={row.fullDate} aria-current={isToday ? "date" : undefined}>
                   <strong>{row.day}</strong>
                   <span><b>{row.weekday}</b><small>{row.monthShort}</small></span>

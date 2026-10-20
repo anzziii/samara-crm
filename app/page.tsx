@@ -274,9 +274,9 @@ export default async function Home() {
       </div>
 
       <section className="property-pulse" aria-label="Current property situation">
-        <PulseMetric label="Arrivals" value={pendingArrivals} icon={LogIn} tone="green" />
+        <PulseMetric label="Due to arrive" value={pendingArrivals} icon={LogIn} tone="green" />
         <PulseMetric label="Guests in house" value={guestsInHouse} icon={UsersRound} tone="ink" />
-        <PulseMetric label="Departures" value={pendingDepartures} icon={LogOut} tone="blue" />
+        <PulseMetric label="Due to depart" value={pendingDepartures} icon={LogOut} tone="blue" />
         <PulseMetric label="Units available" value={`${Math.max(0, totalUnits - reservedUnits.size)} / ${totalUnits}`} icon={BedDouble} tone="green" />
         {blocksToday > 0 && <PulseMetric label="Active holds today" value={blocksToday} icon={TimerReset} tone="amber" />}
       </section>

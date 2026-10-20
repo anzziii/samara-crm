@@ -1,0 +1,146 @@
+/* Reference-led refinements: quiet hierarchy, clear controls, touch-friendly forms. */
+.app-shell {
+  --samara-bg: #f6f7f3;
+  --samara-surface-2: #f5f7f2;
+  --samara-text: #202c25;
+  --samara-text-secondary: #5e685f;
+  --samara-border: #dce2d9;
+  background: var(--samara-bg);
+}
+
+.app-shell :is(h1, h2, h3, h4) {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+
+.app-shell .topbar {
+  background: rgba(246, 247, 243, .97);
+}
+
+.app-shell .topbar-title { font-size: 1.12rem; }
+.app-shell .page-heading h2,
+.app-shell .dashboard-heading h2 { font-size: clamp(1.65rem, 2.5vw, 2rem); line-height: 1.25; }
+.app-shell .page-heading .muted { font-size: .88rem; line-height: 1.55; }
+.app-shell .panel-heading h3,
+.app-shell .operations-heading h3 { font-size: 1.15rem; }
+.app-shell .content-card h3 { font-size: 1.06rem; }
+.app-shell .button { font-weight: 600; }
+.app-shell .nav-link { font-weight: 550; }
+.app-shell .nav-link.active { font-weight: 650; }
+.app-shell .mobile-only { display: none; }
+.app-shell .text-button { min-height: 44px; }
+.app-shell .field :is(label, legend),
+.app-shell .field-label { font-size: .8rem; font-weight: 600; }
+.app-shell .field-help { font-size: .75rem; line-height: 1.5; }
+.app-shell .field :is(input, select, textarea) { background: #fff; }
+.app-shell input[type="number"] { font-variant-numeric: tabular-nums; }
+
+/* Keep the daily work visible, with labels that describe pending actions. */
+.daily-workspace .property-pulse { padding-block: 20px; }
+.daily-workspace .pulse-card > strong { font-size: 1.8rem; font-weight: 650; }
+.daily-workspace .pulse-card > span { line-height: 1.45; }
+.daily-workspace .operation-lane { border: 1px solid var(--samara-border); }
+.daily-workspace .operation-lane-empty { border-color: transparent; }
+.daily-workspace .operation-lane-heading { background: #edf3e9; }
+.daily-workspace .action-center-item { border: 0; border-radius: 0; }
+.daily-workspace .action-center-item + .action-center-item { border-top: 1px solid var(--samara-border); }
+.daily-workspace .action-center-item > b { min-height: 32px; }
+.daily-workspace .panel-heading > a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Booking filters stay outside the scaled sheet, with visible field labels. */
+.bookings-toolbar .booking-filter-controls { align-items: flex-end; }
+.bookings-toolbar .search-field { align-self: end; }
+.booking-filter-field { display: grid; min-width: 0; gap: 6px; }
+.booking-filter-field > span { color: var(--samara-text-secondary); font-size: .75rem; font-weight: 600; }
+.booking-date-shortcuts { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; padding-top: 10px; border-top: 1px solid var(--samara-border); }
+.booking-date-shortcuts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; color: var(--samara-text-secondary); font-size: .8rem; font-weight: 550; }
+.booking-date-shortcuts a:hover { color: var(--samara-primary); background: var(--samara-surface-2); }
+.booking-date-shortcuts a[aria-current="page"] { border-color: #c4d5c1; background: #edf3e9; color: var(--samara-primary); font-weight: 650; }
+.bookings-table th.money { text-align: right; }
+.bookings-table .balance-outstanding { color: #8b5418; }
+.bookings-table .balance-settled { color: #5e685f; font-weight: 500; }
+.bookings-table :is(th, td) { line-height: 1.5; }
+.bookings-table td { padding-block: 16px; }
+
+/* Both sheet modes remain explicit and readable at the device's normal scale. */
+.fit-sheet-controls { gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+.fit-sheet-hint { flex: 1 1 240px; }
+.sheet-view-switch { display: inline-flex; flex: 0 0 auto; gap: 3px; padding: 3px; border: 1px solid var(--samara-border); border-radius: 10px; background: #ebeee7; }
+.sheet-view-switch .fit-sheet-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--samara-text-secondary); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.sheet-view-switch .fit-sheet-button[aria-pressed="true"] { border-color: var(--samara-border); background: #fff; color: var(--samara-primary); box-shadow: 0 1px 3px #202c250a; }
+.sheet-view-switch .fit-sheet-button:hover { color: var(--samara-primary); }
+
+/* The form stays on one page; anchors help staff return directly to a section. */
+.booking-section-nav { position: sticky; top: 78px; z-index: 12; display: flex; gap: 4px; padding: 5px; overflow-x: auto; margin-bottom: 10px; border: 1px solid var(--samara-border); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px #202c2507; overscroll-behavior-x: contain; }
+.booking-section-nav a { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 13px; border-radius: 8px; font-size: .8rem; font-weight: 600; }
+.booking-section-nav a:hover,
+.booking-section-nav a:focus-visible { color: var(--samara-primary); background: #edf3e9; }
+.booking-section-nav a > span { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--samara-border); border-radius: 50%; color: var(--samara-text-secondary); font-size: .69rem; }
+.booking-form-guidance { margin: 0 2px 16px; color: var(--samara-text-secondary); font-size: .75rem; line-height: 1.5; }
+.booking-form .form-section { scroll-margin-top: 160px; }
+.booking-form .form-section-heading h3 { display: flex; align-items: center; gap: 10px; font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1rem; font-weight: 650; }
+.section-number { display: inline-grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border: 1px solid #cfdec9; border-radius: 8px; color: var(--samara-primary); background: #edf3e9; font-size: .76rem; font-weight: 650; letter-spacing: 0; }
+.booking-form .form-section-heading p { margin-top: 8px; font-size: .8rem; line-height: 1.5; }
+.booking-form .field { min-width: 0; }
+.booking-form .field label { font-size: .8rem; font-weight: 600; }
+.booking-form .form-grid { gap: 18px; }
+.booking-form .form-section:target { border-color: #a8c09f; outline: none; box-shadow: inset 3px 0 #90ad85; }
+.booking-form .unit-option label { min-height: 76px; }
+.booking-form .optional-field-actions { gap: 8px 20px; }
+.app-shell .form-summary { position: sticky; top: 154px; }
+.app-shell .form-summary h3,
+.app-shell .form-summary .summary-total { font-family: var(--font-inter), Inter, system-ui, sans-serif; }
+
+.app-shell .calendar-month-controls strong { font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: 1rem; font-weight: 650; }
+.calendar-cell.date[id] { scroll-margin-top: 90px; }
+.calendar-today-button { min-width: 60px; }
+
+@media (max-width: 900px) {
+  .app-shell .mobile-only { display: inline-flex; }
+  .app-shell .form-summary { position: static; }
+}
+
+@media (max-width: 760px) {
+  .app-shell .topbar-title { font-size: 1.06rem; }
+  .app-shell .page-heading h2,
+  .app-shell .dashboard-heading h2 { font-size: 1.6rem; }
+  .app-shell .page-heading .muted { font-size: .82rem; }
+  .daily-workspace .property-pulse { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; padding-block: 18px; }
+  .daily-workspace .pulse-card { min-height: 54px; padding-inline: 16px; gap: 3px; }
+  .daily-workspace .pulse-card:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .daily-workspace .pulse-card > span { font-size: .78rem; min-height: 0; }
+  .daily-workspace .pulse-card > strong { font-size: 1.55rem; }
+  .daily-workspace .pulse-card:nth-child(n + 5) { margin-top: 0; }
+  .daily-workspace .panel-heading h3,
+  .daily-workspace .operations-heading h3 { font-size: 1.1rem; }
+  .bookings-toolbar .booking-filter-controls { align-items: end; }
+  .bookings-toolbar .booking-filter-field .filter-select { min-width: 0; width: 100%; font-size: 16px; }
+  .bookings-toolbar .search-field input { font-size: 16px; }
+  .booking-date-shortcuts { flex-wrap: nowrap; justify-content: space-between; }
+  .booking-date-shortcuts a { flex: 1; padding-inline: 8px; font-size: .77rem; white-space: nowrap; }
+  .fit-sheet-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fit-sheet-hint { font-size: .78rem; }
+  .fit-sheet-hint > span { font-size: .73rem; }
+  .sheet-view-switch { display: flex; width: 100%; }
+  .sheet-view-switch .fit-sheet-button { flex: 1; font-size: .8rem; }
+  .booking-section-nav { top: 65px; gap: 0; margin-bottom: 10px; scrollbar-width: none; }
+  .booking-section-nav::-webkit-scrollbar { display: none; }
+  .booking-section-nav a { min-width: 44px; padding-inline: 8px; font-size: .75rem; }
+  .booking-section-nav a > span { display: none; }
+  .booking-form .form-section { scroll-margin-top: 143px; padding: 18px 16px; }
+  .booking-form .form-section-heading h3 { font-size: 1rem; }
+  .booking-form .form-section-heading p { font-size: .78rem; }
+  .booking-form .form-grid { gap: 16px; }
+  .booking-form .field label { font-size: .8rem; }
+  .booking-form .field-help { font-size: .75rem; }
+  .app-shell .calendar-month-controls { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 60px; gap: 6px; width: 100%; }
+  .app-shell .calendar-month-controls strong { min-width: 0; font-size: .86rem; }
+  .calendar-today-button { padding-inline: 8px; font-size: .8rem; }
+}
+
+@media (max-width: 360px) {
+  .app-shell .calendar-month-controls { grid-template-columns: 44px minmax(0, 1fr) 44px 54px; gap: 3px; }
+  .calendar-today-button { min-width: 0; }
+  .app-shell .calendar-month-controls strong { font-size: .8rem; }
+}
