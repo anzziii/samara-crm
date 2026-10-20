@@ -104,7 +104,7 @@ export default async function BookingsPage({
         )}
       </div>
 
-      <form className="toolbar bookings-toolbar" role="search" aria-label="Find bookings">
+      <form key={`${status}:${month}:${queryText}`} className="toolbar bookings-toolbar" role="search" aria-label="Find bookings">
         <label className="search-field">
           <Search size={18} />
           <input name="q" defaultValue={queryText} placeholder="Reference, guest, phone or agent" aria-label="Search bookings" />
@@ -132,13 +132,15 @@ export default async function BookingsPage({
           </label>
           <button className="button button-primary">Apply filters</button>
           {(queryText || status || month) && <Link className="button button-quiet" href="/bookings">Clear filters</Link>}
-          <a className="button button-quiet" href="/api/exports/bookings" aria-label="Export bookings as CSV"><Download size={17} /> CSV</a>
         </div>
+        <div className="booking-toolbar-footer">
         <nav className="booking-date-shortcuts" aria-label="Booking date shortcuts">
           <Link href={monthFilterHref("")} aria-current={!month ? "page" : undefined}>All dates</Link>
           <Link href={monthFilterHref(currentMonth)} aria-current={month === currentMonth ? "page" : undefined}>This month</Link>
           <Link href={monthFilterHref(nextMonth(currentMonth))} aria-current={month === nextMonth(currentMonth) ? "page" : undefined}>Next month</Link>
         </nav>
+          <a className="button button-quiet booking-export" href="/api/exports/bookings" aria-label="Export bookings as CSV"><Download size={17} /> CSV</a>
+        </div>
       </form>
 
       <FitSheet label="Bookings sheet" hint={`${bookings.length} booking${bookings.length === 1 ? "" : "s"} · Open a row for details and PDF actions.`}>
