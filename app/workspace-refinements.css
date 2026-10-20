@@ -145,6 +145,10 @@
 }
 
 @media (max-width: 360px) {
+  .booking-toolbar-footer { display: grid; grid-template-columns: minmax(0, 1fr) 44px; }
+  .booking-date-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .booking-date-shortcuts a { min-width: 0; padding-inline: 2px; font-size: .7rem; }
+  .bookings-toolbar .booking-export { width: 44px; min-width: 44px; padding: 0; font-size: 0; gap: 0; }
   .app-shell .calendar-month-controls { grid-template-columns: 44px minmax(0, 1fr) 44px 54px; gap: 3px; }
   .calendar-today-button { min-width: 0; }
   .app-shell .calendar-month-controls strong { font-size: .8rem; }
