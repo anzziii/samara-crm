@@ -43,6 +43,7 @@
 .daily-workspace .operation-lane { border: 1px solid var(--samara-border); }
 .daily-workspace .operation-lane-empty { border-color: transparent; }
 .daily-workspace .operation-lane-heading { background: #edf3e9; }
+.daily-workspace .today-action-grid > :only-child { grid-column: 1 / -1; }
 .daily-workspace .action-center-item { border: 0; border-radius: 0; }
 .daily-workspace .action-center-item + .action-center-item { border-top: 1px solid var(--samara-border); }
 .daily-workspace .action-center-item > b { min-height: 32px; }
@@ -53,7 +54,8 @@
 .bookings-toolbar .search-field { align-self: end; }
 .booking-filter-field { display: grid; min-width: 0; gap: 6px; }
 .booking-filter-field > span { color: var(--samara-text-secondary); font-size: .75rem; font-weight: 600; }
-.booking-date-shortcuts { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; padding-top: 10px; border-top: 1px solid var(--samara-border); }
+.booking-toolbar-footer { display: flex; flex: 1 0 100%; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--samara-border); }
+.booking-date-shortcuts { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; }
 .booking-date-shortcuts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; color: var(--samara-text-secondary); font-size: .8rem; font-weight: 550; }
 .booking-date-shortcuts a:hover { color: var(--samara-primary); background: var(--samara-surface-2); }
 .booking-date-shortcuts a[aria-current="page"] { border-color: #c4d5c1; background: #edf3e9; color: var(--samara-primary); font-weight: 650; }
@@ -115,10 +117,13 @@
   .daily-workspace .panel-heading h3,
   .daily-workspace .operations-heading h3 { font-size: 1.1rem; }
   .bookings-toolbar .booking-filter-controls { align-items: end; }
+  .bookings-toolbar .booking-filter-controls > .button-primary:last-child { grid-column: 1 / -1; }
   .bookings-toolbar .booking-filter-field .filter-select { min-width: 0; width: 100%; font-size: 16px; }
   .bookings-toolbar .search-field input { font-size: 16px; }
-  .booking-date-shortcuts { flex-wrap: nowrap; justify-content: space-between; }
-  .booking-date-shortcuts a { flex: 1; padding-inline: 8px; font-size: .77rem; white-space: nowrap; }
+  .booking-toolbar-footer { gap: 4px; }
+  .booking-date-shortcuts { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .booking-date-shortcuts a { flex: 1; padding-inline: 6px; font-size: .73rem; white-space: nowrap; }
+  .bookings-toolbar .booking-export { width: auto; padding-inline: 6px; font-size: .73rem; gap: 5px; }
   .fit-sheet-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fit-sheet-hint { font-size: .78rem; }
   .fit-sheet-hint > span { font-size: .73rem; }
