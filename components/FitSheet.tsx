@@ -39,7 +39,7 @@ export function FitSheet({
 
   useLayoutEffect(() => {
     if (isFit) measureAndFit();
-  }, [isFit, measureAndFit]);
+  }, [children, isFit, measureAndFit]);
 
   useEffect(() => {
     if (!isFit || !viewportRef.current) return;
@@ -53,17 +53,25 @@ export function FitSheet({
   return (
     <section className="fit-sheet">
       <div className="fit-sheet-controls">
-        <p className="fit-sheet-hint">{hint || label}<span>{isFit ? "Overview · choose Actual size for easier reading." : "Actual size · swipe horizontally to see every column."}</span></p>
-        <button
-          type="button"
-          className="button button-secondary fit-sheet-button"
-          aria-pressed={!isFit}
-          aria-label={isFit ? "Switch to actual size view" : "Fit the full sheet to the screen"}
-          onClick={() => setIsFit((current) => !current)}
-        >
-          {isFit ? <Maximize2 size={16} /> : <Minimize2 size={16} />}
-          {isFit ? "Actual size" : "Fit sheet"}
-        </button>
+        <p className="fit-sheet-hint">{hint || label}<span>{isFit ? "Full-sheet overview. Choose Actual size for larger text." : "Larger text. Swipe across to see every column."}</span></p>
+        <div className="sheet-view-switch" role="group" aria-label="Sheet view">
+          <button
+            type="button"
+            className="fit-sheet-button"
+            aria-pressed={isFit}
+            onClick={() => setIsFit(true)}
+          >
+            <Minimize2 size={16} aria-hidden="true" /> Fit sheet
+          </button>
+          <button
+            type="button"
+            className="fit-sheet-button"
+            aria-pressed={!isFit}
+            onClick={() => setIsFit(false)}
+          >
+            <Maximize2 size={16} aria-hidden="true" /> Actual size
+          </button>
+        </div>
       </div>
       <div
         ref={viewportRef}

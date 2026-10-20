@@ -4,6 +4,7 @@ import { PwaRegister } from "@/components/PwaRegister";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import "./globals.css";
 import "./daily-workspace.css";
+import "./workspace-refinements.css";
 
 const inter = Inter({
   variable: "--font-inter",

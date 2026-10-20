@@ -382,10 +382,20 @@ export function BookingForm({
         </div>
       )}
 
+      <nav className="booking-section-nav" aria-label="Jump to booking section">
+        {[
+          ["guest", "Guest"], ["stay", "Stay"], ["units", "Units"],
+          ["pricing", "Pricing"], ["source", "Source"], ["notes", "Notes"],
+        ].map(([id, title], index) => (
+          <a href={`#booking-${id}`} key={id}><span aria-hidden="true">{index + 1}</span>{title}</a>
+        ))}
+      </nav>
+      <p className="booking-form-guidance">Fields marked * are required. All amounts are in INR.</p>
+
       <div className="detail-grid booking-entry-layout">
         <form className="form-card booking-form" aria-busy={submitting} onSubmit={(event) => { event.preventDefault(); submit(false); }}>
-          <section className="form-section">
-            <div className="form-section-heading"><h3>1. Guest details</h3><p>Required identity and contact information.</p></div>
+          <section className="form-section" id="booking-guest" tabIndex={-1} aria-labelledby="booking-guest-heading">
+            <div className="form-section-heading"><h3 id="booking-guest-heading"><span className="section-number">1</span>Guest details</h3><p>Who is staying and how to reach them.</p></div>
             <div className="form-grid">
               <Field label="Guest name" required><input value={form.guestName} onChange={(e) => set("guestName", e.target.value)} autoComplete="name" placeholder="Full name" /></Field>
               <Field label="Phone" required><input value={form.phone} onChange={(e) => set("phone", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="+91…" /></Field>
@@ -399,8 +409,8 @@ export function BookingForm({
             </div>
           </section>
 
-          <section className="form-section">
-            <div className="form-section-heading"><h3>2. Stay details</h3><p>Checkout day remains available for the next guest.</p></div>
+          <section className="form-section" id="booking-stay" tabIndex={-1} aria-labelledby="booking-stay-heading">
+            <div className="form-section-heading"><h3 id="booking-stay-heading"><span className="section-number">2</span>Stay details</h3><p>Choose dates and the number of guests.</p></div>
             <div className="form-grid three booking-stay-grid">
               <Field label="Check-in" required className="booking-date-field"><DateInput ariaLabel="Check-in date" required value={form.checkin} onChange={(value) => updateStay("checkin", value)} /></Field>
               <Field label="Nights" required><input type="number" inputMode="numeric" min="1" max="90" value={form.nights} onChange={(e) => updateStay("nights", Number(e.target.value))} /></Field>
@@ -411,9 +421,9 @@ export function BookingForm({
             </div>
           </section>
 
-          <section className="form-section">
+          <section className="form-section" id="booking-units" tabIndex={-1} aria-labelledby="booking-units-heading">
             <div className="form-section-heading">
-              <h3>3. Unit selection</h3>
+              <h3 id="booking-units-heading"><span className="section-number">3</span>Unit selection</h3>
               <p>
                 {availabilityLoading ? "Checking availability…" : unavailableUnitIds.size ? `${unavailableUnitIds.size} unit${unavailableUnitIds.size === 1 ? " is" : "s are"} sold for these dates.` : "All units are available."}
               </p>
@@ -443,8 +453,8 @@ export function BookingForm({
             </div>
           </section>
 
-          <section className="form-section">
-            <div className="form-section-heading"><h3>4. Pricing & guest payments</h3><p>Enter the agreed total. Add rate or payment details only when they matter.</p></div>
+          <section className="form-section" id="booking-pricing" tabIndex={-1} aria-labelledby="booking-pricing-heading">
+            <div className="form-section-heading"><h3 id="booking-pricing-heading"><span className="section-number">4</span>Pricing & payments</h3><p>Enter the agreed total and the advance already received.</p></div>
             <div className="form-grid three booking-price-grid">
               <Field label="Total amount" required><input type="number" inputMode="decimal" min="0" value={form.total || ""} placeholder="0" onChange={(e) => updateTotal(e.target.value === "" ? 0 : Number(e.target.value))} /></Field>
               <Field label="Advance received"><input type="number" inputMode="decimal" min="0" value={form.initialPayment || ""} placeholder="0" onChange={(e) => set("initialPayment", e.target.value === "" ? 0 : Number(e.target.value))} /><span className="field-help">Treated as online unless details are added.</span></Field>
@@ -485,8 +495,8 @@ export function BookingForm({
             </div>
           </section>
 
-          <section className="form-section">
-            <div className="form-section-heading"><h3>5. Source & commission</h3><p>Agent commission is tracked separately from guest payments.</p></div>
+          <section className="form-section" id="booking-source" tabIndex={-1} aria-labelledby="booking-source-heading">
+            <div className="form-section-heading"><h3 id="booking-source-heading"><span className="section-number">5</span>Source & commission</h3><p>Direct booking or agent referral.</p></div>
             <div className="form-grid">
               <Field label="Booking source">
                 <select value={form.source} onChange={(e) => set("source", e.target.value)}>
@@ -509,8 +519,8 @@ export function BookingForm({
             </div>
           </section>
 
-          <section className="form-section">
-            <div className="form-section-heading"><h3>6. Notes & initial status</h3><p>Only Confirmed and Blocked are available at creation.</p></div>
+          <section className="form-section" id="booking-notes" tabIndex={-1} aria-labelledby="booking-notes-heading">
+            <div className="form-section-heading"><h3 id="booking-notes-heading"><span className="section-number">6</span>Notes & status</h3><p>Confirm the stay or place a temporary hold.</p></div>
             <div className="form-grid">
               <Field label="Initial status">
                 <select value={form.status} onChange={(e) => set("status", e.target.value)}>
